@@ -1510,6 +1510,7 @@ end
 UiKit.HUD = {
 	MARGIN = 12, -- from the screen edge (left tracker, right column)
 	GAP = 8, -- between two HUD elements
+	TRACKER_GAP = 64, -- tracker bottom to the player card top: 48 screen px (GUI 0, scale 0.75)
 	CURRENCY_H = 42, -- top-centre currency bar (HudController)
 	TRACKER_W = 200, -- left column width (QuestController)
 	CURRENCY_TOP = 6, -- top of the currency bar (HudController: Position y = 6)
@@ -1528,11 +1529,12 @@ UiKit.HUD = {
 -- K-116 (owner 2026-11-24): the ONE Aksi slot. Every Aksi-owning control (Pancing, Tarik, Bubu, Pukul, Kelola, Kolam, Masak /
 -- Pasang Tungku) is placed here, so AksiSlot's winner appears exactly where the last one did: 84 px, bottom right, 200 px above
 -- the bottom edge (above the Jump button; the spot Pukul and Masak already used). The bait chip and the fishing status stay above the dock.
-UiKit.AKSI = { SIZE = 84, RIGHT = 24, BOTTOM = 200 }
+-- GUI 0 (LOCKED, owner 2026-11-24): the slot's CENTRE sits at 0,80 / 0,67 of the screen (the old Pancing spot).
+UiKit.AKSI = { SIZE = 84, X = 0.8, Y = 0.67 }
 
 function UiKit.placeAksi(button: GuiObject)
-	button.AnchorPoint = Vector2.new(1, 1)
-	button.Position = UDim2.new(1, -UiKit.AKSI.RIGHT, 1, -UiKit.AKSI.BOTTOM)
+	button.AnchorPoint = Vector2.new(0.5, 0.5)
+	button.Position = UDim2.fromScale(UiKit.AKSI.X, UiKit.AKSI.Y)
 	button.Size = UDim2.fromOffset(UiKit.AKSI.SIZE, UiKit.AKSI.SIZE)
 end
 
@@ -1776,9 +1778,9 @@ local MENU_ICON = {
 --          Big (58 px) round icon buttons.
 --   everything else = a vertical column at the top right (Warga, Toko, Atur, Koleksi). On phones it collapses behind a
 --   round menu button and slides open downward.
--- K-104: the dock has four buttons (Garap, Hias, Tas, Quest). Kolam is not here: it opens from the Aksi slot near the pond and
--- as a tile in the ≡ menu (menuItem puts every name that is not listed here in the menu column).
-local DOCK_ORDER = { GarapButton = 1, DecorButton = 2, BagButton = 3, QuestButton = 4 }
+-- GUI 0 (LOCKED): the dock has five buttons (Garap, Hias, Kolam, Tas, Quest). Kolam shows only when the pond feature is open
+-- (PondController.tileWanted) and opens the Kolam panel (K-115). It also opens from the Aksi slot near the pond.
+local DOCK_ORDER = { GarapButton = 1, DecorButton = 2, KolamButton = 3, BagButton = 4, QuestButton = 5 }
 local MENU_SIZE = UiKit.HUD.MENU_W -- round button size in the top-right column (HUD map)
 
 -- Calls `callback` now and whenever the screen size changes (rotation, window resize). It follows the CURRENT camera:
@@ -1836,7 +1838,7 @@ local function dockOf(hud: Instance): Frame
 
 	local layout = Instance.new("UIListLayout")
 	layout.SortOrder = Enum.SortOrder.LayoutOrder
-	layout.Padding = UDim.new(0, 6) -- dock gap 6 px (phones and desktop alike)
+	layout.Padding = UDim.new(0, 11) -- GUI 0: dock gap 8 screen px (8 / scale 0.75), phones and desktop alike
 	layout.Parent = bar
 
 	onViewportChanged(function()

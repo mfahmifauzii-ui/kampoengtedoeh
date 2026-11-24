@@ -593,12 +593,17 @@ local function fitTracker()
 	if not tracker then
 		return
 	end
+	-- AbsolutePosition / AbsoluteSize / AbsoluteContentSize are screen px, but Position and Size are design px that the
+	-- ScreenGui's KT_Scale multiplies on the way out. Convert the measured values to design px before mixing them.
+	local screenGui = tracker:FindFirstAncestorOfClass("ScreenGui")
+	local scaler = if screenGui then screenGui:FindFirstChild("KT_Scale") else nil
+	local scale = if scaler and scaler:IsA("UIScale") and scaler.Scale > 0 then scaler.Scale else 1
 	local content = tracker:FindFirstChildOfClass("UIListLayout")
-	local height = if content then content.AbsoluteContentSize.Y + 16 else 0
+	local height = if content then content.AbsoluteContentSize.Y / scale + 16 else 0
 	local camera = Workspace.CurrentCamera
-	local viewport = if camera then camera.ViewportSize.Y else MAX_HEIGHT_PX / MAX_HEIGHT_SCREEN
+	local viewport = if camera then camera.ViewportSize.Y / scale else MAX_HEIGHT_PX / MAX_HEIGHT_SCREEN
 	local limit = math.min(MAX_HEIGHT_PX, MAX_HEIGHT_SCREEN * viewport)
-	local cardTop = if card then card.AbsolutePosition.Y else nil
+	local cardTop = if card then card.AbsolutePosition.Y / scale else nil
 	if cardTop == nil then
 		-- The card is not built yet: the fixed place under the bar (only until the card exists).
 		tracker.AnchorPoint = Vector2.new(0, 0)
@@ -606,10 +611,10 @@ local function fitTracker()
 		tracker.Size = UDim2.fromOffset(UiKit.HUD.TRACKER_W, math.min(limit, math.max(height, 0)))
 		return
 	end
-	local bottom = cardTop - UiKit.HUD.GAP
+	local bottom = cardTop - UiKit.HUD.TRACKER_GAP
 	local room = bottom - UiKit.HUD.TRACKER_TOP
 	tracker.AnchorPoint = Vector2.new(0, 1)
-	tracker.Position = UDim2.fromOffset(card.AbsolutePosition.X, bottom)
+	tracker.Position = UDim2.fromOffset(card.AbsolutePosition.X / scale, bottom)
 	tracker.Size = UDim2.fromOffset(UiKit.HUD.TRACKER_W, math.max(0, math.min(limit, room, height)))
 end
 

@@ -102,7 +102,7 @@ return {
 	["quest.point"] = "Cari", -- K-113: was "Tunjukkan"
 	["quest.ready"] = "Siap diserahkan: {title}", -- K-93: all tasks done, talk to the giver
 	["quest.track_full"] = "Quest Log: maks 3 quest dilacak. Lepas satu dulu.", -- GUI 6.8
-	["quest.track"] = "Track",
+	["quest.track"] = "Lacak",
 	["quest.untrack"] = "Lepas",
 	["quest.ready_to"] = "Siap diserahkan ke {npc}",
 	["dapur.no_tungku"] = "Belum punya Tungku. Craft di Meja Crafting (Lv 6).", -- R5.8a
