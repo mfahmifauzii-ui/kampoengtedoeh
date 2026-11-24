@@ -833,7 +833,8 @@ local function placeArrow()
 	end
 	local phase = now * 5
 	for index, arrow in pathArrows do
-		local transparency = 0.1 + 0.6 * (0.5 + 0.5 * math.sin(phase - index * 0.7))
+		-- Only a faint shimmer (0.05 to 0.15). A deep fade let the sand show through and the chevrons looked brown.
+		local transparency = 0.05 + 0.1 * (0.5 + 0.5 * math.sin(phase - index * 0.7))
 		for _, part in arrow do
 			part.Transparency = transparency
 		end
