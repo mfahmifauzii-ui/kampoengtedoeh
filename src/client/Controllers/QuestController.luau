@@ -5,15 +5,16 @@
 --     (offered). Harian and Mingguan slot rows show only while tracked. A tap opens the Quest Log on that quest's tab.
 --   Quest Log: one panel, tabs Main · Side · Harian · Pesanan. Pesanan is the order list (OrdersController.Fill).
 --     Every quest row has Track / Lepas (max 3 tracked) and Tunjukkan (points the arrow at its target for a few seconds).
---   Arrow: one target at a time. Off screen it is a screen-edge arrow that points to the target; on screen it is a name label
---     over the target (the world marker). The target is the giver (ready, offered) or the step's `target` (Config/Quests).
+--   Direction trail: one target at a time. Tracking draws a trail of chevrons ON THE GROUND from the player to the target
+--     (Pathfinding, with a straight line as fallback). The target is the giver (ready, offered) or the step's `target` (Config/Quests).
 -- UI contract (keep the names): ScreenGui "QuestUI" (DisplayOrder = UiKit.LAYER.HUD) > Frame "Tracker"; rows are named by
--- their quest id (or h:/w: slot key) and have TextLabel "Title" and "Step". ScreenGui "QuestArrow" holds the arrow.
+-- their quest id (or h:/w: slot key) and have TextLabel "Title" and "Step". The ground trail is the Workspace folder "QuestPath".
 -- The server owns quest state (QuestService); this file only reads State.current.quests and sends QuestTrack / QuestTurnIn.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Debris = game:GetService("Debris")
+local PathfindingService = game:GetService("PathfindingService")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
@@ -40,9 +41,6 @@ local KOLAM_QUEST = "kolam_pertama" -- hidden for the whole of T1b (v7.4 Bab 16.
 local KB_QUEST = "side_kerjabakti" -- Kerja Bakti: shown only while the event runs (Workspace KBActive)
 
 local tracker: Frame
-local arrowGui: ScreenGui
-local arrowEdge: TextLabel
-local arrowMarker: TextLabel
 local logPanel: any = nil -- the open Quest Log (UiKit.panel), nil while closed
 local logTab: string = "main"
 local arrowTarget: (() -> Vector3?)? = nil -- where the arrow points now (nil = no arrow)
@@ -615,58 +613,225 @@ local function fitTracker()
 	tracker.Size = UDim2.fromOffset(UiKit.HUD.TRACKER_W, math.max(0, math.min(limit, room, height)))
 end
 
--- K-110 (owner 2026-11-24 butir 6): tracking shows a direction arrow only. On screen, a straight arrow above the player's head
--- points at the target; off screen, a screen-edge arrow points at it. No name label. Hidden the moment there is no target
--- (Lepas, completion, removal). Runs every frame only while the GUI is enabled.
+-- Ground trail (owner 2026-11-24): tracking draws chevrons on the ground, one every PATH_STEP studs, from the player along the
+-- walking route to the target, and they pulse toward it. The route comes from PathfindingService (a straight line if it fails).
+-- It is rebuilt while the player walks or the target moves. Hidden the moment there is no target (Lepas, completion, removal)
+-- and when the player is within PATH_HIDE_NEAR of it. All parts are client-only, in Workspace.QuestPath.
+local PATH_STEP = 4.5 -- studs between two chevrons
+local PATH_SKIP = 5 -- studs next to the player without a chevron
+local PATH_MAX = 24 -- most chevrons drawn (the nearest ones)
+local PATH_HIDE_NEAR = 9 -- studs from the target: the trail hides
+local PATH_REDO_MOVED = 4 -- rebuild when the player walked this far from where the trail was built
+local PATH_REDO_SECONDS = 3 -- ... or after this long (the route may change)
+local PATH_MIN_GAP = 0.5 -- never rebuild more often than this
+local PATH_COLOR = Color3.fromRGB(255, 214, 102)
+
+-- One chevron = two thin neon bars in a V that points along the local -Z (look) direction.
+local ARM_SIZE = Vector3.new(0.55, 0.12, 1.6)
+local ARM_LEFT = CFrame.new(-0.5, 0, -0.45) * CFrame.Angles(0, math.rad(-45), 0)
+local ARM_RIGHT = CFrame.new(0.5, 0, -0.45) * CFrame.Angles(0, math.rad(45), 0)
+
+local pathFolder: Folder? = nil
+local pathArrows: { { BasePart } } = {} -- each chevron: { left, right }
+local pathOrigin: Vector3? = nil -- where the player stood when the trail was built
+local pathGoal: Vector3? = nil -- the target the trail was built for
+local pathBuilt = 0 -- os.clock() of that build
+local pathBusy = false -- a ComputeAsync is running
+
+local function getPathFolder(): Folder
+	if pathFolder == nil or pathFolder.Parent == nil then
+		local folder = Instance.new("Folder")
+		folder.Name = "QuestPath"
+		folder.Parent = Workspace
+		pathFolder = folder
+	end
+	return pathFolder :: Folder
+end
+
+local function clearPath()
+	for _, arrow in pathArrows do
+		for _, part in arrow do
+			part:Destroy()
+		end
+	end
+	table.clear(pathArrows)
+end
+
+local function makeArm(folder: Folder): BasePart
+	local part = Instance.new("Part")
+	part.Name = "Chevron"
+	part.Size = ARM_SIZE
+	part.Anchored = true
+	part.CanCollide = false
+	part.CanQuery = false
+	part.CanTouch = false
+	part.CastShadow = false
+	part.Material = Enum.Material.Neon
+	part.Color = PATH_COLOR
+	part.TopSurface = Enum.SurfaceType.Smooth
+	part.BottomSurface = Enum.SurfaceType.Smooth
+	part.Parent = folder
+	return part
+end
+
+-- The ground under `position` (ray from a little above it), ignoring the player, NPCs, water and the trail itself.
+local function groundAt(position: Vector3, above: number, depth: number): (Vector3, Vector3)
+	local ignore: { Instance } = { getPathFolder() }
+	if player.Character then
+		table.insert(ignore, player.Character)
+	end
+	local npcs = Workspace:FindFirstChild("Npcs")
+	if npcs then
+		table.insert(ignore, npcs)
+	end
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = ignore
+	params.IgnoreWater = true
+	local hit = Workspace:Raycast(position + Vector3.new(0, above, 0), Vector3.new(0, -(above + depth), 0), params)
+	if hit then
+		return hit.Position, hit.Normal
+	end
+	return position, Vector3.yAxis
+end
+
+-- The walking route from `from` to `to` as a list of points (waypoints, or the straight line when pathfinding fails).
+local function routePoints(from: Vector3, to: Vector3): { Vector3 }
+	local points: { Vector3 } = {}
+	local ok, waypoints = pcall(function()
+		local path = PathfindingService:CreatePath({ AgentRadius = 2, AgentHeight = 5, AgentCanJump = true })
+		path:ComputeAsync(from, to)
+		if path.Status == Enum.PathStatus.Success then
+			return path:GetWaypoints()
+		end
+		return nil
+	end)
+	if ok and waypoints then
+		for _, waypoint in waypoints :: { PathWaypoint } do
+			table.insert(points, waypoint.Position)
+		end
+	end
+	if #points < 2 then
+		points = { from, to }
+	end
+	return points
+end
+
+-- Points every PATH_STEP studs along the route, starting PATH_SKIP from its start, stopping PATH_HIDE_NEAR before its end.
+local function samplePoints(route: { Vector3 }): { Vector3 }
+	local total = 0
+	for index = 2, #route do
+		total += (route[index] - route[index - 1]).Magnitude
+	end
+	local samples: { Vector3 } = {}
+	local wanted = PATH_SKIP
+	local walked = 0
+	for index = 2, #route do
+		local a, b = route[index - 1], route[index]
+		local length = (b - a).Magnitude
+		while wanted <= walked + length and #samples < PATH_MAX and wanted < total - PATH_HIDE_NEAR do
+			local alpha = if length > 0 then (wanted - walked) / length else 0
+			table.insert(samples, a:Lerp(b, alpha))
+			wanted += PATH_STEP
+		end
+		walked += length
+	end
+	return samples
+end
+
+-- Lays the chevrons on the ground at `samples`, each one turned toward the next (the last keeps the one before).
+local function layPath(samples: { Vector3 })
+	local folder = getPathFolder()
+	while #pathArrows > #samples do
+		local arrow = table.remove(pathArrows) :: { BasePart }
+		for _, part in arrow do
+			part:Destroy()
+		end
+	end
+	while #pathArrows < #samples do
+		table.insert(pathArrows, { makeArm(folder), makeArm(folder) })
+	end
+	local ground: { Vector3 } = {}
+	local normals: { Vector3 } = {}
+	for index, point in samples do
+		local hit, normal = groundAt(point, 4, 12)
+		-- no ground found in reach: keep the route's own height
+		ground[index] = if hit == point then point + Vector3.new(0, 0.1, 0) else hit + normal * 0.1
+		normals[index] = normal
+	end
+	for index, arrow in pathArrows do
+		local here = ground[index]
+		local nextPoint = ground[index + 1]
+		local forward: Vector3
+		if nextPoint then
+			forward = nextPoint - here
+		elseif index > 1 then
+			forward = here - ground[index - 1]
+		else
+			forward = Vector3.zAxis
+		end
+		local up = normals[index]
+		forward = forward - up * forward:Dot(up)
+		if forward.Magnitude < 0.01 then
+			forward = Vector3.zAxis
+		end
+		local look = forward.Unit
+		local base = CFrame.fromMatrix(here, look:Cross(up), up, -look)
+		arrow[1].CFrame = base * ARM_LEFT
+		arrow[2].CFrame = base * ARM_RIGHT
+	end
+end
+
+local function rebuildPath(rootPosition: Vector3, goal: Vector3)
+	pathBusy = true
+	pathOrigin, pathGoal, pathBuilt = rootPosition, goal, os.clock()
+	task.spawn(function()
+		local goalGround = groundAt(goal, 2, 40)
+		local from = groundAt(rootPosition, 2, 12)
+		local samples = samplePoints(routePoints(from, goalGround))
+		-- The tracking may have ended while the route was computing.
+		if arrowTarget ~= nil and pathGoal == goal then
+			layPath(samples)
+		end
+		pathBusy = false
+	end)
+end
+
+-- Every frame: decides whether to rebuild, and pulses the chevrons toward the target (a wave from the player outward).
 local function placeArrow()
-	if not arrowGui then
+	local menu = player:GetAttribute("KTMenu")
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	local world = if arrowTarget and menu ~= "loading" and menu ~= "play" then arrowTarget() else nil
+	if not world or not root or not root:IsA("BasePart") then
+		clearPath()
+		pathOrigin, pathGoal = nil, nil
 		return
 	end
-	local camera = Workspace.CurrentCamera
-	local world = if arrowTarget then arrowTarget() else nil
-	if not camera or not world then
-		arrowGui.Enabled = false
+	local flat = Vector3.new(world.X - root.Position.X, 0, world.Z - root.Position.Z)
+	if flat.Magnitude < PATH_HIDE_NEAR then
+		clearPath()
+		pathOrigin, pathGoal = nil, nil
 		return
 	end
-	arrowGui.Enabled = true
-	local view = camera.ViewportSize
-	local screen, inFront = camera:WorldToViewportPoint(world)
-	local center = view / 2
-	local onScreen = inFront and screen.Z > 0 and screen.X >= 0 and screen.X <= view.X and screen.Y >= 0 and screen.Y <= view.Y
-	if onScreen then
-		arrowEdge.Visible = false
-		arrowMarker.Visible = true
-		local character = player.Character
-		local head = character and character:FindFirstChild("Head")
-		local anchor = if head and head:IsA("BasePart")
-			then camera:WorldToViewportPoint(head.Position + Vector3.new(0, 1.5, 0))
-			else Vector3.new(center.X, center.Y, 0)
-		local from = Vector2.new(anchor.X, anchor.Y)
-		local dir = Vector2.new(screen.X, screen.Y) - from
-		arrowMarker.Position = UDim2.fromOffset(from.X, from.Y - 40)
-		arrowMarker.Rotation = if dir.Magnitude > 4 then math.deg(math.atan2(dir.Y, dir.X)) else 0
-	else
-		arrowMarker.Visible = false
-		arrowEdge.Visible = true
-		local dir = Vector2.new(screen.X, screen.Y) - center
-		if screen.Z < 0 then
-			dir = -dir
+	local now = os.clock()
+	if not pathBusy and now - pathBuilt >= PATH_MIN_GAP then
+		local origin = pathOrigin
+		local goal = pathGoal
+		local movedGoal = goal == nil or (goal - world).Magnitude > 3
+		if goal ~= nil and (goal - world).Magnitude > 15 then
+			clearPath() -- another target: no old trail while the new one is computed
 		end
-		local inset = 56
-		local half = center - Vector2.new(inset, inset)
-		local t = math.huge
-		if math.abs(dir.X) > 0.001 then
-			t = math.min(t, half.X / math.abs(dir.X))
+		if origin == nil or movedGoal or (root.Position - origin).Magnitude > PATH_REDO_MOVED or now - pathBuilt >= PATH_REDO_SECONDS then
+			rebuildPath(root.Position, world)
 		end
-		if math.abs(dir.Y) > 0.001 then
-			t = math.min(t, half.Y / math.abs(dir.Y))
+	end
+	local phase = now * 5
+	for index, arrow in pathArrows do
+		local transparency = 0.1 + 0.6 * (0.5 + 0.5 * math.sin(phase - index * 0.7))
+		for _, part in arrow do
+			part.Transparency = transparency
 		end
-		if t == math.huge then
-			t = 0
-		end
-		local at = center + dir * math.min(t, 1)
-		arrowEdge.Position = UDim2.fromOffset(at.X, at.Y)
-		arrowEdge.Rotation = math.deg(math.atan2(dir.Y, dir.X))
 	end
 end
 
@@ -781,9 +946,6 @@ function refresh()
 			closeLog() -- no quest UI during the tutorial
 		end
 		arrowTarget = nil
-		if arrowGui then
-			arrowGui.Enabled = false
-		end
 		return
 	end
 	-- 2026-11-23 owner video: a build error used to stop the tracker from showing. A pcall keeps the rest running.
@@ -878,42 +1040,6 @@ function QuestController.Init()
 	layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(fitTracker)
 
 	gui.Parent = player:WaitForChild("PlayerGui")
-
-	arrowGui = Instance.new("ScreenGui")
-	arrowGui.Name = "QuestArrow"
-	arrowGui.ResetOnSpawn = false
-	arrowGui.DisplayOrder = UiKit.LAYER.GUIDE
-	arrowGui.IgnoreGuiInset = true
-	arrowGui.Enabled = false
-	arrowGui.Parent = player:WaitForChild("PlayerGui")
-
-	arrowEdge = Instance.new("TextLabel")
-	arrowEdge.Name = "Edge"
-	arrowEdge.AnchorPoint = Vector2.new(0.5, 0.5)
-	arrowEdge.Size = UDim2.fromOffset(40, 40)
-	arrowEdge.BackgroundColor3 = UiKit.DARK
-	arrowEdge.BackgroundTransparency = 0.1
-	arrowEdge.Font = UiKit.FONT
-	arrowEdge.TextSize = 26
-	arrowEdge.TextColor3 = UiKit.CREAM
-	arrowEdge.Text = ">"
-	arrowEdge.Visible = false
-	arrowEdge.Parent = arrowGui
-	Instance.new("UICorner").Parent = arrowEdge
-
-	arrowMarker = Instance.new("TextLabel") -- the straight arrow above the player's head (on screen)
-	arrowMarker.Name = "Marker"
-	arrowMarker.AnchorPoint = Vector2.new(0.5, 0.5)
-	arrowMarker.Size = UDim2.fromOffset(34, 34)
-	arrowMarker.BackgroundColor3 = UiKit.DARK
-	arrowMarker.BackgroundTransparency = 0.1
-	arrowMarker.Font = UiKit.FONT
-	arrowMarker.TextSize = 24
-	arrowMarker.Text = ">"
-	arrowMarker.TextColor3 = UiKit.CREAM
-	arrowMarker.Visible = false
-	arrowMarker.Parent = arrowGui
-	Instance.new("UICorner").Parent = arrowMarker
 
 	task.spawn(UiKit.hudButton, "QuestButton", Locale.t("ui.quest"), 3, function()
 		if tutorialDone(snapshot()) then

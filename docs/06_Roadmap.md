@@ -8,6 +8,7 @@
 
 ## Handoff (update setiap selesai tugas; sesi baru mulai dari sini)
 
+- **Jalur tanah tracking (K-138, DONE-CODE, Play NOT verified):** panah tracking diganti chevron emas di tanah (`Workspace.QuestPath`), rute PathfindingService, berdenyut, tersembunyi dalam 9 stud dari target. Detail K-138 (02), GUI 05 6.8b, checklist 09 item 445. Selene 75 (baseline), rojo 0.
 - **Hujan v2 (K-135, DONE-CODE; Studio BELUM terukur: kode belum tersinkron ke Studio, sudut dan percikan belum dilihat di gambar):** garis hujan `FacingCameraWorldUp` (sudut tetap tegak), percikan 25% dengan cincin riak dan semburan tetes, genangan pluggable (`ReplicatedStorage/Assets/Puddle`, placeholder bila kosong). Owner: B28 item 7–9.
 - **Hujan tegak, percikan, genangan (K-132, K-133, K-134, DONE-CODE; Studio terukur sebagian):** garis tegak (orientasi `VelocityPerpendicular`, ukuran 0,5), percikan 12% dari laju hujan, 12 genangan 3 menit (hook: `weather:puddles`, `weather:puddles_clear`). Terukur: genangan muncul saat hujan berhenti (12), hilang di masa uji (12→0), tidak di air/jalan batu. Belum terukur: sudut garis di tengah layar, percikan dalam gambar. Owner: B28 item 7–9.
 - **Garis hujan horizontal (K-131, DIBATALKAN oleh K-132):** tetes mengalir mendatar dari kiri layar. Bentuk di Studio masih tampak tegak; penyebab belum selesai (lihat K-131). Owner: B28 item 7.
