@@ -114,7 +114,7 @@ Tombol HUD lain tetap: dock 58, Tombol Aksi 84. Jarak antar target ≥ 6 px. (Ge
 |------|-----|---------|
 | Bawah tengah (dock) | **5 tombol**: Garap, Hias, Kolam, Tas, Quest (GUI 0) | Maks 5. Landscape: baris. Portrait: kolom kanan (`DOCK_PORTRAIT_TOP` 184) |
 | Kanan bawah (slot Aksi) | **1 tombol Aksi** (84 px, K-116) | Satu objek yang tampil (4.7) |
-| Kanan atas | **1 tombol ≡** + **8 ubin** dalam satu kisi: Papan Hari Ini, Skill, Hadiah, Acara, Toko, Atur, Warga, Buku (Kolam pindah ke dock, GUI 0) | Kisi, bukan kolom (K-125). Titik merah di ≡ dan di ubin bila ada yang baru |
+| Kanan atas | **1 tombol ≡** + **8 ubin** dalam satu kisi: Papan Hari Ini, Skill, Hadiah, Acara, Toko, Atur, Warga, Buku (Kolam pindah ke dock, GUI 0) | Kisi, bukan kolom (K-125). Tanpa bilah gulir (owner 2026-11-24), tetap bisa digeser. Titik merah di ≡ dan di ubin bila ada yang baru |
 | Kiri (info pasif) | Kartu pemain, tracker quest, umpan XP (4.11), chip buff | Tidak ada tombol di sini |
 | Atas tengah | Koin, Bunga | Tetap |
 

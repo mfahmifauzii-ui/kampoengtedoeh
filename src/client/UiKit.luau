@@ -2023,7 +2023,7 @@ local function menuItemsOf(hud: Instance): Frame
 	items.BackgroundTransparency = 1
 	items.BorderSizePixel = 0
 	items.AnchorPoint = Vector2.new(1, 0)
-	items.ScrollBarThickness = 4
+	items.ScrollBarThickness = 0 -- owner 2026-11-24: no scrollbar on the ≡ grid (still swipes in portrait)
 	items.ScrollingDirection = Enum.ScrollingDirection.Y
 	items.AutomaticCanvasSize = Enum.AutomaticSize.Y
 	items.CanvasSize = UDim2.new()
