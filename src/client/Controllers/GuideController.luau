@@ -1,8 +1,8 @@
 --!strict
 -- New-player guide: a one-line hint at the top of the screen for whatever comes next in the first loop
--- (cangkul -> tanam -> siram -> panen -> jual -> beli bibit), plus a TRAIL of flowing chevrons on the ground from the player
--- to the buyer (Pak Udin) whenever the next step is "go to him". The trail follows a real walking route (PathfindingService,
--- so it crosses the bridges, not the canal) and is drawn in the game's bamboo gold with a dark brown outline. It runs until the player has finished Onboarding.TRIES sale trips (the server counts them in
+-- (cangkul -> tanam -> siram -> panen -> jual -> beli bibit), plus the ground trail to the buyer (Pak Udin) whenever the next
+-- step is "go to him". The trail is QuestController's QuestPath (one trail for tutorial and quests; GuideController only
+-- hands it the goal via QuestController.SetGuideTarget). It runs until the player has finished Onboarding.TRIES sale trips (the server counts them in
 -- data.guide.sells and sends it as snapshot.guideSells), then it never shows again.
 --
 -- The step is worked out from what is on screen / in the bag, not from a script of its own, so it can never get out of
@@ -16,11 +16,10 @@
 -- analytics; this side only watches the world and asks. No progress for 45 s = stronger ring, 90 s = the explicit text.
 -- Replay (Atur > Panduan) runs the same steps with no save and no reward.
 --
--- UI CONTRACT: the step text goes to the toast stack (HudController pinned key "guidehint"); GuideUI itself has no text label (GUI 4.2). The trail is the Folder "GuideTrail" in Workspace
--- (client only); the ring is a Frame "GuideRing" parented to the highlighted HUD button.
+-- UI CONTRACT: the step text goes to the toast stack (HudController pinned key "guidehint"); GuideUI itself has no text label (GUI 4.2). The trail is the Folder "QuestPath" in Workspace
+-- (client only, drawn by QuestController); the ring is a Frame "GuideRing" parented to the highlighted HUD button.
 
 local CollectionService = game:GetService("CollectionService")
-local PathfindingService = game:GetService("PathfindingService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -32,6 +31,7 @@ local Locale = require(ReplicatedStorage.Shared.Locale)
 local Net = require(ReplicatedStorage.Shared.Modules.Net)
 local Signal = require(ReplicatedStorage.Shared.Modules.Signal)
 local GarapController = require(script.Parent.GarapController)
+local QuestController = require(script.Parent.QuestController)
 local CoachmarkController = require(script.Parent.CoachmarkController)
 local HudController = require(script.Parent.HudController)
 local T1Dialog = require(script.Parent.Parent.T1Dialog)
@@ -47,13 +47,6 @@ local TILE_TAG = "FarmTile"
 local ARRIVED_DISTANCE = 40 -- studs: close enough to the NPC, the hint switches to "talk to him" and the trail ends
 
 -- Trail look and size
-local CHEVRONS = 16 -- pieces in the pool
-local SPACING = 5 -- studs between chevrons
-local START_GAP = 7 -- studs: nothing under the player's feet
-local TRAIL_LENGTH = 80 -- studs of route drawn ahead of the player; it fades out toward the end
-local FLOW_SPEED = 6 -- studs per second the chevrons slide toward the goal
-local REPATH_SECONDS = 1.5
-local GOLD = Color3.fromRGB(240, 196, 92)
 local OUTLINE = Color3.fromRGB(66, 46, 30) -- UiKit.DARK
 
 local gui: ScreenGui
@@ -65,10 +58,6 @@ local function setHint(text: string?)
 		HudController.SetPinned("guidehint", text)
 	end
 end
-local trailFolder: Folder
-local chevrons: { { model: Model, parts: { BasePart } } } = {}
-local route: { Vector3 } = {} -- walking route from the last path computation (ground-ish points, start to goal)
-local pathing = false
 
 local step = "none" -- old guide: "harvest" | "sell" | "water" | "plant" | "wait" | "till" | "buy" | "none"
 
@@ -284,47 +273,7 @@ local function goalPoint(npc: BasePart): Vector3
 	return npc.Position + flat(npc.CFrame.LookVector) * 6
 end
 
--- One chevron ">" pointing along its -Z: a dark outline pair under a bamboo-gold pair. Each part keeps its offset from the
--- chevron's origin, so placing the chevron is one CFrame multiply per part.
-local function makeChevron(): { parts: { { part: Part, offset: CFrame } } }
-	local parts = {}
-	local function arm(side: number, size: Vector3, color: Color3, lift: number)
-		local part = Instance.new("Part")
-		part.Name = "Arm"
-		part.Anchored = true
-		part.CanCollide = false
-		part.CanQuery = false
-		part.CanTouch = false
-		part.CastShadow = false
-		part.Material = Enum.Material.SmoothPlastic
-		part.Color = color
-		part.Size = size
-		part.Transparency = 1
-		part.Parent = trailFolder
-		table.insert(parts, {
-			part = part,
-			offset = CFrame.new(side * 1.06, lift, 1.06) * CFrame.Angles(0, math.rad(side * 45), 0),
-		})
-	end
-	for _, side in { -1, 1 } do
-		arm(side, Vector3.new(1.6, 0.08, 3.7), OUTLINE, 0)
-	end
-	for _, side in { -1, 1 } do
-		arm(side, Vector3.new(0.95, 0.12, 3.1), GOLD, 0.05)
-	end
-	return { parts = parts }
-end
-
-local function hideTrail()
-	for _, chevron in chevrons do
-		for _, entry in chevron.parts do
-			entry.part.Transparency = 1
-		end
-	end
-end
-
 type Goal = { key: string, target: Vector3, point: Vector3, radius: number, part: BasePart? }
-local routeKey = ""
 
 -- T1 panen step (user, 16 Nov): what the player must do NOW.
 --   "wait"    a planted bed is still growing: text "Tunggu matang", arrow to that bed (never to Pak Udin)
@@ -462,34 +411,6 @@ local function currentGoal(): Goal?
 	return nil
 end
 
--- Asks for a walking route to the goal (so the trail crosses the bridges, not the canal). Falls back to a straight line.
-local function computeRoute(wanted: Goal)
-	local root = myRoot()
-	if pathing or not root then
-		return
-	end
-	pathing = true
-	local from, goal, key = root.Position, wanted.point, wanted.key
-	task.spawn(function()
-		local points: { Vector3 } = {}
-		local path = PathfindingService:CreatePath({ AgentRadius = 2, AgentHeight = 5, AgentCanJump = true })
-		local ok = pcall(function()
-			path:ComputeAsync(from, goal)
-		end)
-		if ok and path.Status == Enum.PathStatus.Success then
-			for _, waypoint in path:GetWaypoints() do
-				table.insert(points, waypoint.Position)
-			end
-		end
-		if #points < 2 then
-			points = { from, goal }
-		end
-		route = points
-		routeKey = key
-		pathing = false
-	end)
-end
-
 -- Big arrow above the target bed of a T1 step (user, 16 Nov: the arrow must be visible in the screenshot).
 -- The arrow is a screen label placed over the bed (WorldArrow), 9 studs up so it clears the bed's own pill (FarmFloat).
 local bedArrow: any = nil
@@ -525,82 +446,6 @@ local function updateTutorialBedArrow()
 		bedArrow = WorldArrow.new("TutArrow", 9)
 	end
 	bedArrow.show(part, text)
-end
-
--- Every frame: lays the chevrons along the route ahead of the player, sliding toward the goal. They sit on the ground (a ray
--- down from each spot) and fade in near the player and out toward the far end.
-local function placeTrail()
-	local root, goal = myRoot(), currentGoal()
-	if not root or not goal or routeKey ~= goal.key or #route < 2 then
-		hideTrail()
-		return
-	end
-	local here = root.Position
-	if (here - goal.target).Magnitude <= goal.radius then
-		hideTrail() -- arrived: the E prompt / the next step do the rest
-		return
-	end
-
-	-- The route from where the player is now: start at the route point nearest to them (the one after it when they are on it).
-	local nearest, best = 1, math.huge
-	for index, point in route do
-		local distance = flat(point - here).Magnitude
-		if distance < best then
-			best, nearest = distance, index
-		end
-	end
-	if best < 3 and nearest < #route then
-		nearest += 1
-	end
-	local line: { Vector3 } = { here }
-	for index = nearest, #route do
-		table.insert(line, route[index])
-	end
-	local lengths: { number } = { 0 }
-	for index = 2, #line do
-		lengths[index] = lengths[index - 1] + flat(line[index] - line[index - 1]).Magnitude
-	end
-	local total = lengths[#line]
-	local endAt = math.min(total, TRAIL_LENGTH)
-
-	local params = RaycastParams.new()
-	params.FilterType = Enum.RaycastFilterType.Exclude
-	params.FilterDescendantsInstances = { player.Character :: Instance, trailFolder }
-
-	local flow = (os.clock() * FLOW_SPEED) % SPACING
-	local seg = 1
-	for index, chevron in chevrons do
-		local s = START_GAP + flow + (index - 1) * SPACING
-		if s >= endAt or #line < 2 then
-			for _, entry in chevron.parts do
-				entry.part.Transparency = 1
-			end
-			continue
-		end
-		while seg < #line - 1 and lengths[seg + 1] < s do
-			seg += 1
-		end
-		local span = math.max(lengths[seg + 1] - lengths[seg], 1e-3)
-		local point = line[seg]:Lerp(line[seg + 1], math.clamp((s - lengths[seg]) / span, 0, 1))
-		local direction = flat(line[seg + 1] - line[seg])
-		if direction.Magnitude < 1e-3 then
-			direction = flat(goal.target - here)
-		end
-		direction = direction.Unit
-
-		local hit = Workspace:Raycast(point + Vector3.new(0, 12, 0), Vector3.new(0, -40, 0), params)
-		local y = if hit then hit.Position.Y + 0.1 else point.Y
-		local origin = Vector3.new(point.X, y, point.Z)
-		local base = CFrame.lookAt(origin, origin + direction)
-
-		local fadeIn = math.clamp((s - START_GAP) / SPACING, 0, 1)
-		local fadeOut = 1 - math.clamp((s - endAt * 0.55) / math.max(endAt * 0.45, 1), 0, 1) * 0.8
-		local transparency = 1 - 0.9 * fadeIn * fadeOut
-		for _, entry in chevron.parts do
-			entry.part.CFrame = base * entry.offset
-			entry.part.Transparency = transparency
-		end
-	end
 end
 
 local parchmentBox = UiKit.parchmentBox
@@ -1020,7 +865,7 @@ function refreshTutorial()
 	local steps = current.def.steps
 	local stepDef = steps[math.min(current.n + 1, #steps)]
 	-- A step with target.land: nothing at all until the player is in the land zone. No coachmark, no glow, no hint
-	-- line; only the trail (placeTrail) leads the way. No tutorial step uses it since v7.4 Bab 16.5 (the pond left T1).
+	-- line; only the trail (QuestPath) leads the way. No tutorial step uses it since v7.4 Bab 16.5 (the pond left T1).
 	if stepDef.target and stepDef.target.land and not inLandZone(stepDef.arrive or 60) then
 		CoachmarkController.Hide()
 		clearRing()
@@ -1441,12 +1286,6 @@ function GuideController.Init()
 
 	gui.Parent = player:WaitForChild("PlayerGui")
 
-	trailFolder = Instance.new("Folder")
-	trailFolder.Name = "GuideTrail"
-	trailFolder.Parent = Workspace
-	for _ = 1, CHEVRONS do
-		table.insert(chevrons, makeChevron())
-	end
 end
 
 function GuideController.Start()
@@ -1462,21 +1301,21 @@ function GuideController.Start()
 	end)
 	-- Beds change by attribute (growth, water) without a state sync: re-check a few times a second.
 	task.spawn(function()
-		local lastRoute = 0
 		while true do
 			tutorialTick()
 			refresh()
 			updateTutorialBedArrow() -- the T1 bed arrow follows the crop (wait -> harvest) without a state sync
+			-- The ground trail is QuestController's QuestPath (one trail for tutorial and quests). Off once the player is there.
 			local goal = currentGoal()
-			if goal and os.clock() - lastRoute >= REPATH_SECONDS then
-				lastRoute = os.clock()
-				computeRoute(goal)
+			local root = myRoot()
+			if goal and root and (root.Position - goal.target).Magnitude <= goal.radius then
+				goal = nil
 			end
+			QuestController.SetGuideTarget(if goal then goal.target else nil)
 			task.wait(0.3)
 		end
 	end)
 	RunService.RenderStepped:Connect(function()
-		placeTrail()
 		local frame = ring
 		if frame and frame.Parent then
 			local strong = ringStrong

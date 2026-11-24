@@ -44,6 +44,7 @@ local tracker: Frame
 local logPanel: any = nil -- the open Quest Log (UiKit.panel), nil while closed
 local logTab: string = "main"
 local arrowTarget: (() -> Vector3?)? = nil -- where the arrow points now (nil = no arrow)
+local guideTarget: Vector3? = nil -- the tutorial's goal, set by GuideController; drawn on the same ground trail (QuestPath)
 local refresh: () -> ()
 
 -- ---------------------------------------------------------------------------------------------------------------------
@@ -795,11 +796,16 @@ local function rebuildPath(rootPosition: Vector3, goal: Vector3)
 		local from = groundAt(rootPosition, 2, 12)
 		local samples = samplePoints(routePoints(from, goalGround))
 		-- The tracking may have ended while the route was computing.
-		if arrowTarget ~= nil and pathGoal == goal then
+		if (arrowTarget ~= nil or guideTarget ~= nil) and pathGoal == goal then
 			layPath(samples)
 		end
 		pathBusy = false
 	end)
+end
+
+-- GuideController (tutorial) hands its goal here: the same QuestPath trail, drawn before any quest arrow. nil = none.
+function QuestController.SetGuideTarget(point: Vector3?)
+	guideTarget = point
 end
 
 -- Every frame: decides whether to rebuild, and pulses the chevrons toward the target (a wave from the player outward).
@@ -807,7 +813,8 @@ local function placeArrow()
 	local menu = player:GetAttribute("KTMenu")
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")
-	local world = if arrowTarget and menu ~= "loading" and menu ~= "play" then arrowTarget() else nil
+	-- The tutorial's goal (GuideController) wins; otherwise the tracked quest's target, not while the menu is up.
+	local world = if guideTarget then guideTarget elseif arrowTarget and menu ~= "loading" and menu ~= "play" then arrowTarget() else nil
 	if not world or not root or not root:IsA("BasePart") then
 		clearPath()
 		pathOrigin, pathGoal = nil, nil

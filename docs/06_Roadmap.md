@@ -8,6 +8,7 @@
 
 ## Handoff (update setiap selesai tugas; sesi baru mulai dari sini)
 
+- **Satu jalur tanah (K-139, DONE-CODE, Play NOT verified):** tutorial memakai `Workspace.QuestPath` lewat `QuestController.SetGuideTarget`; `GuideTrail` dan kodenya dihapus dari GuideController. Selene 75, rojo 0.
 - **Posisi terkunci HP landscape (GUI 05 §0, DONE-CODE, Play NOT verified):** Aksi di pusat 0,80/0,67; dock 5 tombol (Garap, Hias, Kolam, Tas, Quest), Kolam pindah dari ≡ (≡ 8 ubin); `TRACKER_GAP` 64 (= 48 px layar). Tombol "Track" jadi "Lacak". Perbaikan `fitTracker`: AbsolutePosition/Size dibagi KT_Scale sebelum dicampur dengan Position (sebelumnya campur satuan). **Tracker tidak muncul di HP belum terpecahkan:** Studio viewport 1×1 (tidak bisa diukur), dan sinkron Rojo ke Studio macet saat Play. Penyebab belum dikonfirmasi. Selene 75, rojo 0.
 - **Jalur tanah tracking (K-138, DONE-CODE, Play NOT verified):** panah tracking diganti chevron emas di tanah (`Workspace.QuestPath`), rute PathfindingService, kuning terang dengan kedip halus (fade coklat dihapus, owner 2026-11-24), tersembunyi dalam 9 stud dari target. Detail K-138 (02), GUI 05 6.8b, checklist 09 item 445. Selene 75 (baseline), rojo 0.
 - **Hujan v2 (K-135, DONE-CODE; Studio BELUM terukur: kode belum tersinkron ke Studio, sudut dan percikan belum dilihat di gambar):** garis hujan `FacingCameraWorldUp` (sudut tetap tegak), percikan 25% dengan cincin riak dan semburan tetes, genangan pluggable (`ReplicatedStorage/Assets/Puddle`, placeholder bila kosong). Owner: B28 item 7–9.
