@@ -1,7 +1,6 @@
 # KAMPOENG TEDOEH — Quest & Naskah v1.0
 
-> Menggantikan `Quest_Kampoeng_Tedoeh_v0.3.md` dan `Naskah_Dialog_Kampoeng_Tedoeh_v0.1.md`.
-> Status: rantai Lv 1–10 **disetujui owner** (2026-11-22) dan sudah di kode (Q-1…Q-5). Baris bertanda **[USULAN]** adalah teks baru dari audit, belum di kode, menunggu K-xx (`02_Audit_Perbaikan.md`).
+> Rantai Lv 1–10 **disetujui owner** (2026-11-22). Baris bertanda **[USULAN]** adalah teks baru dari audit yang belum final; keputusannya ada di `02_Keputusan.md` (K-nn).
 > Angka gameplay (harga, XP, level) ada di `01_GDD_Kampoeng_Tedoeh_v8.4.md`. File ini hanya urutan quest, feature gate, dan teks.
 > Semua teks masuk `Locale/id.luau`. Tidak ada teks dialog di file kode.
 
@@ -74,7 +73,7 @@ Tidak digerbang quest: bibit/ikan/joran/umpan baru, Login, Peti, Season, Album, 
 
 ## 3. Pace (Lv 1–10)
 
-✔ K-11: angka di bawah memakai ±1.500 XP/jam (campur nanem + mancing). GDD Bab 17.2 memakai pace lebih lambat untuk Lv 1–20. Simulasi R9.1 menentukan. Menit sudah digeser −6 dari v0.3 karena tutorial sekarang ±4 menit (bukan 10).
+✔ K-11: angka di bawah memakai ±1.500 XP/jam (campur nanem + mancing). GDD Bab 17.2 memakai pace lebih lambat untuk Lv 1–20. Simulasi R9.1 menentukan.
 
 | Lv | Menit dari awal (perkiraan) | Lama di level | Main | Side |
 |----|------------------------------|---------------|------|------|
@@ -203,19 +202,19 @@ Langkah `kak_fajar`: `tut.t1b.kak_fajar.1` (Pak Udin) — Kak Fajar ada di sunga
 
 ### 5.1 Main Quest
 
-| # | Lv | Judul | Pemberi | Membuka | Langkah | Hadiah | Status kode |
-|---|----|-------|---------|---------|---------|--------|-------------|
-| M1 | 2 | Kampung Hari Ini | Nek Ani | Agenda, Gerobak Kaget, Order, Kerja Bakti | Buka Agenda → Selesaikan 1 tugas Agenda → Lihat Gerobak Kaget (= buka panel Acara, tab Gerobak; K-74) | 100 Koin | Ada; Agenda sudah ada di kode (R2.2, tombol Papan) |
-| M2 | 4 | Ke Hutan | Pak Amran | Nambang, Crafting | Pergi ke Hutan → Kumpulkan 10 Batu + 9 Kayu → Craft 2 Papan | 20 XP + 50 Koin [USULAN] | Ada; butuh objek "Meja Crafting" di Studio |
-| M3 | 4 | Kolam Kakek | Kak Fajar | Kolam | Bangun Kolam Kakek (setor 10 Batu + 5 Kayu + 3 ikan Early; tombol Kolam muncul di langkah ini) → Tangkap 1 ikan di kolam | Kolam Kakek + 300 Koin + 60 XP | Ada |
-| M4 | 5 | Pagar Pertama | Pak Amran | Hias | Pasang 1 Pagar Bambu | – | Ada |
-| M5 | 5 | Kokok Pertama | Pak Udin | Ternak | Terima Ayam → Isi pakan → Ambil 1 telur | Ayam + Kandang Ayam Lv 1 | Ada |
-| M6 | 6 | Dapur Pertama | Mak Sari | Dapur + Buff | Craft Tungku (Meja) → Pasang Tungku (lahan) → Masak 1 olahan (Tungku, Aksi) → Makan 1 olahan (Tungku) | 200 Koin | Ada |
-| M7 | 7 | Warung Pertama | Mak Sari | Warung | Pasang Warung → Jual 1 olahan di Warung | 200 Koin | Ada |
-| M8 | 8 | Jebakan Kak Fajar | Kak Fajar | Bubu | Pasang 1 Bubu (selesai saat terpasang, panen 6 jam tidak ditunggu) | 1 Bubu Bambu | Ada di kode (R2.1), tidak diblok |
-| M9 | 8 | Sumur Tua | Nek Ani | Bundel Kakek | Pulihkan Sumur Tua (10 Kayu + 5 Batu + 2 olahan) | 300 Koin + 5 Bunga (✔ K-31) | Ada |
-| MQ11 | 15 | Legenda Pertama | Kak Fajar | (cerita) | Dapat 1 Ikan Legenda **atau** panen 1 Prima tanaman Late (✔ K-13) | 500 Koin + Title Penakluk Legenda | Ada (`mq11_legenda`) |
-| MQ12 | – | Warga Kampoeng Tedoeh | Mak Sari | (cerita) | Semua Main selesai + Album 50% | Title Warga Kampoeng Tedoeh + 10 Bunga | Ada (`mq12_warga`, auto) |
+| # | Lv | Judul | Pemberi | Membuka | Langkah | Hadiah |
+|---|----|-------|---------|---------|---------|--------|
+| M1 | 2 | Kampung Hari Ini | Nek Ani | Agenda, Gerobak Kaget, Order, Kerja Bakti | Buka Agenda → Selesaikan 1 tugas Agenda → Lihat Gerobak Kaget (= buka panel Acara, tab Gerobak; K-74) | 100 Koin |
+| M2 | 4 | Ke Hutan | Pak Amran | Nambang, Crafting | Pergi ke Hutan → Kumpulkan 10 Batu + 9 Kayu → Craft 2 Papan | 20 XP + 50 Koin [USULAN] |
+| M3 | 4 | Kolam Kakek | Kak Fajar | Kolam | Bangun Kolam Kakek (setor 10 Batu + 5 Kayu + 3 ikan Early; tombol Kolam muncul di langkah ini) → Tangkap 1 ikan di kolam | Kolam Kakek + 300 Koin + 60 XP |
+| M4 | 5 | Pagar Pertama | Pak Amran | Hias | Pasang 1 Pagar Bambu | – |
+| M5 | 5 | Kokok Pertama | Pak Udin | Ternak | Terima Ayam → Isi pakan → Ambil 1 telur | Ayam + Kandang Ayam Lv 1 |
+| M6 | 6 | Dapur Pertama | Mak Sari | Dapur + Buff | Craft Tungku (Meja) → Pasang Tungku (lahan) → Masak 1 olahan (Tungku, Aksi) → Makan 1 olahan (Tungku) | 200 Koin |
+| M7 | 7 | Warung Pertama | Mak Sari | Warung | Pasang Warung → Jual 1 olahan di Warung | 200 Koin |
+| M8 | 8 | Jebakan Kak Fajar | Kak Fajar | Bubu | Pasang 1 Bubu (selesai saat terpasang, panen 6 jam tidak ditunggu) | 1 Bubu Bambu |
+| M9 | 8 | Sumur Tua | Nek Ani | Bundel Kakek | Pulihkan Sumur Tua (10 Kayu + 5 Batu + 2 olahan) | 300 Koin + 5 Bunga (✔ K-31) |
+| MQ11 | 15 | Legenda Pertama | Kak Fajar | (cerita) | Dapat 1 Ikan Legenda **atau** panen 1 Prima tanaman Late (✔ K-13) | 500 Koin + Title Penakluk Legenda |
+| MQ12 | – | Warga Kampoeng Tedoeh | Mak Sari | (cerita) | Semua Main selesai + Album 50% | Title Warga Kampoeng Tedoeh + 10 Bunga |
 
 - M2 minta 10 Batu + 9 Kayu: 4 Kayu jadi 2 Papan, sisa 10 Batu + 5 Kayu pas untuk M3. M3 muncul setelah M2 selesai.
 - 3 ikan Early M3 biasanya sudah dimiliki dari Sungai Lahan; kalau belum, `Cari` menunjuk sungai terdekat dulu (sekali, K-113).
@@ -234,22 +233,22 @@ Langkah `kak_fajar`: `tut.t1b.kak_fajar.1` (Pak Udin) — Kak Fajar ada di sunga
 | S8 | 10 | Kandang Bebek | Pak Udin | Bangun Kandang Bebek → Beli 1 Bebek | Kandang Bebek | 200 Koin [USULAN] |
 | S9 | 10 | Kanal Timur *(dulu "Empang", ✔ K-23)* | Kak Fajar | Tangkap 1 ikan di Kanal Timur | Kanal Timur | 200 Koin [USULAN] |
 
-### 5.3 Side Quest Lama (GDD v7.x Bab 14.4) — tanpa banner
+### 5.3 Side Quest tertunda dan tanpa naskah
 
 **Hitungan quest:** `Config/Quests` berisi **28 quest aktif** (M1–M9, MQ11–MQ12, S1–S9, 8 side `side_*`). **2 quest ditunda** (Kucing Alun-alun, Joran Hilang) belum ada di kode dan tidak punya flag `released`; keduanya tetap dicatat di bawah sampai R12.4 (K-16 b). Total dokumen: 28 + 2.
 
-| Judul | Id kode | Pemberi | Syarat | Hadiah | Status |
+| Judul | Id kode | Pemberi | Syarat | Hadiah | Catatan |
 |-------|---------|---------|--------|--------|--------|
-| Kucing Alun-alun | belum di kode (ditunda R12.4, K-16 b) | Pak Udin | Kasih makan kucing 3 hari berbeda | Title Penyayang Kucing + pet kucing kampung (kosmetik) | **Update 1** (✔ K-16 b): tidak muncul di Quest Log rilis, data disimpan dengan `released=false` |
-| Joran Hilang | belum di kode (ditunda R12.4, K-16 b) | Kak Fajar | Cari 3 joran hilang di pinggir air | Joran Kayu + 200 Koin | **Update 1** (✔ K-16 b): tidak muncul di Quest Log rilis, data disimpan dengan `released=false` |
+| Kucing Alun-alun | (ditunda R12.4, K-16 b) | Pak Udin | Kasih makan kucing 3 hari berbeda | Title Penyayang Kucing + pet kucing kampung (kosmetik) | Tidak muncul di Quest Log rilis (K-16 b); data disimpan dengan `released=false` |
+| Joran Hilang | (ditunda R12.4, K-16 b) | Kak Fajar | Cari 3 joran hilang di pinggir air | Joran Kayu + 200 Koin | Tidak muncul di Quest Log rilis (K-16 b); data disimpan dengan `released=false` |
 | Rumah Rapi | `side_rumah_rapi` | Pak Amran | Pasang 20 piece | Title Dinding Spesial + warna dinding spesial ✔ K-15 | Ada, tanpa naskah |
 | Ringan Tangan *(dulu "Tetangga Baik")* | `side_tetangga` | Nek Ani | Bantu 10 lahan | 300 Koin ✔ K-15 | Ditunda K-73 (`blocked`), tanpa naskah |
 | Resep Mak | `side_resep` | Mak Sari | Masak 3 resep berbeda | 200 Koin [USULAN] ✔ K-15 | Ada, tanpa naskah |
 | Panen Prima | `side_prima` | Mak Sari | Panen 5 Prima | Skin Gembor Emas ✔ K-15 | Ada, tanpa naskah |
 | Ikan Jumbo | `side_jumbo` | Kak Fajar | Dapat 1 ikan Jumbo | 200 Koin + Title Raja Jumbo | Ada, tanpa naskah |
 | Kolektor Album | `side_kolektor` | Nek Ani | Album 25% | 10 Bunga | Ada, auto |
-| Kerja Bakti 10x | `side_kerjabakti` | Nek Ani | Ikut 10 Kerja Bakti | 500 Koin + Title Pekerja Bakti | Ada; naskah tidak ada di v0.1 (cek kode R0.4). K-79: Kerja Bakti hanya mulai setelah hujan Deres/Petir berakhir dan prompt pungut hanya terbuka setelah M1 langkah 3 (gerbang Gerobak). Quest mulai di Lv 2 (K-81, sama dengan gerbang prompt pungut). Quest ini menunggu cuaca, tidak bisa dipaksa. |
-| Warung Laris | (cek kode, naskah pakai `side_warung`) | Mak Sari | Jual 10 olahan di Warung | 300 Koin | Cek kode (R0.4) |
+| Kerja Bakti 10x | `side_kerjabakti` | Nek Ani | Ikut 10 Kerja Bakti | 500 Koin + Title Pekerja Bakti | Naskah belum ada. K-79: Kerja Bakti hanya mulai setelah hujan Deres/Petir berakhir dan prompt pungut hanya terbuka setelah M1 langkah 3 (gerbang Gerobak). Quest mulai di Lv 2 (K-81, sama dengan gerbang prompt pungut). Quest ini menunggu cuaca, tidak bisa dipaksa. |
+| Warung Laris | (naskah pakai `side_warung`) | Mak Sari | Jual 10 olahan di Warung | 300 Koin | Id kode dicek (R0.4) |
 
 ---
 
@@ -460,16 +459,16 @@ Fitur Lv 10+ yang perlu quest pengenal (Main = gameplay baru, Side = lanjutan):
 | 45 | Durian | Side |
 | 50 | Set Joglo | Main cerita |
 
-Struktur cerita "Babak 2 & 3" dan rancangan quest-nya: `08_Penyempurnaan.md` P-03. Ditulis lengkap di Roadmap R8.1–R8.2 (P-03 dianggap diterima; masukan owner datang dari playtest).
+Struktur cerita "Babak 2 & 3" dan rancangan quest-nya: `02_Keputusan.md` P-03 (diterima). Pengerjaannya di `06_Roadmap` R8.1–R8.2.
 
 ---
 
-## 8. Revisi Playtest Putaran 1 (v8.3, K-54 / K-56)
+## 8. Aturan tambahan (K-53…K-85)
 
 - **Bantu lahan** dihapus dari pool Harian dan Mingguan. Quest Season baru: "Bantu 20 lahan (Season)", 500 Koin, tanpa Bunga, muncul setelah Bantu terbuka.
 - **K-73 (Bantu disembunyikan):** S6 dan Ringan Tangan `blocked`; Agenda pakai Tanam 5 selama Bantu mati; surat 6, 13, 20, 29 (minta Bantu) dibayar langsung saat jatuh tempo, dengan toast hadiah (K-83). K-77: teks alt (`surat.<n>.alt`) dipakai selama Bantu mati; teks asli tetap untuk saat flag hidup.
-- **K-78 (Season "Bantu 20 lahan" belum di kode):** quest ini tidak dibangun. Aktif hanya saat `BANTU_ENABLED = true` dan kartunya sudah dibuat (RP2.S).
-- **Quest diblok** hanya bila `blocked` di `Config/Quests` terisi. Saat ini tidak ada quest yang diblok (Agenda R2.2 dan Bubu R2.1 sudah ada di kode). Dua quest yang belum ada di kode (Kucing Alun-alun, Joran Hilang) tidak ada di `Config/Quests` sama sekali; lihat 5.3.
+- **K-78 (Season "Bantu 20 lahan"):** quest ini belum dibangun. Aktif hanya saat `BANTU_ENABLED = true` dan kartunya sudah dibuat (RP2.S).
+- **Quest diblok** hanya bila `blocked` di `Config/Quests` terisi. Saat ini tidak ada quest yang diblok. Dua quest di 5.3 (Kucing Alun-alun, Joran Hilang) tidak ada di `Config/Quests`.
 - **Baris langkah pemain** = kolom Langkah di bab ini, dipakai di tracker dan log (contoh: "Buka Agenda (1/3)", "Tanam 6 bibit Kangkung (3/6)"). Side quest juga menampilkan apa yang harus dilakukan dan di mana.
 - **Tutorial:** naskah Mak Sari dan Kak Fajar mengikuti K-54 (Bab 4 di atas).
 - **Mancing (K-54, B2; K-85):** langkah "Tangkap 3 ikan di sungai buat Kak Fajar". Selama langkah ada toast tersemat "Tangkap 3 ikan buat Kak Fajar: n/3" (1/3, 2/3, 3/3), hilang saat langkah selesai. Tangkapan 1–2: tanpa toast tambahan ("Coba lagi" tidak diulang sebagai toast). Tangkapan ke-3: Kak Fajar: "Kamu jago juga mancingnya, sini ikannya aku beli." lalu jual.
@@ -478,9 +477,9 @@ Struktur cerita "Babak 2 & 3" dan rancangan quest-nya: `08_Penyempurnaan.md` P-0
 
 ## 9. Aturan permukaan quest (owner video 2026-11-23)
 
-Syarat, bukan yang sudah ada. Status ada di `06_Roadmap` (F4, F5, F6).
+Aturan ini wajib dipenuhi. Pengerjaannya di `06_Roadmap` (F4, F5, F6).
 
-- **Quest yang mulai otomatis dari pembelian** (contoh: "Bibit Kedua" `s1_bibit` mulai saat membeli bibit Bayam): tampil toast **"Quest baru: <judul>"** dan langsung masuk tracker dengan langkah aktifnya. *(Catatan: teks sekarang `Misi baru: {title}` di `Locale/id`; belum diubah.)* → F4.
+- **Quest yang mulai otomatis dari pembelian** (contoh: "Bibit Kedua" `s1_bibit` mulai saat membeli bibit Bayam): tampil toast **"Quest baru: <judul>"** dan langsung masuk tracker dengan langkah aktifnya. *(Teks di `Locale/id` harus diganti dari `Misi baru: {title}` menjadi `Quest baru: {title}`.)* → F4.
 - **Quest Log bisa dibuka dari dua tempat di semua keadaan** (ada quest aktif, baru selesai, atau tidak ada quest aktif): ikon bintang di kolom kanan dan tap tracker. Bintang menampilkan badge untuk quest baru atau siap diserahkan. → F5.
 - **Quest selesai** menampilkan toast selesai dan tracker ikut berubah saat itu juga.
 - **Tracker tidak berkedip:** muncul saat ada quest yang dilacak, hilang hanya saat tidak ada yang dilacak. Tidak boleh hilang karena quest side mulai atau selesai. → F4.
