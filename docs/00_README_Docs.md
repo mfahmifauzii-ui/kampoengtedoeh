@@ -78,5 +78,3 @@ Beda antara dokumen dan kode yang belum tercatat: Claude Code memutuskan sendiri
 - Satu topik = satu file. Jangan buat file `v7.8`, `v0.4`, dll. di samping. Riwayat ada di git.
 - Tiap commit kode yang mengubah perilaku juga memperbarui dokumen terkait di commit yang sama.
 - Cara kerja: buka `06_Roadmap` → Handoff → tugas pertama yang belum DONE dan tidak BLOCKED. Jalankan `dev/QA_Claude_Code.md` sebelum menandai DONE.
-
-Status tugas: lihat `06_Roadmap`.
