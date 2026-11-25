@@ -330,7 +330,11 @@ function UiKit.button(parent: Instance, name: string, text: string, color: Color
 		whenLoaded(skin, function()
 			button.BackgroundTransparency = 1
 			button.TextColor3 = UiKit.TEXT
+			-- The button's own words stay hidden from now on: the Caption draws them. Its brightness is kept in the attribute
+			-- "WantTT", so a later TextTransparency write (select, row) cannot leave a ghost copy of the text showing.
 			button.TextStrokeTransparency = 1
+			button:SetAttribute("WantTT", button.TextTransparency)
+			button.TextTransparency = 1
 			button.AutoButtonColor = false
 			border.Enabled = false
 			shade.Enabled = false
@@ -352,14 +356,21 @@ function UiKit.button(parent: Instance, name: string, text: string, color: Color
 				overlay.TextSize = button.TextSize
 					overlay.TextYAlignment = button.TextYAlignment
 				-- Inactive buttons (TextTransparency 0.45, set by UiKit.row) stay readable, only a little dimmer.
-				local dim = if button.TextTransparency > 0 then 0.55 else 0
+				local dim = if (button:GetAttribute("WantTT") or 0) > 0 then 0.55 else 0
 				overlay.TextTransparency = dim
 				overlay.TextStrokeTransparency = 0.1 + dim * 1.1 -- the outline fades with the letters
 			end
 			mirror()
-			for _, property in { "Text", "Font", "TextSize", "TextTransparency", "TextYAlignment" } do
+			for _, property in { "Text", "Font", "TextSize", "TextYAlignment" } do
 				button:GetPropertyChangedSignal(property):Connect(mirror)
 			end
+			button:GetPropertyChangedSignal("TextTransparency"):Connect(function()
+				if button.TextTransparency ~= 1 then
+					button:SetAttribute("WantTT", button.TextTransparency)
+					button.TextTransparency = 1
+				end
+				mirror()
+			end)
 		end)
 		button:GetPropertyChangedSignal("BackgroundColor3"):Connect(function()
 			skin.ImageColor3 = imageTint(button.BackgroundColor3)
