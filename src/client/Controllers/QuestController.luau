@@ -41,6 +41,7 @@ local KOLAM_QUEST = "kolam_pertama" -- hidden for the whole of T1b (v7.4 Bab 16.
 local KB_QUEST = "side_kerjabakti" -- Kerja Bakti: shown only while the event runs (Workspace KBActive)
 
 local tracker: Frame
+local originProbe: Frame? = nil -- zero-size frame at the QuestUI origin (see Init)
 local logPanel: any = nil -- the open Quest Log (UiKit.panel), nil while closed
 local logTab: string = "main"
 local arrowTarget: (() -> Vector3?)? = nil -- where the arrow points now (nil = no arrow)
@@ -448,12 +449,6 @@ end
 -- Tracker
 -- ---------------------------------------------------------------------------------------------------------------------
 
-local function listRow(row: Frame)
-	local layout = Instance.new("UIListLayout")
-	layout.SortOrder = Enum.SortOrder.LayoutOrder
-	layout.Parent = row
-end
-
 local function textLabel(name: string, order: number, size: number): TextLabel
 	local label = Instance.new("TextLabel")
 	label.Name = name
@@ -469,6 +464,8 @@ local function textLabel(name: string, order: number, size: number): TextLabel
 	return label
 end
 
+local TAP_HEIGHT = 28 -- design px: the row's height (title line + step line, see addRow)
+
 -- One tracker row: a frame named `name`, title + step labels, and a tap that opens the log on `tab` (nil = no tap).
 local function addRow(order: number, name: string, title: string, step: string, tab: string?): Frame
 	local row = Instance.new("Frame")
@@ -477,14 +474,17 @@ local function addRow(order: number, name: string, title: string, step: string, 
 	row.BackgroundTransparency = 1
 	row.Size = UDim2.new(1, 0, 0, 0)
 	row.AutomaticSize = Enum.AutomaticSize.Y
-	listRow(row)
 	row.Parent = tracker
 
+	-- Title and step are placed by hand (no UIListLayout in the row): the tap is in the row too, and a list would stack it
+	-- under the text, making every row about 60 px tall (the tracker overflowed and hid the rows).
 	local titleLabel = textLabel("Title", 1, 13)
 	titleLabel.Text = title
+	titleLabel.Position = UDim2.fromOffset(0, 0)
 	titleLabel.Parent = row
 	local stepLabel = textLabel("Step", 2, 12)
 	stepLabel.Text = step
+	stepLabel.Position = UDim2.fromOffset(0, 14)
 	stepLabel.Parent = row
 
 	if tab then
@@ -493,7 +493,10 @@ local function addRow(order: number, name: string, title: string, step: string, 
 		tap.Text = ""
 		tap.AutoButtonColor = false
 		tap.BackgroundTransparency = 1
-		tap.Size = UDim2.fromScale(1, 1)
+		-- Not fromScale(1, 1): a child that is as tall as its parent makes the row's AutomaticSize grow without end
+		-- (the rows went 183 px each and fell out of the tracker). A fixed tap height keeps the row at its text height.
+		tap.Size = UDim2.new(1, 0, 0, TAP_HEIGHT)
+		tap.Position = UDim2.fromOffset(0, 0)
 		tap.ZIndex = 1
 		tap.Parent = row
 		tap.Activated:Connect(function()
@@ -604,7 +607,9 @@ local function fitTracker()
 	local camera = Workspace.CurrentCamera
 	local viewport = if camera then camera.ViewportSize.Y / scale else MAX_HEIGHT_PX / MAX_HEIGHT_SCREEN
 	local limit = math.min(MAX_HEIGHT_PX, MAX_HEIGHT_SCREEN * viewport)
-	local cardTop = if card then card.AbsolutePosition.Y / scale else nil
+	-- Measured from the origin probe (the ScreenGui's own top-left), not from the screen's top: the two differ by the top bar.
+	local origin = if originProbe then originProbe.AbsolutePosition else Vector2.zero
+	local cardTop = if card then (card.AbsolutePosition.Y - origin.Y) / scale else nil
 	if cardTop == nil then
 		-- The card is not built yet: the fixed place under the bar (only until the card exists).
 		tracker.AnchorPoint = Vector2.new(0, 0)
@@ -615,7 +620,7 @@ local function fitTracker()
 	local bottom = cardTop - UiKit.HUD.TRACKER_GAP
 	local room = bottom - UiKit.HUD.TRACKER_TOP
 	tracker.AnchorPoint = Vector2.new(0, 1)
-	tracker.Position = UDim2.fromOffset(card.AbsolutePosition.X / scale, bottom)
+	tracker.Position = UDim2.fromOffset((card.AbsolutePosition.X - origin.X) / scale, bottom)
 	tracker.Size = UDim2.fromOffset(UiKit.HUD.TRACKER_W, math.max(0, math.min(limit, room, height)))
 end
 
@@ -1038,6 +1043,13 @@ function QuestController.Init()
 	tracker.Visible = false
 	tracker.Parent = gui
 	Instance.new("UICorner").Parent = tracker
+
+	-- A zero-size frame at the ScreenGui's (0, 0): its AbsolutePosition is the origin fitTracker measures from.
+	originProbe = Instance.new("Frame")
+	originProbe.Name = "Origin"
+	originProbe.BackgroundTransparency = 1
+	originProbe.Size = UDim2.fromOffset(0, 0)
+	originProbe.Parent = gui
 
 	local padding = Instance.new("UIPadding")
 	padding.PaddingTop = UDim.new(0, 8)
