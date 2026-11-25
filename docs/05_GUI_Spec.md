@@ -17,7 +17,7 @@
 | Koin · Bunga | 346, 5, 152 × 32 | Tengah atas |
 | Menu ≡ | 796, 6, 42 × 42 | Kanan atas |
 | Kisi ubin ≡ (terbuka) | 598, 52, 192 × 82 | 8 ubin, 5 × 2: Papan, Skill, Hadiah, Acara, Toko, Atur, Warga, Buku. Kolam pindah ke dock. Tidak menyentuh slot Aksi |
-| Tracker quest | 10, 150, 200 × 100 | Maks 3 baris. **Jarak ke atas kartu pemain 48 px** (bukan 8) |
+| Tracker quest | pojok kiri atas ≈ 20, 105 (kotak merah di atas kartu Kebun, 27% tinggi layar), lebar 200 | Maks 3 baris. **Tidak lagi di atas kartu pemain** (owner 2026-11-25, K-140) |
 | Kartu pemain | 10, 298, 190 × 82 | Kiri bawah, foto · Lv · XP · chip buff |
 | Dock | y 340, 5 tombol 44 × 44, jarak 8, tengah (x 296–548) | Garap · Hias · Kolam · Tas · Quest. Kolam hanya saat fitur kolam terbuka; Quest hanya yang sudah terbuka |
 | Tombol Aksi (satu slot) | 645, 231, 60 × 60 (pusat ≈ 0,80 / 0,67 layar) | Posisi lingkaran lama Pancing. Pancing, Tarik, Bubu, Pukul, Kelola, Kolam, Masak, Lihat Gerobak bergantian di sini |
@@ -160,7 +160,7 @@ Tombol HUD lain tetap: dock 58, Tombol Aksi 84. Jarak antar target ≥ 6 px. (Ge
 | Atas tengah | Koin, Bunga | Tetap |
 | Atas tengah, di bawah mata uang | Toast stack | Lihat 4.2 |
 | Kiri bawah | Kartu pemain ringkas (foto + level + bar XP) + chip buff. **Tetap di kiri bawah, bukan dipindah** (K-114: pemilik memutuskan; menggantikan tulisan "kiri atas" K-34) | Kartu pemain: anchor kiri bawah, posisi 8 px (12 px di HP) dari kiri dan 6 px (12 px) dari bawah. Ukuran 248×92 (HP 250×100) |
-| Kiri bawah, di atas kartu | Tracker (quest yang dilacak) | Lebar 200 px, tepi kiri sama dengan kartu, tepi bawah 48 px layar di atas kartu (`TRACKER_GAP` 64 × 0,75, GUI 0). Diukur dari `AbsolutePosition` kartu, bukan angka tetap. Tinggi = baris (maks 3) + "+N lagi" bila lebih; tinggi maks min(200 px, 25% layar, ruang di bawah 118 px dari atas). Tap baris atau "+N lagi" membuka Quest Log. Teks krem outline gelap, tanpa panel, baris membungkus teks |
+| Kiri bawah, di atas kartu | Tracker (quest yang dilacak) | Lebar 200 px, pojok kiri atas di kotak merah (x 1,5%, y 27% tinggi layar; K-140, menggantikan "di atas kartu" K-114 dan jarak 48 px GUI 0). Tidak mengikuti kartu. Tinggi = baris (maks 3) + "+N lagi" bila lebih; tinggi maks min(200 px, 25% layar, ruang di bawah 118 px dari atas). Tap baris atau "+N lagi" membuka Quest Log. Teks krem outline gelap, tanpa panel, baris membungkus teks |
 | Kanan atas | Kolom menu bulat 50 px, ikon saja, bisa dilipat di HP | Urutan: Acara, Skill, Hadiah, Warga, Toko, Atur, Buku (Kolam pindah ke dock, GUI 0). Tombol Kolam di dock membuka panel Kolam, sama dengan tombol Aksi Kolam (K-104, K-115). Dapur **tidak** di sini (✔ K-34) |
 | Bawah tengah | Dock 58 px, 10 px dari bawah, **maks 5 tombol** | Garap, Hias, **Kolam** (GUI 0, hanya saat fitur kolam terbuka), Tas, **Quest** (ikon gulungan, K-109; dulu Pesanan; owner 2026-11-24) — hanya yang sudah terbuka. Kolam juga ada di slot Aksi dekat kolam (K-104). **Dapur tidak ada di dock** (K-102). |
 | Kanan bawah, slot Aksi | Satu slot Aksi 84 px untuk semua objek (K-116, 4.9); hanya satu yang tampil (aturan 4.7) | **Kolam** dekat kolam sendiri (membuka panel Kolam, K-104); **Masak** dekat Tungku sendiri (panel Dapur); **Pasang Tungku** saat Tier 1 belum berdiri dan Tungku ada di tas (K-102) |
@@ -203,7 +203,7 @@ Cek (dihitung dari angka di kode, belum diukur di perangkat; owner cek di 09 B25
 | Yang dicek | Hasil hitungan |
 |------------|----------------|
 | Ikuti kartu | Posisi tracker = `AbsolutePosition` kartu (X) dan Y kartu minus 8 px; diukur ulang saat kartu berubah posisi atau ukuran, dan saat viewport berubah |
-| Bar Roblox atas | Tepi atas tracker ≥ 118 px (`TRACKER_TOP`), bar Roblox ±36 px: tidak tumpang tindih |
+| Bar Roblox atas | Tepi atas tracker di 27% tinggi layar (K-140), di bawah bar Roblox: tidak tumpang tindih |
 | Bar mata uang (tengah atas) | Di tengah, tepi atas 6–48 px; tracker di kiri dan di bawah 118 px: tidak tumpang tindih |
 | Kolom ≡ (kanan atas) | Tracker 8–208 px dari kiri; kolom ≡ di kanan (12 px dari kanan): tidak tumpang tindih |
 | Aksi (kanan bawah) | Aksi di kanan: tidak tumpang tindih |

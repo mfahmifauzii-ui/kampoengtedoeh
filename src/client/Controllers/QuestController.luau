@@ -1,6 +1,6 @@
 --!strict
 -- Quest tracker, Quest Log and the direction arrow (GUI 6.8, GUI 4.5, Quest 03 bab 9; owner playtest 2026-11-24, butir 2-7).
---   Tracker (left column, directly above the player card, K-114): the rows of State.quests.tracked, in tracked order, at most 3 (+ the Surat row
+--   Tracker (left column, top-left in the red box over the Kebun sign, owner 2026-11-25): the rows of State.quests.tracked, in tracked order, at most 3 (+ the Surat row
 --     while a letter is due). A quest row reads: its step (Berjalan), "Siap diserahkan ke <pemberi>" (ready) or "Temui <pemberi>"
 --     (offered). Harian and Mingguan slot rows show only while tracked. A tap opens the Quest Log on that quest's tab.
 --   Quest Log: one panel, tabs Main · Side · Harian · Pesanan. Pesanan is the order list (OrdersController.Fill).
@@ -41,7 +41,6 @@ local KOLAM_QUEST = "kolam_pertama" -- hidden for the whole of T1b (v7.4 Bab 16.
 local KB_QUEST = "side_kerjabakti" -- Kerja Bakti: shown only while the event runs (Workspace KBActive)
 
 local tracker: Frame
-local originProbe: Frame? = nil -- zero-size frame at the QuestUI origin (see Init)
 local logPanel: any = nil -- the open Quest Log (UiKit.panel), nil while closed
 local logTab: string = "main"
 local arrowTarget: (() -> Vector3?)? = nil -- where the arrow points now (nil = no arrow)
@@ -587,11 +586,11 @@ local function buildRows(snap: any)
 	end
 end
 
--- Left column (owner 2026-11-24, GUI 4 and 4.5): the tracker stacks DIRECTLY ABOVE the player card, same left edge, 200 px
--- wide. Its place comes from the card's measured AbsolutePosition, so it follows the card on every screen size. The HUD and
--- this gui both ignore the GUI inset, so both measure in one screen space. Its top never goes above UiKit.HUD.TRACKER_TOP
--- (under the top bar and the goal chip). Its height is its rows, capped by MAX_HEIGHT and by the room above the card.
-local card: GuiObject? = nil -- the HUD's "StatusCard" (set in Start)
+-- Tracker place (owner 2026-11-25, screenshot): the tracker's top-left corner sits in the red box on the left, over the
+-- Kebun sign. Fractions of the screen, so it lands in the same place on every screen size. Width UiKit.HUD.TRACKER_W; the
+-- height is its rows, capped by MAX_HEIGHT. (This replaces the card-relative place of 2026-11-24, K-140.)
+local TRACKER_LEFT = 0.015
+local TRACKER_TOP_SHARE = 0.27
 
 local function fitTracker()
 	if not tracker then
@@ -607,21 +606,9 @@ local function fitTracker()
 	local camera = Workspace.CurrentCamera
 	local viewport = if camera then camera.ViewportSize.Y / scale else MAX_HEIGHT_PX / MAX_HEIGHT_SCREEN
 	local limit = math.min(MAX_HEIGHT_PX, MAX_HEIGHT_SCREEN * viewport)
-	-- Measured from the origin probe (the ScreenGui's own top-left), not from the screen's top: the two differ by the top bar.
-	local origin = if originProbe then originProbe.AbsolutePosition else Vector2.zero
-	local cardTop = if card then (card.AbsolutePosition.Y - origin.Y) / scale else nil
-	if cardTop == nil then
-		-- The card is not built yet: the fixed place under the bar (only until the card exists).
-		tracker.AnchorPoint = Vector2.new(0, 0)
-		tracker.Position = UDim2.fromOffset(UiKit.HUD.MARGIN, UiKit.HUD.TRACKER_TOP)
-		tracker.Size = UDim2.fromOffset(UiKit.HUD.TRACKER_W, math.min(limit, math.max(height, 0)))
-		return
-	end
-	local bottom = cardTop - UiKit.HUD.TRACKER_GAP
-	local room = bottom - UiKit.HUD.TRACKER_TOP
-	tracker.AnchorPoint = Vector2.new(0, 1)
-	tracker.Position = UDim2.fromOffset((card.AbsolutePosition.X - origin.X) / scale, bottom)
-	tracker.Size = UDim2.fromOffset(UiKit.HUD.TRACKER_W, math.max(0, math.min(limit, room, height)))
+	tracker.AnchorPoint = Vector2.new(0, 0)
+	tracker.Position = UDim2.fromScale(TRACKER_LEFT, TRACKER_TOP_SHARE)
+	tracker.Size = UDim2.fromOffset(UiKit.HUD.TRACKER_W, math.max(0, math.min(limit, height)))
 end
 
 -- Ground trail (owner 2026-11-24): tracking draws chevrons on the ground, one every PATH_STEP studs, from the player along the
@@ -1029,11 +1016,11 @@ function QuestController.Init()
 	gui.Name = "QuestUI"
 	gui.ResetOnSpawn = false
 	gui.DisplayOrder = UiKit.LAYER.HUD -- GUI doc 4.5: quest tracker is a HUD layer (20)
-	gui.IgnoreGuiInset = true -- K-114: the same screen space as the HUD, so the card's measured position maps 1:1
+	gui.IgnoreGuiInset = true
 
 	tracker = Instance.new("Frame")
 	tracker.Name = "Tracker"
-	tracker.AnchorPoint = Vector2.new(0, 1) -- K-114: bottom edge sits above the player card (fitTracker places it)
+	tracker.AnchorPoint = Vector2.new(0, 0) -- top-left corner: fitTracker places it (owner 2026-11-25)
 	tracker.Size = UDim2.fromOffset(UiKit.HUD.TRACKER_W, 0)
 	-- The height follows the rows (fitTracker) but never past maxHeight; the rest is clipped, so nothing draws over the buttons.
 	tracker.AutomaticSize = Enum.AutomaticSize.None
@@ -1045,11 +1032,6 @@ function QuestController.Init()
 	Instance.new("UICorner").Parent = tracker
 
 	-- A zero-size frame at the ScreenGui's (0, 0): its AbsolutePosition is the origin fitTracker measures from.
-	originProbe = Instance.new("Frame")
-	originProbe.Name = "Origin"
-	originProbe.BackgroundTransparency = 1
-	originProbe.Size = UDim2.fromOffset(0, 0)
-	originProbe.Parent = gui
 
 	local padding = Instance.new("UIPadding")
 	padding.PaddingTop = UDim.new(0, 8)
@@ -1078,18 +1060,6 @@ function QuestController.Init()
 end
 
 function QuestController.Start()
-	-- K-114: the tracker follows the player card. The card is in the HUD, built by HudController: wait for it, then refit
-	-- whenever the card moves or changes size (and on every screen size change, below).
-	task.spawn(function()
-		local hud = player:WaitForChild("PlayerGui"):WaitForChild("HUD", 30)
-		local found = if hud then hud:WaitForChild("StatusCard", 30) else nil
-		if found and found:IsA("GuiObject") then
-			card = found
-			found:GetPropertyChangedSignal("AbsolutePosition"):Connect(fitTracker)
-			found:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitTracker)
-			fitTracker()
-		end
-	end)
 	-- Max height follows the screen (25 % of the height): refit when the camera or its viewport changes.
 	local function watchViewport()
 		local camera = workspace.CurrentCamera
