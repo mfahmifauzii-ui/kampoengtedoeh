@@ -408,3 +408,23 @@ Supaya tiap aksi terasa "enak", Claude Code memasang paket ini sekaligus:
 |------|-----------|------------|--------|
 | Gembor Emas (ikon + model) | Hadiah `side_prima` (K-15, dialog `dlg.side_prima.done.1`) | Model Gembor yang ada, diwarnai emas. Visual saja, tanpa stat. | **PLACEHOLDER (replace in Fase 4)**. Belum dibangun: item & aturan "tidak mengubah siram" menunggu kerja fitur |
 | Warna dinding ke-13 "Dinding Spesial" | `Config/Decor` WALL_PALETTE_EXTRA | Satu warna muted hangat (214,178,124). Tidak butuh aset. | **PLACEHOLDER (replace in Fase 4)** |
+
+---
+
+## Aset yang belum ada (dipindah dari Roadmap)
+
+**Genangan (K-135).** Model di `ReplicatedStorage/Assets/Puddle`: diameter 5–8 studs, tinggi ≤ 0,15 studs, reflektif, tepi lembut. Tanpa itu, placeholder dipakai.
+
+**Gambar item (K-122).** `UiAssets.THUMBS` masih kosong. Isi `UiAssets.THUMBS[id] = "rbxassetid://…"` untuk id berikut. Varian kualitas dan ukuran memakai gambar yang sama.
+
+| Kategori | Id |
+|----------|----|
+| Crop dan panen | kangkung, bayam, tomat, sawi, jagung, ubi_jalar, singkong, cabai, padi, jerami, stroberi, pisang, daun_pisang, tebu, jahe, kopi, teh, melati, mangga, durian, jagung_ungu, tomat_kuning, semangka_kotak, cabai_pelangi, stroberi_putih, pisang_merah |
+| Bibit | `seed_<crop>` untuk tiap crop di atas |
+| Ikan | wader_cakul, betok, sepat, lele, mujair, nila, tawes, gurame, patin, gabus, baung, jelawat, toman, tapah, sidat, semah, belida, gurame_raja, belut_emas, ikan_dewa |
+| Olahan | papan, bata, semen, pakan_jagung, tumis_kangkung, tumis_bayam, sambal_tomat, sup_ubi, jus_jagung, keripik_singkong, ikan_early_goreng, telur_asin, selai_stroberi, pepes_ikan_mid, nasi_goreng_spesial, es_tebu, gulai_telur, salad_sawi, kue_pisang, kopi_tubruk, teh_melati, es_krim_du… |
+| Ternak | ayam, bebek, sapi |
+| Bahan | kayu, bambu, batu, tanah_liat, pasir, besi, semen, papan, bata, keramik, tanah, atap_ijuk, ijuk, genteng, kaca, anyaman_bambu, bambu_wulung, kayu_jati, batu_kali, tebing_tanah, pinggir_kali, pohon_aren, pohon, rumpun_bambu, cacing, jangkrik, pelet, udang_kecil |
+| Alat | bubu_bambu, bubu_kayu, bubu_besi; joran dan alat dari `Config/Fishing` dan `Config/Mining` |
+
+Daftar ini dibaca dari grep Config. Cek ulang sebelum unggah.
