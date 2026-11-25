@@ -1,10 +1,10 @@
 # KAMPOENG TEDOEH — Game Design Document v8.4
 ## Single Source of Truth (gameplay, angka, aturan)
 
-> **Versi sekarang: v8.4 = semua keputusan K-01…K-66** (Audit Bab 3). Menggantikan `Kampoeng_Tedoeh_v7.4…v7.7.md` dan `Skill_Tree_Kampoeng_Tedoeh_v7.7.md` (sekarang Bab 4.5).
+> **Versi sekarang: v8.4.** Keputusan desain ada di `02_Keputusan.md` (K-nn). Dokumen ini memuat angka dan aturan final.
 > **Nomor bab sengaja sama dengan v7.x** supaya komentar kode "Bab 9.4" dll. tetap benar.
 > Angka di kode yang masih beda dari dokumen ini diselaraskan oleh tugas `R1.x`, bukan dengan menurunkan dokumen.
-> Riwayat perubahan ringkas: tabel "Riwayat revisi" di akhir dokumen. Riwayat lengkap ada di git dan di Audit Bab 4.
+> Riwayat perubahan: tabel "Riwayat revisi" di akhir dokumen. Riwayat lengkap ada di git.
 
 ### Cara Baca
 
@@ -12,8 +12,7 @@
 |-------|------|
 | **LOCKED** | Angka/aturan final. Jangan diubah tanpa keputusan owner dan nomor versi baru. |
 | **USULAN** | Sudah jalan di kode, angka belum dikunci owner. Boleh disetel saat balancing. |
-| **✔ K-xx** | Sudah **DIPUTUSKAN** (Audit Bab 3.0). Teks di baris itu = aturan final. Kalau kode belum sama, tugas `R…` di Roadmap menyamakannya. |
-| **⚠ belum ada di kode** | Hanya status implementasi, bukan menunggu keputusan. |
+| **✔ K-xx** | Sudah **DIPUTUSKAN** (Audit Bab 3.0). Teks di baris itu = aturan final. Kalau kode belum sama, tugas `R…` di `06_Roadmap` menyamakannya. |
 | `id_kode` | Nama di kode / Config. |
 
 Aturan revisi: angka berubah → versi naik (v8.1, v8.2 …) + satu baris di Audit Bab 4 atau changelog commit. Setiap angka hanya ditulis di **satu** bab; bab lain merujuk.
@@ -61,7 +60,7 @@ Tagline: `Kampung lo, rumah lo, panen lo — tiap hujan bisa jadi panen Prima.`
 | 13 | Sehat untuk 16+ | Tidak ada hadiah main > 60 menit, streak yang reset, loot box, iklan, desain judi/FOMO. |
 | 14 | Jangan terlalu diinfokan | UI = angka & ikon. Info pertama kali = toast 1x, lalu diam. |
 | 15 | 1 aturan, 1 tempat | Setiap angka hanya di 1 Config dan 1 bab dokumen. |
-| 16 | Tidak bergantung jumlah pemain | Game lengkap walau server cuma 1 orang. Target bersama dihitung dari pemain di server saat itu. ⚠ K-73: Kebun Warga dibatalkan, Bantu disembunyikan. Solo: Warga (Mampir, Suka, hadiah) hanya tampil di 2+ pemain (K-75). Sosial solo diterima dan kembali bersama `BANTU_ENABLED` (K-82). |
+| 16 | Tidak bergantung jumlah pemain | Game lengkap walau server cuma 1 orang. Target bersama dihitung dari pemain di server saat itu. K-73: Kebun Warga dibatalkan, Bantu disembunyikan. Solo: Warga (Mampir, Suka, hadiah) hanya tampil di 2+ pemain (K-75). Sosial solo diterima dan kembali bersama `BANTU_ENABLED` (K-82). |
 | 17 | Kualitas, bukan lotre | Kualitas dari timing + siram. Tidak ada Mutasi, Pelangi, Greenhouse, Super. |
 
 **Gating — LOCKED.** Boleh: Level, Koin, Quest (feature gate, `03_Quest_Naskah.md` Bab 2). Dilarang: Blueprint gating, Backpack/Tas gating, Bibit Unggul, apa pun di balik Robux selain kosmetik & QoL.
@@ -543,7 +542,7 @@ Kumpul bahan → Menu Hias → pilih piece → Warna (12) + Material (Kayu, Bamb
 
 Panel Stats menampilkan `Set Kampung 3/5`.
 
-### 8.6 Pajangan — ⚠ belum ada di kode (R2.7)
+### 8.6 Pajangan (R2.7)
 
 | Pajangan | Lv | Fungsi |
 |----------|----|--------|
@@ -552,7 +551,7 @@ Panel Stats menampilkan `Set Kampung 3/5`.
 
 ### 8.7 Blueprint, Visit, Like, Galeri
 
-- **Blueprint** (⚠ belum ada di kode, R2.6): simpan desain (3 slot gratis, slot ekstra pakai Bunga), bagikan ke pemain lain. Penerima tetap pakai bahan sendiri; ghost muncul dan bisa dipasang per bagian. **Bukan gating.** Cara berbagi: ✔ K-39.
+- **Blueprint** (R2.6): simpan desain (3 slot gratis, slot ekstra pakai Bunga), bagikan ke pemain lain. Penerima tetap pakai bahan sendiri; ghost muncul dan bisa dipasang per bagian. **Bukan gating.** Cara berbagi: ✔ K-39.
 - **Visit:** jalan, duduk, foto. Tidak bisa bangun/hapus/ambil.
 - **Like:** `👍 Bagus!` 1x per lahan selamanya. Pemberi +20 Koin (maks 10 like berhadiah/hari). Masuk hitungan mingguan.
 - **Galeri Kampung:** papan di alun-alun, 5 lahan dengan like mingguan terbanyak (global). Pencet = teleport ke server pemilik bila online. **Pemilik offline: tidak bisa dikunjungi** (tanpa toast, tanpa snapshot).
@@ -840,7 +839,7 @@ Kerangka kosong muncul di level bukanya. Setor bahan → bangunan pulih.
 | Kolam Kakek | 4 (M3) | 6×6 | 10 Batu + 5 Kayu + 3 ikan Early | Kolam Tanah, breeding 10% lebih cepat |
 | Sumur Tua | 8 (M9) | 4×4 | 10 Kayu + 5 Batu + 2 Olahan | Menyiram 1 petak otomatis per hari |
 | Lumbung | 15 | 6×6 | 20 Papan + 10 Bata + 1 hasil Prima | Penyimpanan visual |
-| Saung Kakek | 20 | 6×6 | 15 Anyaman + 10 Atap Ijuk + 3 olahan berbeda | Duduk 5 dtk → Istirahat Sejenak +5% XP 10 menit (⚠ belum di kode) |
+| Saung Kakek | 20 | 6×6 | 15 Anyaman + 10 Atap Ijuk + 3 olahan berbeda | Duduk 5 dtk → Istirahat Sejenak +5% XP 10 menit |
 | Empang & Dermaga Kakek | 30 | 10×10 | 30 Papan + 10 Semen + 10 ikan Mid + 1 ikan Jumbo | Spot mancing pribadi |
 
 Bunga per bangunan pulih: **10 Bunga** ✔ K-31; menggantikan "5 Bunga" di M9 (tidak dobel).
@@ -925,12 +924,11 @@ Dua tutorial: `t1_awal` (langkah 1–9) dan `t1b_kolam` (langkah 10–13). Id la
 | 13 | `jual_ikan` | Sungai Lahan | Ok setelah jual ikan ke Kak Fajar | sampai Lv 2 (xpFill) | Dialog Kak Fajar |
 
 - **XP tutorial:** reward eksplisit = 1 + 1 + 1 + 20 + 20 = **43 XP**. Langkah 13 (`xpFill`) menambal sisa sampai batas Lv 1→2 (230 XP), jadi tutorial selesai **tepat di Lv 2**. Sisa XP dari ikan tangkapan ikut dihitung sebelum langkah 13. Total akhir = 230 XP (bukan 158 seperti versi lama).
-- **Perubahan klaim lama:** versi sebelumnya menulis "158 XP" dan "Lv 2 ±3 menit setelah tutorial". Kode sekarang menutup tutorial tepat di Lv 2 lewat `xpFill` (K-54 B2).
-- Panjang tutorial: diukur owner 2026-11-24, **2 menit** dari PLAY sampai Lv 2 (perkiraan awal ±3–4 menit).
+- Kode menutup tutorial tepat di Lv 2 lewat `xpFill` (K-54 B2).
+- Panjang tutorial: sekitar **2 menit** dari mulai sampai Lv 2.
 - Langkah lama (Bayam, Nambang, Hias, Surat #1, Agenda + Gerobak) sekarang quest S1, M2, M4, S2, M1.
-- Kolom "Permukaan" dan gaya sorot: aturan dari GUI 4.6 (tabel klasifikasi per langkah: jenis target, spotlight atau outline, pertama kali atau ulang, bisa gerak). Spotlight hanya untuk `cangkul` (tombol Garap) dan `mancing` tangkapan pertama (tombol Aksi Pancing), diterapkan di kode F1a (`Config/Onboarding` `spotlight = true`). Verifikasi per langkah di Play belum dilakukan (lihat kolom Play di GUI 4.6).
+- Kolom "Permukaan" dan gaya sorot: aturan dari GUI 4.6 (tabel klasifikasi per langkah: jenis target, spotlight atau outline, pertama kali atau ulang, bisa gerak). Spotlight hanya untuk `cangkul` (tombol Garap) dan `mancing` tangkapan pertama (tombol Aksi Pancing), diterapkan di kode F1a (`Config/Onboarding` `spotlight = true`).
 - **Tanam cepat (K-71, owner 2026-11-24):** 6 tanam pertama save baru tumbuh 20 detik, tetapi timer **ditahan sampai bed disiram**. Siram pertama memulai timer 20 detik dikurangi 15%. Selama ditahan, pill hanya menampilkan "Siram" dan nama tanaman, tanpa hitung mundur. Langkah `siram` hanya selesai lewat siram, jadi pemain yang lambat tetap bisa menyelesaikannya.
-- **Verifikasi owner (2026-11-24):** ke-15 langkah tutorial sudah diuji owner di Play dan centang di checklist (`09_Playtest_Checklist.md` B16).
 
 ### 16.3 Blok NPC selama tutorial — LOCKED
 
@@ -968,7 +966,6 @@ Aturan (owner, video PC dan rekaman HP):
 
 - Alasan: video owner (2026-11-23) menunjukkan kotak gelap menutupi HUD dan dock saat langkah Garap, dan di HP tahap `tunggu_semua` pemain terkunci karena gelap menutupi joystick. Dengan aturan ini, gelap hanya ada pada dua tombol HUD yang memang harus ditunjuk, dan hanya sekali.
 - Cutscene yang menunggu pemain melepas kunci gerak setelah 60 detik (`Cutscene.UNTIMED_RELEASE_SECONDS`) tetap berlaku.
-- Riwayat (sudah digantikan): aturan "tanpa gelap sama sekali" (2026-11-23 pagi, setelah HP owner terkunci) dan aturan "gelap hanya pada aksi pertama" (sebelumnya).
 
 ---
 
@@ -1036,7 +1033,7 @@ Dekor Berkah + Dekor Bunga + Set + Title dijumlah per jenis stat, maks **+25%**.
 
 Pasar Harian +30%. Kualitas Bagus +10%, Prima +25%. Contoh: Durian Prima = 1.625 Koin.
 
-### 17.8 Validasi (wajib saat playtest)
+### 17.8 Target balancing (dicek setelah gameplay selesai)
 
 | Cek | Target | Kalau meleset |
 |-----|--------|---------------|
@@ -1135,7 +1132,7 @@ Seluruh aturan GUI ada di **`05_GUI_Spec.md`**. Inti LOCKED: satu font (FredokaO
 | Sesi rata-rata | 20–40 menit |
 | Jam ke Lv 60 | 55–70 jam |
 
-Event wajib log (⚠ sebagian ada: funnel tutorial dan event ekonomi lewat AnalyticsHooks; daftar lengkap belum di kode, R2.10): Plant, Water, Harvest (Kualitas), Cast, Bite, PullSuccess, Fish (Tier, Size), Feed, Collect, Cook (Recipe, Kualitas), WarungSale, Bantu, KerjaBakti, Quest, Surat, Album, Login, Playtime, GerobakKaget, PasarMalam, **TutorialStep** (funnel FTUE), **FeatureOpen**.
+Event wajib log (sebagian sudah ada: funnel tutorial dan event ekonomi lewat AnalyticsHooks; daftar lengkap R2.10): Plant, Water, Harvest (Kualitas), Cast, Bite, PullSuccess, Fish (Tier, Size), Feed, Collect, Cook (Recipe, Kualitas), WarungSale, Bantu, KerjaBakti, Quest, Surat, Album, Login, Playtime, GerobakKaget, PasarMalam, **TutorialStep** (funnel FTUE), **FeatureOpen**.
 
 ---
 
@@ -1171,9 +1168,9 @@ Mutasi, Pelangi, Greenhouse, **Super Panen**, Rak Pajangan, Papan Pamer, RW seba
 - **Mode studioMock (K-65):** di Studio, profil yang gagal dimuat dibuat di memori; tidak disimpan.
 
 
-## 30. PLAYTEST
+## 30. TES
 
-Checklist lengkap ada di **`07_QA_Test_Plan.md`** Bab D.
+Tes dijalankan Claude Code sendiri. Lihat `dev/QA_Claude_Code.md`.
 
 ---
 
@@ -1209,6 +1206,6 @@ Checklist lengkap ada di **`07_QA_Test_Plan.md`** Bab D.
 |-------|---------|---|--------------------|
 | v7.4–v7.7 | sebelum 2026-11 | K-01…K-42 (diputuskan, Audit 3.0) | 1–18 (isi dasar) |
 | v8.1 | 2026-11-23 | K-01…K-42 diterapkan ke GDD | semua bab |
-| v8.3 (Playtest 1) | 2026-11-23 | K-53…K-57 | 6.3, 5.5, 8.3, 10.2, 11, 13.2, 13.4, 14.1, 16.2 |
-| v8.4 (Putaran 2) | 2026-11-23 | K-58…K-66 | 6.6 (Bubu), 8.3, 13.2, 14.5, 14.7, 16.2, 19, 25.2, 29 |
+| v8.3 | 2026-11-23 | K-53…K-57 | 6.3, 5.5, 8.3, 10.2, 11, 13.2, 13.4, 14.1, 16.2 |
+| v8.4 | 2026-11-23 | K-58…K-66 | 6.6 (Bubu), 8.3, 13.2, 14.5, 14.7, 16.2, 19, 25.2, 29 |
 | v8.4 (koreksi D3) | 2026-11-23 | — | 6.6, 14.5, 16.2, 25.2 (ke nilai kode; lihat Audit) |
