@@ -1,6 +1,6 @@
 # KAMPOENG TEDOEH — GUI Spec v1.0
 
-> Menggantikan `GUI_Kampoeng_Tedoeh_v0.1.md`. Isi = v0.1 + yang sudah dikerjakan di kode (UI-1, UI-3, ST-3, F-1…F-3, UI-B1…UI-B15) + keputusan final K-xx (`02_Audit_Perbaikan.md` Bab 3.0).
+> Keputusan final K-nn ada di `02_Keputusan.md`. Status tiap tugas GUI ada di `06_Roadmap`.
 > **Mobile-first.** Baseline **812 × 375 pt (HP landscape)**, lalu tablet / PC. Layar uji wajib: 844×390, 667×375, 390×844 (portrait), 1920×1080.
 > Ikon, animasi UI, suara UI: `04_Asset_Bible.md`.
 
@@ -106,8 +106,6 @@ Tombol HUD lain tetap: dock 58, Tombol Aksi 84. Jarak antar target ≥ 6 px. (Ge
 
 ### 4.0 Peta HUD (K-124 target, dikerjakan K-125; diukur di Studio)
 
-**Status:** diterapkan di kode (K-125). Ubin ≡ sudah sembilan dan terukur di layar landscape HP dan tablet. Portrait belum bisa diukur (lihat "Cek tumpang tindih").
-
 **Peta (satu aturan untuk setiap tempat):**
 
 | Zona | Isi | Catatan |
@@ -139,38 +137,6 @@ Tombol HUD lain tetap: dock 58, Tombol Aksi 84. Jarak antar target ≥ 6 px. (Ge
 
 **Catatan ukuran:** HUD memakai `UIScale` 0.75 (`KT_Scale`). Ubin 50 px di kode tampil 37,5 px di layar; masih di atas `UiKit.TOUCH` (32 px). Angka dalam dokumen ini adalah ukuran di layar, kecuali disebut lain.
 
-### 4.0b Sebelum K-125 (kode lama, dihitung dari layout)
-
-```
-┌──────────────────────────────────────────────────────────────────────┐
-│ [Roblox] [Foto Lv ▬XP] [buff]   [● Koin] [✿ Bunga]          (Acara)  │
-│                                                              (Skill)  │
-│ Quest tracker (di atas kartu)     ┌ toast stack ┐            (Hadiah) │
-│  ★ Main: Kolam Kakek       [→]    └─────────────┘            (Warga)  │
-│   · Bangun kolam                                             (Toko)   │
-│  · Side: Bibit Kedua                                         (≡ Kolam, Atur) │
-│  + 1 lagi                                                             │
-│ ┌ Kartu pemain: foto · Lv · XP · buff (kiri bawah, tetap) ┐   [Aksi 84px]   │
-│ ░ thumbstick ░  [chip umpan · status mancing]  (Garap)(Hias)(Kolam)(Tas)(Quest)  [Jump]│
-└──────────────────────────────────────────────────────────────────────┘
-```
-
-| Zona | Isi | Ukuran / aturan (kode UI-B12) |
-|------|-----|-------------------------------|
-| Atas tengah | Koin, Bunga | Tetap |
-| Atas tengah, di bawah mata uang | Toast stack | Lihat 4.2 |
-| Kiri bawah | Kartu pemain ringkas (foto + level + bar XP) + chip buff. **Tetap di kiri bawah, bukan dipindah** (K-114: pemilik memutuskan; menggantikan tulisan "kiri atas" K-34) | Kartu pemain: anchor kiri bawah, posisi 8 px (12 px di HP) dari kiri dan 6 px (12 px) dari bawah. Ukuran 248×92 (HP 250×100) |
-| Kiri bawah, di atas kartu | Tracker (quest yang dilacak) | Lebar 200 px, pojok kiri atas di kotak merah (x 1,5%, y 27% tinggi layar; K-140, menggantikan "di atas kartu" K-114 dan jarak 48 px GUI 0). Tidak mengikuti kartu. Tinggi = baris (maks 3) + "+N lagi" bila lebih; tinggi maks min(200 px, 25% layar, ruang di bawah 118 px dari atas). Tap baris atau "+N lagi" membuka Quest Log. Teks krem outline gelap, tanpa panel, baris membungkus teks |
-| Kanan atas | Kolom menu bulat 50 px, ikon saja, bisa dilipat di HP | Urutan: Acara, Skill, Hadiah, Warga, Toko, Atur, Buku (Kolam pindah ke dock, GUI 0). Tombol Kolam di dock membuka panel Kolam, sama dengan tombol Aksi Kolam (K-104, K-115). Dapur **tidak** di sini (✔ K-34) |
-| Bawah tengah | Dock 58 px, 10 px dari bawah, **maks 5 tombol** | Garap, Hias, **Kolam** (GUI 0, hanya saat fitur kolam terbuka), Tas, **Quest** (ikon gulungan, K-109; dulu Pesanan; owner 2026-11-24) — hanya yang sudah terbuka. Kolam juga ada di slot Aksi dekat kolam (K-104). **Dapur tidak ada di dock** (K-102). |
-| Kanan bawah, slot Aksi | Satu slot Aksi 84 px untuk semua objek (K-116, 4.9); hanya satu yang tampil (aturan 4.7) | **Kolam** dekat kolam sendiri (membuka panel Kolam, K-104); **Masak** dekat Tungku sendiri (panel Dapur); **Pasang Tungku** saat Tier 1 belum berdiri dan Tungku ada di tas (K-102) |
-| Zona konteks (di atas dock, tengah) | Status memancing + chip umpan | Satu tombol di atas dock; tombol Batal berlabel 64×32 px |
-| Kanan bawah, di atas Jump | **Satu slot Tombol Aksi** | Mancing / Pukul / Bubu / Kelola Kandang / Kolam / Masak / Pasang Tungku — satu aksi, yang terdekat (4.7, K-104). Craft masih melayang di atas meja |
-| Kiri bawah | Thumbstick | **Kosong** |
-
-Margin layar 12, gap 8.
-
-**Label tombol baru:** saat tombol HUD pertama kali muncul (dibuka quest), tombol memantul + label nama 4 detik. Tekan lama 0,5 dtk (HP) / hover (PC) = tooltip nama (`attachTip`, sekarang kosong → R3.1).
 
 ### 4.7 Slot Aksi: satu tombol, prioritas (K-104)
 
@@ -198,7 +164,7 @@ Craft Meja Crafting tetap melayang di atas meja (bukan slot ini).
 
 Kartu pemain tetap di kiri bawah (keputusan owner; K-34 yang menulis "kiri atas" digantikan). Tracker berdiri tepat di atasnya.
 
-Cek (dihitung dari angka di kode, belum diukur di perangkat; owner cek di 09 B25):
+Cek (dihitung dari angka di kode):
 
 | Yang dicek | Hasil hitungan |
 |------------|----------------|
@@ -219,12 +185,12 @@ Semua tombol Aksi (Pancing, Tarik, Bubu, Pukul, Kelola, Kolam, Masak / Pasang Tu
 `UiKit.placeAksi`: 84×84 px, kanan bawah, 24 px dari kanan dan 200 px dari bawah (di atas tombol Jump; tempat Pukul dan Masak
 sudah dipakai). `AksiSlot` hanya menampilkan pemenangnya, jadi pemenang muncul persis di tempat yang tadi.
 
-Cek tumpang tindih (dihitung dari angka di kode, belum diukur di perangkat; owner cek di 09 B25):
+Cek tumpang tindih (dihitung dari angka di kode):
 
 | Yang dicek | Portrait 390×844 | Landscape HP (contoh 844×390) |
 |------------|------------------|-------------------------------|
 | Slot Aksi | x 282–366, y 560–644 (dari atas) | x 736–820, y 106–190 |
-| Jump (kanan bawah) | Asumsi Jump setinggi ≤ 140 px dari bawah: di bawah slot. **Cek di perangkat** | Di bawah slot dengan asumsi yang sama |
+| Jump (kanan bawah) | Asumsi Jump setinggi ≤ 140 px dari bawah: di bawah slot. perlu dicek di Studio | Di bawah slot dengan asumsi yang sama |
 | Dock | Kolom kanan, x 320–378, y 184–434: tidak tumpang tindih | Baris tengah bawah, y 322–380: tidak tumpang tindih |
 | Kolom ≡ | Kolom kanan atas, y 8–±400: tidak tumpang tindih (slot di y ≥ 560) | Dilipat (default HP): tidak tumpang tindih. **Terbuka: menumpuk** di x 782–820, y 106–190 (bagian bawah kolom). Keputusan: kolom dilipat sebelum tombol Aksi dipakai, atau cek di perangkat |
 | Tracker | x 8–208, di atas kartu: tidak tumpang tindih | x 8–208: tidak tumpang tindih |
@@ -271,12 +237,10 @@ Ini satu-satunya aturan toast. Modul lain tidak boleh membuat label hint sendiri
 - **Bubble Instruksi / coachmark:** hanya untuk langkah pertama. Tidak ada GuideUI "Hint" lagi; `TOAST_AVOID` kosong.
 - Banner LEVEL n, reward popup, dan efek terbang **bukan** toast (K-38).
 
-Status T0 (06 Bab 18): API pinned + dismissible dan hitungan garap_5 event-driven = DONE-CODE. Reroute GuideUI Hint, brown pill coachmark, dan statusFrame Memancing = TODO.
-
 ### 4.3 Bubble Dialog NPC (`T1Dialog`)
 
 - **Menghadap saat bicara (K-106, owner 2026-11-24):** NPC menoleh ke pemain 0,35 dtk saat bicara dimulai, lalu kembali ke posisi dan arah semula saat bicara selesai (tutup, lepas, respawn, pemain keluar). Dilakukan server, jadi semua pemain melihat. Hanya rotasi, tidak pindah.
-n- **MS-2 (2026-11-23):** bubble NPC tutorial (`T1Dialog`) berada di atas dock: `T1Dialog.DOCK_CLEAR` = 92 px dari bawah, tidak menutupi tombol Garap atau Aksi. Ring Garap kuning bulat (tanpa gelap) saat garap_5. Lihat docs/03 Bab 4.2c.
+- **MS-2 (2026-11-23):** bubble NPC tutorial (`T1Dialog`) berada di atas dock: `T1Dialog.DOCK_CLEAR` = 92 px dari bawah, tidak menutupi tombol Garap atau Aksi. Ring Garap kuning bulat (tanpa gelap) saat garap_5. Lihat docs/03 Bab 4.2c.
 
 | | Bubble Instruksi (langkah tutorial / quest) | Bubble Percakapan (NPC, Next / pilihan) |
 |---|---|---|
@@ -320,26 +284,24 @@ Aturan (owner, dari video dan rekaman HP):
 4. **Satu permukaan instruksi per langkah:** pertama kali = bubble coachmark; pengulangan = toast. Tidak pernah keduanya untuk teks yang sama. Toast hilang saat langkah berganti atau selesai.
 5. Tombol Aksi (Pancing, Tarik, Pasang, Ambil, Panen Semua) adalah satu komponen bulat (F3).
 
-**Klasifikasi per langkah** (id langkah = `Config/Onboarding.luau`; kolom "Dibuat di kode" = aturan yang diterapkan di F1a; kolom "Play" diisi saat verifikasi):
+**Klasifikasi per langkah** (id langkah = `Config/Onboarding.luau`):
 
-| Langkah (id) | Target | Gaya sorot | Pertama kali? | Permukaan | Overlay gelap | Outline | Bisa gerak | Dibuat di kode | Play |
-|---|---|---|---|---|---|---|---|---|---|
-| `sapa` | modal sapaan | — | ya | modal (Mulai) | tidak | tidak | tidak (modal) | ya | belum |
-| `cangkul` | tombol Garap (dock HUD) | spotlight | ya | bubble | ya, satu lubang | ya | ya | ya | belum |
-| `tanam` | pill Tanam di atas petak / tanah kosong | outline | ya | bubble | tidak | ya | ya | ya | belum |
-| `siram` | pill Siram di atas petak | outline | ya | bubble | tidak | ya | ya | ya | belum |
-| `panen_1` | pill Panen di atas petak | outline | ya | bubble | tidak | ya | ya | ya | belum |
-| `garap_5` | Garap (ghost di tanah) | — | tidak (ulang) | toast | tidak | tidak | ya | belum (F2) | belum |
-| `tanam_5` | pill Tanam | — | tidak (ulang) | toast | tidak | tidak | ya | belum (F2) | belum |
-| `tunggu_semua` | pill Panen | — | tidak (ulang) | toast | tidak | tidak | ya | belum (F2) | belum |
-| `panen_jual` | Pak Udin (NPC) | panah NPC | tidak (ulang) | toast | tidak | tidak | ya | belum (F2) | belum |
-| `warung` | Pak Udin | — | — | dialog | tidak | tidak | — | ya | belum |
-| `kak_fajar` | Kak Fajar (NPC) | panah NPC | — | toast + panah | tidak | tidak | ya | ya | belum |
-| `mancing` (tangkapan ke-1) | tombol Aksi Pancing (HUD) | spotlight | ya | bubble | ya, satu lubang | ya | ya | ya | belum |
-| `mancing` (tangkapan ke-2 dan ke-3) | tombol Aksi Pancing | — | tidak (ulang) | toast | tidak | tidak | ya | belum (F2) | belum |
-| `jual_ikan` | dialog Kak Fajar | — | — | dialog | tidak | tidak | — | ya | belum |
-
-Catatan: "Dibuat di kode = belum (F2)" berarti langkah pengulangan masih menampilkan bubble coachmark di kode; F2 menggantinya dengan toast. Kolom Play tetap "belum" sampai langkah itu dijalankan di Play.
+| Langkah (id) | Target | Gaya sorot | Pertama kali? | Permukaan | Overlay gelap | Outline | Bisa gerak |
+|---|---|---|---|---|---|---|---|
+| `sapa` | modal sapaan | — | ya | modal (Mulai) | tidak | tidak | tidak (modal) |
+| `cangkul` | tombol Garap (dock HUD) | spotlight | ya | bubble | ya, satu lubang | ya | ya |
+| `tanam` | pill Tanam di atas petak / tanah kosong | outline | ya | bubble | tidak | ya | ya |
+| `siram` | pill Siram di atas petak | outline | ya | bubble | tidak | ya | ya |
+| `panen_1` | pill Panen di atas petak | outline | ya | bubble | tidak | ya | ya |
+| `garap_5` | Garap (ghost di tanah) | — | tidak (ulang) | toast | tidak | tidak | ya |
+| `tanam_5` | pill Tanam | — | tidak (ulang) | toast | tidak | tidak | ya |
+| `tunggu_semua` | pill Panen | — | tidak (ulang) | toast | tidak | tidak | ya |
+| `panen_jual` | Pak Udin (NPC) | panah NPC | tidak (ulang) | toast | tidak | tidak | ya |
+| `warung` | Pak Udin | — | — | dialog | tidak | tidak | — |
+| `kak_fajar` | Kak Fajar (NPC) | panah NPC | — | toast + panah | tidak | tidak | ya |
+| `mancing` (tangkapan ke-1) | tombol Aksi Pancing (HUD) | spotlight | ya | bubble | ya, satu lubang | ya | ya |
+| `mancing` (tangkapan ke-2 dan ke-3) | tombol Aksi Pancing | — | tidak (ulang) | toast | tidak | tidak | ya |
+| `jual_ikan` | dialog Kak Fajar | — | — | dialog | tidak | tidak | — |
 
 - Cutscene yang menunggu pemain melepas kunci gerak setelah 60 detik (`Cutscene.UNTIMED_RELEASE_SECONDS`) tetap berlaku.
 - Lihat juga GDD Bab 16.6.
@@ -418,8 +380,6 @@ Hadiah dipecah jadi empat layar, tidak ada yang dicampur. Tab Harian lama tidak 
 Jumlah peti 5 (Config dan GDD 15.2); keputusan owner: tetap 5 (K-123).
 
 Lama, untuk referensi: tab Harian berisi kedua daftar dalam satu layar (baris peti dan baris login).
-
-Status kode (UI-3): 3 tab ada; Musim = 2 track horizontal (node 64 px, milestone 80 px); Premium terkunci (`PREMIUM_OPEN = false`). Belum (✔ K-36): kartu Login, bar Peti Main, kartu besar Peti Bunga, Klaim Semua, Milestone Album hanya di Koleksi.
 
 - **Harian:** Login Mingguan = 7 kartu ke samping (hari 7 lebih lebar; hari Bunga diberi ikon ✿); diambil = stempel "Diambil"; hari ini menyala emas. Peti Main = 1 bar 0–60 menit dengan 5 peti di 10/20/30/45/60; peti tercapai bergoyang.
 - **Musim:** header nama musim + sisa hari + status Premium. Dua jalur: Gratis (atas), Premium (bawah, bergembok). Kolom = hari 1–30, garis progres, **auto-scroll ke hari ini**. Node terkunci (abu), siap (emas berdenyut), diambil (centang). Hari bernilai Bunga / peti = node besar. `Klaim Semua` kanan bawah saat ≥ 2 siap. Angka hadiah dari `Config/Rewards`, bukan dari mockup.
@@ -516,56 +476,32 @@ K-73: baris Bantu tidak tampil selama `Config/Features.BANTU_ENABLED = false`. K
 Pancing, Tarik, Pasang (bubu), Ambil (bubu), dan Panen Semua memakai **satu komponen tombol bulat** di slot Aksi: plate 84 px dengan cincin bambu, sama seperti Pancing. Label teks ("Tarik", "Pasang", "Ambil", "Panen Semua") ada di tengah; ikon memakai plate kalau ada.
 
 - Tarik dan Pancing tidak pernah satu tombol. Tarik hanya tampil saat ikan menarik.
-- **Status:** Tarik sudah bulat (kode 0fb8032). Pasang (`BubuController`, `UiKit.button` persegi) dan Panen Semua (`FarmController`, `HarvestAllButton`, `UiKit.button` persegi) **belum** diseragamkan: tugas F3 di Roadmap.
+- Pasang (`BubuController`) dan Panen Semua (`FarmController`) juga memakai komponen bulat ini, tidak tombol persegi.
 
 ## 7. Komponen UiKit
 
-| Komponen | Untuk | Status |
-|----------|-------|--------|
-| Token warna / teks / radius / layer / touch | Bab 3 | Ada |
-| `toastStack`, `toastChip`, `toastFadeOut`, `toastWidth` | Toast | Ada |
-| `hideOthers` / `restoreOthers` | Banner | Ada |
-| `HUD`, `hudStripBottomGap` | Peta HUD | Ada |
-| `tabs` (frame 32 px), `notifyDot` (di dalam tombol) | | Ada |
-| `sheet(name, title, kind, onClose)` kind = list / grid / wide | Ganti `panel` bertahap | Belum |
-| `drawer(parent, onClose)` | Drawer Detail | Sebagian (Skill) |
-| `track(parent, columns, lanes)` + `trackNode` | Season, Login, Peti Main, Milestone, lintasan Main | Sebagian (Season) |
-| `treeBranch` + `treeNode` | Pohon Skill | Sebagian (SkillController) |
-| `slotCard`, `timerRing` | Dapur, Breeding, Warung, Gerobak | Belum |
-| `recipeCard` | Dapur, Crafting | Belum |
-| `filterChips` | Filter grid | Belum |
-| `actionButton(iconKey, onPress)` | Satu slot Tombol Aksi | Belum (Mancing pakai `AksiButton` sendiri) |
-| `attachTip` (tekan lama / hover) | Label tombol | Kosong → R3.1 |
+| Komponen | Untuk |
+|----------|-------|
+| Token warna / teks / radius / layer / touch |
+| `toastStack`, `toastChip`, `toastFadeOut`, `toastWidth` |
+| `hideOthers` / `restoreOthers` |
+| `HUD`, `hudStripBottomGap` |
+| `tabs` (frame 32 px), `notifyDot` (di dalam tombol) |
+| `sheet(name, title, kind, onClose)` kind = list / grid / wide |
+| `drawer(parent, onClose)` |
+| `track(parent, columns, lanes)` + `trackNode` |
+| `treeBranch` + `treeNode` |
+| `slotCard`, `timerRing` |
+| `recipeCard` |
+| `filterChips` |
+| `actionButton(iconKey, onPress)` |
+| `attachTip` (tekan lama / hover) |
 
 ---
 
-## 8. Status Implementasi GUI
+## 8. Status
 
-Status per tugas ada di `06_Roadmap` (kolom Status). Tabel ini hanya ringkasan per tahap.
-
-| Tahap / fitur | Isi | Status |
-|---------------|-----|--------|
-| UI-1 Fondasi | Token, touch tier, bubble 2 varian, layer | Selesai (belum playtest) |
-| UI-2 HUD | Ikon Acara/Skill, kartu pemain, slot Aksi, label tombol | R3.1 |
-| UI-3 Hadiah | 3 tab + track Season | Sebagian selesai, sisa R3.4 |
-| UI-4 Skill | Pohon + drawer (ST-3) | Selesai; ikon & label R3.5 |
-| UI-5 Stasiun | Dapur + Warung, Crafting, Kandang, Kolam | R3.2 |
-| UI-6 Lainnya | Acara, Pesanan, Quest Log penuh, Papan Hari Ini | Papan R2.2 ada di kode; Quest Log penuh R3.3 |
-| Batch F, UI-B1…B15 | Tas Umpan, toast, chip umpan, HUD map, bug | Selesai (belum playtest) |
-| Papan Hari Ini (Agenda) | Tombol HUD Papan, 3–5 tugas sesuai fitur terbuka (K-80) | Kode selesai (R2.2); belum playtest |
-| Bubu Pasang / Ambil | Tombol di slot Aksi, tiang di sungai | Kode selesai (R2.1b); cek HP owner pending |
-| Tarik bulat | Plate 84 px di slot Aksi (6.12) | Kode selesai (0fb8032); cek HP pending (F3) |
-| Sorot tutorial (4.6) | Spotlight satu lubang hanya tombol HUD tetap, pertama kali; overlay tidak menelan sentuhan | F1a kode (08d788e); Play belum (F1) |
-| Pak Udin Jual / Beli (GDD 16) | Dialog pasca-tutorial | Kode selesai (5641d7a); cek HP pending (F7) |
-| "!" jarak 200 studs (4.5) | Marker terlihat dari jauh | Kode selesai (43b4719); tabel per pemberi pending (F6) |
-| Toast satu permukaan (9.7, F2) | Bubble atau toast per langkah | **Belum di kode** (F2) |
-| Quest Log: bintang + tracker (6.8, F5) | Dua pintu masuk, badge | **Belum di kode** (F5) |
-| Tracker tidak berkedip (F4) | Akar penyebab | Guard pcall saja (425d393); akar belum direproduksi |
-| Pasang / Panen Semua bulat (6.12, F3) | Satu komponen Aksi | **Belum di kode** (F3) |
-
-Mockup lama (canvas "Mockup Season Pass & Pohon Skill (HP)") tetap acuan bentuk, **bukan** angka: ukuran tombol ikut Bab 3.4, angka hadiah ikut `Config/Rewards`.
-
----
+Status per tugas GUI ada di `06_Roadmap`. Bagian ini tidak memuat status.
 
 ## 9. Pindahan (revisi Putaran 1 dan 2)
 
