@@ -12,10 +12,10 @@
 |-------|------|
 | **LOCKED** | Angka/aturan final. Jangan diubah tanpa keputusan owner dan nomor versi baru. |
 | **USULAN** | Sudah jalan di kode, angka belum dikunci owner. Boleh disetel saat balancing. |
-| **✔ K-xx** | Sudah **DIPUTUSKAN** (Audit Bab 3.0). Teks di baris itu = aturan final. Kalau kode belum sama, tugas `R…` di `06_Roadmap` menyamakannya. |
+| **✔ K-xx** | Sudah **DIPUTUSKAN** (`02_Keputusan` bagian 1). Teks di baris itu = aturan final. Kalau kode belum sama, tugas `R…` di `06_Roadmap` menyamakannya. |
 | `id_kode` | Nama di kode / Config. |
 
-Aturan revisi: angka berubah → versi naik (v8.1, v8.2 …) + satu baris di Audit Bab 4 atau changelog commit. Setiap angka hanya ditulis di **satu** bab; bab lain merujuk.
+Aturan revisi: angka berubah → versi naik (v8.1, v8.2 …) + satu baris di `02_Keputusan` atau changelog commit. Setiap angka hanya ditulis di **satu** bab; bab lain merujuk.
 
 ---
 
@@ -252,7 +252,7 @@ Tempat Pakan Besar (efek di Lv 3), Tukang Cepat (Lv 3 dan 5), Tetangga Baik (Lv 
 | Masak | Capstone | Rasa Prima | Peluang Olahan **naik 1 tingkat kualitas** +1%/lv ✔ K-05 | Koki Cepat Lv 3 + Player Lv 10 |
 | Sosial | Tunggal | Tetangga Baik | +1 lahan Bantu/hari di Lv 3, +2 di Lv 5 | Total level skill ≥ 5 + Player Lv 10 ✔ K-17 |
 
-"+2%" pada Joran Kuat dan "+10%" pada buff Pancing: Claude Code menulis di sini apakah poin persen atau relatif, sesuai kode (Audit A-50).
+"+2%" pada Joran Kuat dan "+10%" pada buff Pancing: Claude Code menulis di sini apakah poin persen atau relatif, sesuai kode.
 
 #### 4.5.4 Tumpukan bonus — LOCKED
 
@@ -627,7 +627,7 @@ Bahan dari 18 tanaman, 17 ikan non-Legenda (kategori Early / Mid / Late), Telur 
 
 ### 9.3 Warung Pemain
 
-- Buka **Lv 7** (M7). Bangunan di lahan sendiri, auto-place 2×2, **1 slot pajang** (1 jenis olahan + tumpukannya). Biaya bangun: Claude Code salin dari kode (Audit A-58).
+- Buka **Lv 7** (M7). Bangunan di lahan sendiri, auto-place 2×2, **1 slot pajang** (1 jenis olahan + tumpukannya). Biaya bangun: Claude Code salin dari kode.
 - Pengunjung NPC datang tiap 5–10 menit, beli 1 olahan. Harga = base × kualitas. Tanpa Reputasi.
 - Offline: maks 5 penjualan per login.
 - Hanya olahan. Bukan pasar antar pemain.
@@ -673,7 +673,7 @@ Aturan dialog: bicara dengan NPC, bubble, dan NPC menoleh = **sisi klien, hanya 
 
 | Penjual | Beli | Harga | Kuota |
 |---------|------|-------|-------|
-| Pak Udin | Tanaman, telur, susu (Audit A-83) | 100% | — |
+| Pak Udin | Tanaman, telur, susu | 100% | — |
 | Kak Fajar | Ikan | 100% | — |
 | Mak Sari | Olahan | 100% | — |
 | Bang Jali | Semua yang punya harga | 90% | — |
@@ -1023,7 +1023,7 @@ Sampai Lv 60 skill paling banyak menyerap 177.000 → sink efektif ≈ **560.000
 | Kapak Besi | 3.000 + 15 Batu | 3 | +1 bahan/node |
 | Kapak Baja | 10.000 + 20 Batu + 10 Semen | 7 | +2 bahan/node |
 
-Catatan (Audit A-82): syarat level di atas bisa lebih rendah dari ketersediaan bahannya. Kayu/Bambu/Batu baru ada di Lv 4 (Hutan), Ijuk di Lv 15. Jadi Joran Kayu, Gembor Seng, Kapak Besi praktis Lv 4; Sepatu Bot dan Joran Pusaka praktis Lv 15. Toko menampilkan bahan yang kurang.
+Catatan: syarat level di atas bisa lebih rendah dari ketersediaan bahannya. Kayu/Bambu/Batu baru ada di Lv 4 (Hutan), Ijuk di Lv 15. Jadi Joran Kayu, Gembor Seng, Kapak Besi praktis Lv 4; Sepatu Bot dan Joran Pusaka praktis Lv 15. Toko menampilkan bahan yang kurang.
 
 ### 17.6 Cap Bonus — LOCKED
 
@@ -1085,7 +1085,7 @@ Kolam: 1 Bunga per 10 menit sisa, maks 30. Bubu tidak bisa instant. Tidak ada in
 - 30 hari, 2 track. Mulai: ✔ K-29 **hari rilis** (kode saat ini 1 Des 2026 → R1.11). Reset 05:00 WIB, berikutnya otomatis.
 - Hari yang lewat bisa diklaim sekali; hari belum tiba belum bisa.
 - **F2P (USULAN):** hari 5 = 10 Bambu; 10 = 5 Bunga + 10 Kayu; 15 = 5 Batu; 20 = 10 Bunga + 5 Ijuk; 25 = 15 Bambu + 10 Kayu; 30 = 15 Bunga + 2 Atap Ijuk + 1 Dekor Rumpun Bambu + 1 Peti Bunga. Total 30 Bunga + 1 peti.
-- **Premium:** "Segera hadir" (`Rewards.SEASON.PREMIUM_OPEN = false`) sampai kosmetik eksklusif ada ✔ K-30 (daftar di Penyempurnaan P-14 diterima; dibuka di Update 1). Angka usulan di kode: 40 Koin/hari + 60 Bunga ekstra.
+- **Premium:** "Segera hadir" (`Rewards.SEASON.PREMIUM_OPEN = false`) sampai kosmetik eksklusif ada ✔ K-30 (daftar di `02_Keputusan` P-14; dibuka di Update 1). Angka usulan di kode: 40 Koin/hari + 60 Bunga ekstra.
 - Kosmetik Premium tidak dijual lagi (satu-satunya barang terbatas, dan itu kosmetik).
 
 ---
@@ -1204,8 +1204,8 @@ Tes dijalankan Claude Code sendiri. Lihat `dev/QA_Claude_Code.md`.
 
 | Versi | Tanggal | K | Bab yang tersentuh |
 |-------|---------|---|--------------------|
-| v7.4–v7.7 | sebelum 2026-11 | K-01…K-42 (diputuskan, Audit 3.0) | 1–18 (isi dasar) |
+| v7.4–v7.7 | sebelum 2026-11 | K-01…K-42 (diputuskan, `02_Keputusan`) | 1–18 (isi dasar) |
 | v8.1 | 2026-11-23 | K-01…K-42 diterapkan ke GDD | semua bab |
 | v8.3 | 2026-11-23 | K-53…K-57 | 6.3, 5.5, 8.3, 10.2, 11, 13.2, 13.4, 14.1, 16.2 |
 | v8.4 | 2026-11-23 | K-58…K-66 | 6.6 (Bubu), 8.3, 13.2, 14.5, 14.7, 16.2, 19, 25.2, 29 |
-| v8.4 (koreksi D3) | 2026-11-23 | — | 6.6, 14.5, 16.2, 25.2 (ke nilai kode; lihat Audit) |
+| v8.4 (koreksi D3) | 2026-11-23 | — | 6.6, 14.5, 16.2, 25.2 (ke nilai kode; lihat `02_Keputusan`) |

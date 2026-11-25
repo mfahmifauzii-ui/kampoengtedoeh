@@ -11,7 +11,7 @@ Sebuah tugas `R…` boleh diberi status **DONE** hanya kalau semua cek di bawah 
 - Tidak ada angka `DisplayOrder`/`ZIndex` mentah di luar `UiKit.LAYER`; tidak ada `Color3.fromRGB` atau `TextSize` angka di controller (kecuali `Config/UiAssets`).
 - Remote baru: server memvalidasi pemain, tipe, rentang, kepemilikan, jarak, cooldown. Klien tidak pernah memberi Koin, Bunga, XP, atau item.
 
-## 2. Playtest di Studio (Claude Code, via Studio MCP)
+## 2. Tes di Studio (Claude Code, lewat Studio MCP)
 
 Jalankan Play, lalu:
 

@@ -1,100 +1,82 @@
-# KAMPOENG TEDOEH — Peta Dokumen (baca ini dulu)
+# KAMPOENG TEDOEH — Peta Dokumen
 
-> Versi sekarang: **GDD v8.4 + Audit K-01…K-83** (diperbarui 2026-11-24). Semua dokumen di `docs/` mengacu ke versi ini.
-> Buka `docs/` sebagai vault Obsidian; mulai dari `Home.md`.
-> Game ini dibuat 100% lewat Claude Code. Dokumen ini ditulis supaya Claude Code tidak menebak. **Owner hanya playtest dan memberi masukan**; tidak ada dokumen yang menunggu jawaban owner.
+> Baca `Home.md` dulu. Vault Obsidian: buka folder `docs/`.
+> Game ini dibuat 100% oleh Claude Code. Owner tidak menguji sampai gameplay selesai, termasuk membangun rumah.
 
-## 1. Daftar File
+## 1. Peta
 
-`docs/` berisi tepat 00–09, folder `references/` (gambar konsep), dan folder `reports/` (laporan audit/tes yang sudah jadi).
+| File | Isi | Siapa |
+|------|-----|-------|
+| `00_README_Docs.md` | Peta dokumen dan aturan (file ini) | Semua |
+| `01_GDD_Kampoeng_Tedoeh_v8.4.md` | Sumber kebenaran gameplay: aturan dan semua angka | Claude Code |
+| `02_Keputusan.md` | Keputusan desain K-nn dan usulan penyempurnaan P-nn, satu baris per keputusan | Claude Code |
+| `03_Quest_Naskah.md` | Feature gate, rantai Main dan Side quest, semua teks dialog | Claude Code |
+| `04_Asset_Bible.md` | Arah gaya, anggaran performa, daftar aset 3D, animasi, VFX, SFX, musik, ikon | Claude Code |
+| `05_GUI_Spec.md` | Aturan dan layout GUI mobile-first. Bagian 0 = posisi terkunci owner | Claude Code |
+| `06_Roadmap.md` | Urutan kerja dan status tiap tugas. Mulai dari Handoff | Claude Code |
+| `dev/QA_Claude_Code.md` | Cek yang dijalankan Claude Code sebelum tugas DONE | Claude Code |
+| `references/` | Gambar konsep dan referensi posisi HUD | Semua |
+| `_arsip/` | Dokumen lama dan laporan tes. Tidak dipakai untuk kerja | Tidak ada |
 
-| File | Isi | Siapa yang paling sering pakai |
-|------|-----|-------------------------------|
-| `00_README_Docs.md` | Peta dokumen, aturan, cara kerja sekarang | Semua |
-| `01_GDD_Kampoeng_Tedoeh_v8.4.md` | **Sumber kebenaran gameplay**: semua angka, aturan, sistem, Skill Tree | Claude Code |
-| `02_Audit_Perbaikan.md` | Temuan A-nn + **Keputusan K-01…K-83** (Bab 3) + riwayat keputusan final (Bab 4) | Claude Code |
-| `03_Quest_Naskah.md` | Feature gate, rantai Main/Side Quest, semua teks dialog | Claude Code |
-| `04_Asset_Bible.md` | Arah gaya, anggaran performa, daftar 3D, animasi, VFX, SFX, musik, ikon | Claude Code (jalur aset) |
-| `05_GUI_Spec.md` | Aturan & layout GUI mobile-first, token UiKit, status implementasi | Claude Code |
-| `06_Roadmap.md` | **Satu-satunya sumber status kerja** (kolom Status per tugas), urutan kerja, ID `R…`, `RP…`, `F…` | Owner & Claude Code |
-| `07_QA_Test_Plan.md` | Cara tes otomatis & audit untuk Claude Code (lapis A–C) | Claude Code |
-| `08_Penyempurnaan.md` | Penyempurnaan P-01…P-22 (prioritas Wajib/Disarankan/Nanti sudah dianggap diterima) | Claude Code |
-| `09_Playtest_Checklist.md` | **Checklist testing untuk owner** + format masukan | Owner |
+## 2. Urutan kebenaran (kalau dua dokumen beda)
 
-Laporan: `docs/reports/` (contoh: `R0.4_config_audit.md`, `Docs_Audit_2026-11-23.md`). Laporan itu snapshot pada tanggalnya; bukan sumber kebenaran.
+1. Instruksi owner terbaru.
+2. `05_GUI_Spec` bagian 0 (posisi terkunci owner).
+3. `01_GDD`: angka dan aturan.
+4. `02_Keputusan`: keputusan K-nn. Kalau beda dengan GDD atau bagian 0, GDD atau bagian 0 menang, lalu perbaiki baris yang basi.
+5. `03_Quest_Naskah`: urutan quest dan teks.
+6. `05_GUI_Spec`: tampilan. `04_Asset_Bible`: aset.
+7. `06_Roadmap`: urutan kerja dan status. Tidak pernah sumber angka.
 
-## 2. File Lama → File Baru
+Beda antara dokumen dan kode yang belum tercatat: Claude Code memutuskan sendiri dengan nilai paling konservatif, lalu menulis K-nn baru di `02_Keputusan` dan lanjut kerja.
 
-| File lama | Sekarang di |
-|-----------|-------------|
-| `Kampoeng_Tedoeh_v7.4.md`, `v7.5.md`, `v7.6.md`, `v7.7.md` | `01_GDD` (isi terbaru), `02_Audit` Bab 4 (riwayat keputusan). Changelog lama tetap ada di git. |
-| `Skill_Tree_Kampoeng_Tedoeh_v7.7.md` | `01_GDD` Bab 4.5 |
-| `Quest_Kampoeng_Tedoeh_v0.3.md` + `Naskah_Dialog_Kampoeng_Tedoeh_v0.1.md` | `03_Quest_Naskah` |
-| `GUI_Kampoeng_Tedoeh_v0.1.md` | `05_GUI_Spec` |
-| `Roadmap.md` | `06_Roadmap` (riwayat selesai di Bab 2) |
-| `Test_Plan_Kampoeng_Tedoeh_v0.1.md` | `07_QA_Test_Plan` |
-| Lampiran D (v7.5–v7.7) | Yang final → `02_Audit` Bab 4; yang terbuka → `02_Audit` Bab 3 (K) |
-| (baru) | `04_Asset_Bible`, `08_Penyempurnaan`, `09_Playtest_Checklist` |
+## 3. Hak Claude Code mengubah dokumen
 
-## 3. Urutan Kebenaran (kalau ada beda)
+**a) Boleh tanpa izin owner:**
+- Status di `06_Roadmap` (Handoff dan tabel tugas).
+- `dev/QA_Claude_Code.md`.
+- Catatan kerja sendiri, dan K-nn baru untuk angka yang tidak ada di GDD (dicatat sebagai keputusan otomatis).
 
-1. **Kode yang sudah diputuskan owner** (tercatat di Audit Bab 4).
-2. `01_GDD` — angka & aturan.
-3. `03_Quest_Naskah` — urutan quest & teks.
-4. `05_GUI_Spec` — tampilan.
-5. `04_Asset_Bible` — aset.
-6. `06_Roadmap` — urutan kerja dan status (tidak pernah jadi sumber angka).
-7. `08_Penyempurnaan` — rencana tambahan; GDD menang bila beda.
+**b) Hanya kalau owner minta eksplisit:**
+- Angka, aturan, atau baris di `01_GDD`, `03_Quest_Naskah`, `05_GUI_Spec` (termasuk bagian 0), dan aturan atau posisi di `02_Keputusan`.
+- Claude Code tidak boleh memutuskan perubahan GUI sendiri, dan tidak boleh memindah atau menghapus elemen GUI yang sudah ada.
+- Kalau kode dan dokumen beda dan jawabannya tidak jelas, tanyakan ke owner di laporan. Jangan memutuskan diam-diam.
 
-Beda antara dokumen dan kode yang **belum** tercatat = temuan baru → Claude Code memutuskan sendiri (nilai konservatif), tulis sebagai K baru di Audit Bab 3, lanjut kerja.
+**c) Owner tidak menguji.** Jangan minta owner playtest dan jangan menulis checklist untuk owner. Semua tes dilakukan Claude Code di Studio (lihat `dev/QA_Claude_Code.md`).
 
-## 4. Aturan LOCKED dari playtest (ringkas)
+## 4. Aturan tetap (ringkas)
 
-Detail ada di bab yang ditunjuk; kalau ringkasan ini beda dengan bab tersebut, bab itu yang menang.
+- **Sorot tutorial:** dua gaya, hanya untuk pertama kali. Tombol HUD tetap = satu lubang gelap (bukan menutup joystick). Objek atau GUI mengambang = outline saja. Pengulangan = toast saja. Detail: `01_GDD` bab 16.6, `05_GUI_Spec` 4.6.
+- **Satu permukaan instruksi per langkah.** Langkah pertama = bubble. Pengulangan = toast. Detail: `05_GUI_Spec` 4.6.
+- **Tombol Aksi bulat dan satu komponen** (Pancing, Tarik, Pasang, Ambil, Panen Semua): `05_GUI_Spec` 6.12.
+- **Tanda "!" di atas pemberi quest** yang punya quest Tersedia atau siap diserahkan: `05_GUI_Spec` 4.5, 6.8.
+- **Pak Udin dan pemberi shop setelah tutorial:** Jual / Beli + Sampai jumpa. "Jual semua panen" hanya untuk langkah jual tutorial: `05_GUI_Spec` 4.5, 6.8.
 
-- **Sorot tutorial: dua gaya, hanya pertama kali.** Tombol HUD tetap (Garap, Aksi Pancing) = satu lubang gelap; objek atau GUI mengambang = outline saja, tanpa gelap; pengulangan = toast saja. Overlay tidak pernah menelan sentuhan. → GDD 16.6, GUI 4.6.
-- **Satu permukaan instruksi per langkah.** Langkah pertama (aksi pertama) = bubble coachmark saja; pengulangan / langkah berikutnya = toast saja. → GUI 4.6, GDD 16.6.
-- **Tombol Aksi bulat dan satu komponen** (Pancing, Tarik, Pasang, Ambil, Panen Semua). → GUI 6.12 dan Aksi-slot.
-- **Tanda "!" di atas setiap pemberi quest** yang punya quest Tersedia atau siap diserahkan. → GUI 4.5, 6.8, Quest 03.
-- **Pak Udin / pemberi shop setelah tutorial**: Jual / Beli + Sampai jumpa. "Jual semua panen (N%)" hanya untuk langkah jual tutorial. → GUI 4.5, 6.8, GDD 16.
-
-Tanda lain di tiap dokumen: lihat bagian 6.
-
-## 5. Tanda di Dokumen
+## 5. Tanda di dokumen
 
 | Tanda | Arti |
 |-------|------|
-| LOCKED | Final. Ubah hanya lewat revisi dari playtest (Audit 3.6) + versi baru. |
-| USULAN | Sudah di kode, angka belum dikunci; boleh disetel saat balancing. |
-| ✔ K-xx | Sudah diputuskan (Audit 3.0). Teks di baris itu = aturan final. |
-| ⚠ | Belum ada di kode (diverifikasi dengan grep di `src/`). Wajib ada ID Roadmap di sebelahnya. |
-| ★ | Dibutuhkan untuk Vertical Slice Lv 1–10. |
+| LOCKED | Final. Ubah hanya kalau owner minta |
+| USULAN | Sudah di kode, angka belum dikunci. Boleh disetel saat balancing |
+| K-nn | Keputusan di `02_Keputusan`. Teks di baris itu = aturan final |
+| (cek) | Belum pasti. Perlu dicek ulang |
+| ★ | Dibutuhkan untuk Vertical Slice Lv 1–10 |
 
 ## 6. ID (tidak pernah dipakai ulang)
 
 | Awalan | Arti | Tempat |
 |--------|------|--------|
-| `A-nn` | Temuan audit | `02_Audit` Bab 2 |
-| `K-nn` | Keputusan desain (sudah diputuskan; K baru = otomatis, Audit 3.6) | `02_Audit` Bab 3 |
-| `P-nn` | Usulan penyempurnaan | `08_Penyempurnaan` |
+| `K-nn` | Keputusan desain. K-98 dan K-99 tidak dipakai | `02_Keputusan` bagian 1 |
+| `P-nn` | Usulan penyempurnaan | `02_Keputusan` bagian 3 |
 | `R<fase>.<n>` | Tugas kerja | `06_Roadmap` |
-| `RP1.*`, `RP2.*` | Tugas Bab 19/20; hanya menunjuk ke `R…` kanonik | `06_Roadmap` |
-| `F1`…`F8` | Perbaikan dari video/HP owner 2026-11-23 | `06_Roadmap` (Bab F), `09` |
+| `RP1.*`, `RP2.*`, `Q5.*`, `F*`, `T*`, `MS*`, `TB` | Tugas batch owner, sudah dirujuk di kode | `06_Roadmap` |
 | `M<n>`, `S<n>`, `MQ11`, `MQ12`, `side_*` | Quest | `03_Quest_Naskah` |
 
-## 7. Aturan Revisi & Cara Kerja Sekarang
+## 7. Cara revisi dan kerja
 
-- Angka berubah → versi GDD naik (v8.5, …) dan satu baris di Audit Bab 4 serta satu baris di "Riwayat revisi" GDD.
-- Satu topik = satu file. Jangan buat file `v7.8`, `v0.4`, dll. di samping file ini; ubah file yang ada, riwayat ada di git.
+- Angka berubah → versi GDD naik (v8.5, …). Tambah satu baris di "Riwayat revisi" GDD dan satu baris di `02_Keputusan` bagian 1.
+- Satu topik = satu file. Jangan buat file `v7.8`, `v0.4`, dll. di samping. Riwayat ada di git.
 - Tiap commit kode yang mengubah perilaku juga memperbarui dokumen terkait di commit yang sama.
+- Cara kerja: buka `06_Roadmap` → Handoff → tugas pertama yang belum DONE dan tidak BLOCKED. Jalankan `dev/QA_Claude_Code.md` sebelum menandai DONE.
 
-**Cara kerja sekarang:**
-1. Buka `06_Roadmap`, baca kolom **Status** (TODO / DONE-CODE / VERIFIED / BLOCKED).
-2. Kerjakan dari atas ke bawah. Ambil tugas pertama yang belum VERIFIED dan tidak BLOCKED.
-3. Update status di `06_Roadmap` dan dokumen terkait di commit yang sama.
-4. Checklist untuk owner ada di `09_Playtest_Checklist`; tambahkan di sana bila tugas mengubah perilaku yang bisa dicek di HP.
-
-## 8. Laporan
-
-- Laporan audit dan tes disimpan di `docs/reports/`. Namanya memuat tanggal atau ID tugas.
-- Laporan lama di root `docs/` sudah dipindahkan ke `reports/` dan diberi banner "snapshot, bukan sumber kebenaran".
+Status tugas: lihat `06_Roadmap`.

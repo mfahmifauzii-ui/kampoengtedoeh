@@ -217,7 +217,7 @@ Ini satu-satunya aturan toast. Modul lain tidak boleh membuat label hint sendiri
 - **Urutan:** pinned di atas; transient terbaru di atas di antara transient. Semua di satu stack.
 - **Yang dilarang:** label hint kedua di modul mana pun. Teks instruksi/hint wajib lewat stack.
 - **Bubble coachmark:** pil cokelat sudah dihapus (T0). Yang tersisa hanya panah kuning dan ring/outline. Teks langkah lewat pinned `coach`.
-- **Peta permukaan teks (T0, hasil audit):**
+- **Peta permukaan teks (T0):**
 
 | Permukaan | Sekarang | Alasan / status |
 |---|---|---|
@@ -443,7 +443,7 @@ Satu panel (`QuestLog`). Dibuka dari tombol **Quest** di dock bawah (tempat tomb
 - **"!" di NPC (K-110):** NPC yang menjadi target langkah aktif quest yang dilacak diberi "!" emas (200 stud). Lepas, selesai, atau quest dihapus: jalur dan "!" hilang. Jalur tersembunyi saat pemain dalam 9 stud dari target.
 - **Cari** (dulu Tunjukkan; K-113) menutup log dan memunculkan satu kali "!" di atas target: naik-turun 3 kali, lalu pudar. Tanpa tracker, tanpa panah. Track / Lepas tetap yang menetap.
 
-### 6.9 Papan Hari Ini (baru, ✔ K-34 / Penyempurnaan P-04)
+### 6.9 Papan Hari Ini (baru, ✔ K-34 / `02_Keputusan` P-04)
 
 Satu panel untuk hal harian: Agenda (3–5 tugas sesuai fitur, R2.2, K-80), Surat Kakek hari ini, ringkasan Order, Login hari ini, Album (%). Mengurangi jumlah tombol HUD.
 

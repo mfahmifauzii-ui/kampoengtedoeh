@@ -1,24 +1,16 @@
 # Kampoeng Tedoeh — Home
 
-Start here. Status source of truth: [[06_Roadmap]] (Status + Commit columns).
+Mulai di sini. Status kerja ada di [[06_Roadmap]] (bagian Handoff).
 
-## Docs
+## Dokumen
 
-- [[00_README_Docs]] — map of the docs, rules, how work is done now
-- [[01_GDD_Kampoeng_Tedoeh_v8.4]] — gameplay rules and every number (GDD v8.4)
-- [[02_Audit_Perbaikan]] — audit findings A-nn and decisions K-01…K-83
-- [[03_Quest_Naskah]] — quest chains, feature gates, all dialog text
-- [[04_Asset_Bible]] — art direction, performance budget, 3D/animation/VFX/SFX list
-- [[05_GUI_Spec]] — mobile-first GUI rules, toast rule (4.2), tutorial rules (4.6)
-- [[06_Roadmap]] — work order and status per task (the status source)
-- [[07_QA_Test_Plan]] — how automated and audit tests are run
-- [[08_Penyempurnaan]] — improvement proposals P-01…P-22
-- [[09_Playtest_Checklist]] — checklist for the owner's phone and PC playtests
+- [[00_README_Docs]] — peta dokumen dan aturan
+- [[01_GDD_Kampoeng_Tedoeh_v8.4]] — aturan gameplay dan semua angka
+- [[02_Keputusan]] — keputusan desain K-nn dan usulan penyempurnaan P-nn
+- [[03_Quest_Naskah]] — rantai quest, feature gate, semua teks dialog
+- [[04_Asset_Bible]] — gaya, anggaran performa, daftar aset
+- [[05_GUI_Spec]] — aturan GUI mobile-first. Bagian 0 = posisi terkunci owner
+- [[06_Roadmap]] — urutan kerja dan status tiap tugas
+- [[QA_Claude_Code]] — cek yang dijalankan Claude Code sebelum tugas DONE
 
-## Reports
-
-- [[Docs_Audit_2026-11-23]] — docs audit snapshot (not a source of truth)
-- [[R0.4_config_audit]] — config vs GDD number audit
-- [[Test_Report_2026-11-23]] — test report snapshot
-- [[Quest_Gate_Walk_2026-11-24]] — quest gate walk Lv 0–10 snapshot (no open gaps, R2.G1–G9)
-- [[Quest_Pointer_Walk_2026-11-24]] — jalan pointer M1–M9 dan S1–S9, daftar gap (owner butir 8, K-95)
+Arsip (dokumen lama, tidak dipakai untuk kerja): folder `_arsip/`.
