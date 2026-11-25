@@ -1,8 +1,8 @@
 # KAMPOENG TEDOEH — Asset Bible v1.0 (3D, Animasi, VFX, SFX, Musik, Ikon)
 
-> Baru (sebelumnya hanya tersebar di GDD Bab 20–22, Roadmap §6–§7, dan Lampiran D). Satu daftar lengkap semua aset yang dibutuhkan untuk rilis.
+> Satu daftar lengkap semua aset yang dibutuhkan untuk rilis.
 > Angka gameplay tetap di `01_GDD`. Aturan GUI di `05_GUI_Spec.md`. Urutan kerja di `06_Roadmap.md` Fase 4–7.
-> Status: **Ada** = sudah dipakai di game · **Uji** = sudah dibuat, belum diuji di Studio · **Cek** = mungkin ada di Studio, Claude Code wajib cek · **Belum** = harus dibuat.
+> Status aset: **Ada** = sudah dipakai di game · **Cek** = mungkin ada di Studio, Claude Code wajib cek · **Belum** = harus dibuat.
 > Prioritas: **★** = dibutuhkan untuk Vertical Slice Lv 1–10 (Roadmap G1). Tanpa ★ = sebelum rilis.
 
 ---
@@ -18,7 +18,7 @@
 | Kualitas | Biasa = normal · Bagus = kilau lembut (putih hangat) · Prima = emas. Selalu ada **ikon/bentuk**, bukan warna saja (buta warna). |
 | Cahaya | Pagi kabut tipis, siang hangat, sore oranye, malam biru + lampu kuning hangat otomatis. |
 | Larangan | Tidak meniru karakter / logo / gaya game lain yang dikenal. Tidak ada salju, darah, daging, senjata. |
-| Konsistensi | Buat **1 contoh per kategori → Claude Code periksa terhadap Bab 1 → produksi massal** (Roadmap R4.1). Owner memberi masukan lewat playtest, tidak memblokir. |
+| Konsistensi | Buat **1 contoh per kategori → Claude Code periksa terhadap Bab 1 → produksi massal** (Roadmap R4.1). Owner boleh memberi masukan; tidak memblokir. |
 
 ---
 
@@ -48,9 +48,9 @@ Aturan umum:
 
 1. **Prompt** — Claude Code menulis prompt aset dari tabel di file ini + Bab 1.
 2. **Generate** — pakai ForgeGUI (sudah dipakai untuk skin GUI): gambar/ikon/GUI, model 3D (+ remesh, rig, animasi), SFX, musik. Bila hasil kurang, edit kecil di Studio atau Blender (opsional).
-3. **Review diri** — contoh pertama tiap kategori dicek terhadap Bab 1 (palet, outline, proporsi, ukuran), screenshot disimpan di laporan. Lolos → batch sisanya. Masukan owner dari playtest dikerjakan sebagai revisi batch.
+3. **Review diri** — contoh pertama tiap kategori dicek terhadap Bab 1 (palet, outline, proporsi, ukuran), screenshot disimpan di laporan. Lolos → batch sisanya. Masukan owner dikerjakan sebagai revisi batch.
 4. **Import** — Claude Code memasang ke Studio lewat MCP Studio, struktur folder: `ReplicatedStorage/Assets/<Kategori>/<id>` (model) dan id aset di `Config/UiAssets` (ikon), `Config/Audio` (suara), `Config/<Sistem>.ANIMS` (animasi).
-5. **Uji** — checklist di `07_QA_Test_Plan.md` Bab D.
+5. **Uji** — Claude Code menjalankan cek sendiri (`dev/QA_Claude_Code.md`).
 
 Aturan Roblox yang wajib diingat:
 - **Animasi dan audio harus dimiliki pemilik yang sama dengan game** (akun owner atau grup yang sama). Kalau game dipindah ke grup, animasi harus di-publish ulang atas nama grup.
@@ -195,9 +195,9 @@ Key yang statusnya Belum = **nama final**; Claude Code boleh menyesuaikan dengan
 
 | Animasi | Key `Config` | Status | ★ |
 |---------|--------------|--------|---|
-| Tanam | `Farm.ANIMS.FarmPlant` (72416432910267) | Uji | ★ |
-| Siram | `Farm.ANIMS.FarmWater` (106687765397165) | Uji | ★ |
-| Mancing: Idle / Lempar / Tarik / Dapat | `Fishing.ANIMS` (FishingIdle, FishingCast, FishingReel, FishingCatch) | Uji | ★ |
+| Tanam | `Farm.ANIMS.FarmPlant` (72416432910267) | Cek | ★ |
+| Siram | `Farm.ANIMS.FarmWater` (106687765397165) | Cek | ★ |
+| Mancing: Idle / Lempar / Tarik / Dapat | `Fishing.ANIMS` (FishingIdle, FishingCast, FishingReel, FishingCatch) | Cek | ★ |
 | Cangkul (garap petak) | `Farm.ANIMS.FarmTill` | Belum | ★ |
 | Panen (petik) | `Farm.ANIMS.FarmHarvest` | Belum | ★ |
 | Tebang (kapak ke pohon) | `Mining.ANIMS.Chop` | Belum | ★ |
@@ -210,7 +210,7 @@ Key yang statusnya Belum = **nama final**; Claude Code boleh menyesuaikan dengan
 | Serah barang ke NPC (jual / setor) | `Npc.ANIMS.Give` | Belum | ★ |
 | Pungut sampah | `KerjaBakti.ANIMS.Pick` | Belum | |
 | Duduk (bale, saung) | default Roblox + pose | Cek | |
-| Gestur: Lambai, Jempol, Tepuk Tangan, Ketawa | `Social.ANIMS.*` | Jempol belum (Roadmap §5 #10), lain Cek | |
+| Gestur: Lambai, Jempol, Tepuk Tangan, Ketawa | `Social.ANIMS.*` | Jempol belum (lihat `06_Roadmap`), lain Cek | |
 | Lempar Gelang | `Repeat.ANIMS.Toss` | Belum | |
 | Sorak (level up / Legenda, 1 dtk) | `Fx.ANIMS.Cheer` | Belum | |
 
