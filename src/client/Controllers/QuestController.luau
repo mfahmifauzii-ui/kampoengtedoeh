@@ -374,23 +374,37 @@ local function slotRows(label: string, slots: any, pool: { any }, keyPrefix: str
 	return rows
 end
 
+-- The tab bar is built once per open panel and kept: a tap only selects a tab and rebuilds the body below it. Rebuilding
+-- the bar too made every tap flash (new buttons, skin not loaded yet) and drew Roblox's selection outline on the new button.
+local logBar: any = nil
+
 local function renderLog()
 	if not logPanel then
 		return
 	end
-	UiKit.clear(logPanel.list)
+	local list = logPanel.list
+	if logBar == nil or logBar.frame.Parent ~= list then
+		UiKit.clear(list)
+		local tabs = {
+			{ id = "main", text = Locale.t("quest.log.tab_main") },
+			{ id = "side", text = Locale.t("quest.log.tab_side") },
+			{ id = "harian", text = Locale.t("quest.log.tab_harian") },
+			{ id = "pesanan", text = Locale.t("quest.log.tab_pesanan") },
+		}
+		logBar = UiKit.tabs(list, tabs, logTab, function(id: string)
+			logTab = id
+			renderLog()
+		end)
+		logBar.frame.LayoutOrder = 1
+	else
+		logBar.select(logTab)
+		for _, child in list:GetChildren() do
+			if child:IsA("GuiObject") and child ~= logBar.frame then
+				child:Destroy()
+			end
+		end
+	end
 	local snap = snapshot()
-	local tabs = {
-		{ id = "main", text = Locale.t("quest.log.tab_main") },
-		{ id = "side", text = Locale.t("quest.log.tab_side") },
-		{ id = "harian", text = Locale.t("quest.log.tab_harian") },
-		{ id = "pesanan", text = Locale.t("quest.log.tab_pesanan") },
-	}
-	local bar = UiKit.tabs(logPanel.list, tabs, logTab, function(id: string)
-		logTab = id
-		renderLog()
-	end)
-	bar.frame.LayoutOrder = 1
 	local order = 2
 	if logTab == "pesanan" then
 		OrdersController.Fill(logPanel.list, order)

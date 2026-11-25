@@ -294,6 +294,7 @@ function UiKit.button(parent: Instance, name: string, text: string, color: Color
 	button.Font = UiKit.FONT
 	button.TextSize = UiKit.TEXT_HEADING -- was 19: nearest token (GUI doc 4.2)
 	button.AutoButtonColor = true
+	button.Selectable = false -- no Roblox selection outline (the green frame) after a tap; this is a touch game
 	button.Size = UDim2.fromOffset(120, UiKit.TOUCH)
 	button.Parent = parent
 	button.Activated:Connect(function()
@@ -2379,6 +2380,16 @@ function UiKit.autoScale()
 		end
 		if gui:IsA("ScreenGui") then
 			gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling -- skins (ZIndex 0) must sit above their parent but below its text overlay
+			-- Every game button, now and later: no Roblox selection outline after a tap (this is a touch game).
+			local function quiet(obj: Instance)
+				if obj:IsA("GuiButton") then
+					obj.Selectable = false
+				end
+			end
+			for _, obj in gui:GetDescendants() do
+				quiet(obj)
+			end
+			gui.DescendantAdded:Connect(quiet)
 		end
 		if gui:IsA("ScreenGui") then
 			-- the phone's own safe area (notch, rounded corners): nothing is drawn under the cut-out
