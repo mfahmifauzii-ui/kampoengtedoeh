@@ -358,10 +358,12 @@ function UiKit.button(parent: Instance, name: string, text: string, color: Color
 				overlay.TextSize = button.TextSize
 					overlay.TextYAlignment = button.TextYAlignment
 				-- Inactive buttons (TextTransparency 0.45, set by UiKit.row) stay readable, only a little dimmer.
-				local dim = if (button:GetAttribute("WantTT") or 0) > 0 then 0.55 else 0
-				overlay.TextTransparency = dim
-				-- The dark outline is off for dimmed words: at 0.7 transparency it read as a shadow behind the letters.
-				overlay.TextStrokeTransparency = if dim > 0 then 1 else 0.1
+				-- Dimmed buttons (inactive tab, disabled Kirim) use solid dark brown words, not faded cream: cream at 55 %
+				-- on the muted plank read as a ghost. No outline on them. Active buttons keep cream words with the outline.
+				local dimmed = (button:GetAttribute("WantTT") or 0) > 0
+				overlay.TextTransparency = 0
+				overlay.TextColor3 = if dimmed then Color3.fromRGB(92, 64, 34) else UiKit.CREAM
+				overlay.TextStrokeTransparency = if dimmed then 1 else 0.1
 			end
 			mirror()
 			for _, property in { "Text", "Font", "TextSize", "TextYAlignment" } do
