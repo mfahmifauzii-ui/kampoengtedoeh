@@ -186,8 +186,10 @@ local function whenLoaded(image: ImageLabel, callback: () -> ())
 		return
 	end
 	task.spawn(function()
+		-- One frame at a time, not 0.2 s: a rebuilt button shows its flat fallback (green-edged, no words) until this
+		-- returns, and 0.2 s of that was the flash on every tab tap.
 		while image.Parent and not image.IsLoaded do
-			task.wait(0.2)
+			task.wait()
 		end
 		if image.Parent then
 			callback()
@@ -358,7 +360,8 @@ function UiKit.button(parent: Instance, name: string, text: string, color: Color
 				-- Inactive buttons (TextTransparency 0.45, set by UiKit.row) stay readable, only a little dimmer.
 				local dim = if (button:GetAttribute("WantTT") or 0) > 0 then 0.55 else 0
 				overlay.TextTransparency = dim
-				overlay.TextStrokeTransparency = 0.1 + dim * 1.1 -- the outline fades with the letters
+				-- The dark outline is off for dimmed words: at 0.7 transparency it read as a shadow behind the letters.
+				overlay.TextStrokeTransparency = if dim > 0 then 1 else 0.1
 			end
 			mirror()
 			for _, property in { "Text", "Font", "TextSize", "TextYAlignment" } do
