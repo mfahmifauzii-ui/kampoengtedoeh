@@ -506,6 +506,7 @@ return {
 	["prompt.talk"] = "Ngobrol",
 	["dialog.trade"] = "Jual / Beli",
 	["dialog.sell_all"] = "Jual semua panen ({pct}%)",
+	["npc.bang_jali"] = "Bang Jali",
 	["npc.bang_jali.gated"] = "Terbuka di Level {level}. Jual panen dulu ke Pak Udin di warung.",
 	["npc.bang_jali.gated_quest"] = "Jual 1 barang ke saya dulu, nanti lapak saya terbuka.",
 	["dialog.receive_gift"] = "Terima Hadiah",
