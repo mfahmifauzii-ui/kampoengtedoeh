@@ -32,7 +32,5 @@ return {
 		{ id = "seed_tomat_kuning", kind = "seed", bunga = 12 },
 		{ id = "seed_semangka_kotak", kind = "seed", bunga = 20 },
 		{ id = "seed_cabai_pelangi", kind = "seed", bunga = 16 },
-		{ id = "seed_stroberi_putih", kind = "seed", bunga = 22 },
-		{ id = "seed_pisang_merah", kind = "seed", bunga = 22 },
 	} :: { { id: string, kind: string, bunga: number } },
 }

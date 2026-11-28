@@ -13,7 +13,7 @@ local GEROBAK = {
 	RESTOCK_SECONDS = 900, -- 15 menit nyata
 	MAX_PER_SLOT = 3, -- max 3 beli per slot per restock
 	STOCK_CHANCE = { 0.6, 0.35, 0.05 }, -- peluang slot terisi per restock (USULAN: v7.3 ambigu)
-	SEED_VARIAN = { "jagung_ungu", "tomat_kuning", "semangka_kotak", "cabai_pelangi", "stroberi_putih", "pisang_merah" },
+	SEED_VARIAN = { "jagung_ungu", "tomat_kuning", "semangka_kotak", "cabai_pelangi" },
 	SEED_PRICE_MULT = 2, -- bibit varian = 2x seedPrice base (USULAN, v7.3 tak memberi harga)
 	BAHAN_POOL = { "kayu", "bambu", "batu", "tanah_liat", "pasir" },
 	BAHAN_COUNT = 5, -- per slot

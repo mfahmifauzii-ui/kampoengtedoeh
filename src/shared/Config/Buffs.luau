@@ -23,13 +23,13 @@ export type Buff = {
 
 local SLOTS = {
 	-- Nanem: Panen +10% peluang Bagus. Tidak ngaruh ke waktu tumbuh.
-	{ id = "tani", icon = "bibit", nameKey = "buff.tani", descKey = "buff.tani.desc", food = { "tumis_kangkung", "tumis_bayam", "sambal_tomat", "sup_ubi", "salad_sawi", "nasi_goreng_spesial", "nasi_padang_mini", "salad_buah" } },
+	{ id = "tani", icon = "bibit", nameKey = "buff.tani", descKey = "buff.tani.desc", food = { "tumis_kangkung", "tumis_bayam", "sambal_tomat", "sup_ubi", "salad_sawi", "nasi_goreng_spesial", "nasi_padang_mini" } },
 	-- Mancing: Gigitan 20% lebih cepat + Kotak tarik +10% lebih lebar.
-	{ id = "pancing", icon = "pancing", nameKey = "buff.pancing", descKey = "buff.pancing.desc", food = { "ikan_early_goreng", "pepes_ikan_mid", "ikan_late_bakar" } },
+	{ id = "pancing", icon = "pancing", nameKey = "buff.pancing", descKey = "buff.pancing.desc", food = { "ikan_early_goreng", "ikan_late_bakar" } },
 	-- Nambang: Jendela Critical +25% lebih lebar + +1 bahan saat Critical. Berlaku untuk Batu / Tanah Liat / Pasir / Bambu / Ijuk.
-	{ id = "tukang", icon = "garap", nameKey = "buff.tukang", descKey = "buff.tukang.desc", food = { "jus_jagung", "keripik_singkong", "gulai_telur", "kue_pisang", "selai_stroberi", "es_tebu", "es_krim_durian", "durian_goreng" } },
+	{ id = "tukang", icon = "garap", nameKey = "buff.tukang", descKey = "buff.tukang.desc", food = { "keripik_singkong", "gulai_telur" } },
 	-- Nebang Pohon: Jendela Critical +25% lebih lebar + +1 Kayu saat Critical. Hanya untuk Pohon (Kayu).
-	{ id = "tebang", icon = "panen", nameKey = "buff.tebang", descKey = "buff.tebang.desc", food = { "kopi_tubruk", "teh_melati", "kopi_susu_gula_aren", "telur_asin" } },
+	{ id = "tebang", icon = "panen", nameKey = "buff.tebang", descKey = "buff.tebang.desc", food = { "kopi_tubruk", "kopi_susu_gula_aren", "telur_asin" } },
 } :: { Buff }
 
 -- Durasi dari Kualitas Olahan (Bab 9.4).

@@ -19,14 +19,14 @@ local QUALITIES = { "biasa", "bagus", "prima" }
 
 -- 24 resep rilis (Bab 9.2). Id mekanis dari nama (Dapur P2-3 yang memakai).
 local RECIPES = {
-	"pakan_jagung", "tumis_kangkung", "tumis_bayam", "sambal_tomat", "sup_ubi", "jus_jagung", "keripik_singkong", "ikan_early_goreng",
-	"telur_asin", "selai_stroberi", "pepes_ikan_mid", "nasi_goreng_spesial", "es_tebu", "gulai_telur", "salad_sawi", "kue_pisang",
-	"kopi_tubruk", "teh_melati", "es_krim_durian", "durian_goreng", "kopi_susu_gula_aren", "nasi_padang_mini", "ikan_late_bakar", "salad_buah",
+	"pakan_jagung", "tumis_kangkung", "tumis_bayam", "sambal_tomat", "sup_ubi", "keripik_singkong", "ikan_early_goreng",
+	"telur_asin", "nasi_goreng_spesial", "salad_sawi", "gulai_telur",
+	"kopi_tubruk", "kopi_susu_gula_aren", "nasi_padang_mini", "ikan_late_bakar",
 } :: { string }
 
 -- 6 Bibit Varian + 2 Hewan Varian (Bab 13.1, Gerobak Kaget P2-6).
 local VARIAN = {
-	"jagung_ungu", "tomat_kuning", "semangka_kotak", "cabai_pelangi", "stroberi_putih", "pisang_merah",
+	"jagung_ungu", "tomat_kuning", "semangka_kotak", "cabai_pelangi",
 	"ayam_cemani", "bebek_belang",
 } :: { string }
 

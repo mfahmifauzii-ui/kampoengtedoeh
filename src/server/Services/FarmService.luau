@@ -546,9 +546,9 @@ local function scarecrowNear(data: Types.PlayerData, tile: Types.FarmTile): bool
 	return false
 end
 
--- Gembor Seng (K-156) memberi Prima +2,5%. Gembor Kuningan juga dihitung (tingkat lebih tinggi).
+-- Gembor Seng (K-156) memberi Prima +2,5%. Hanya Seng yang dihitung, Kuningan tidak (satu sumber per efek).
 local function gemborPrima(data: Types.PlayerData): number
-	if data.tools.gembor_seng == true or data.tools.gembor_kuningan == true then
+	if data.tools.gembor_seng == true then
 		return Kualitas.GEMBOR_PRIMA
 	end
 	return 0
