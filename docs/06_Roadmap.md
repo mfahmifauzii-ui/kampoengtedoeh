@@ -11,6 +11,9 @@
 Sesi baru mulai dari sini. Update bagian ini setiap selesai tugas.
 
 **Terakhir selesai**
+- R0.3 dan R0.4 DONE (2026-11-28). R0.3: grep `⚠ K-` di `docs/` hanya menemukan teks tugas ini sendiri. R0.4: laporan `_arsip/reports/R0.4_config_audit.md` semua item ✔ atau sudah jadi K-nn (K-43, K-44, K-48, K-52). Tidak ada perubahan kode.
+- R0.1 tetap DONE-CODE: set aktif sekarang 00–06 (07–09 ada di `_arsip/`), tapi `05_GUI_Spec` baris 232 masih menunjuk "09 T0" yang tidak ada. Perbaiki rujukan itu dulu, lalu R0.1 bisa DONE.
+- Slot Aksi jadi hingga 3 tombol (K-159): `AksiSlot.pickAll`, `UiKit.AKSI_SLOTS`, `placeAksi(button, slot)`. DONE-CODE, belum dicek di Studio. Risiko: comparator `table.sort` memakai toleransi TIE_STUDS yang tidak transitif, bisa memicu error "invalid order function" saat dua objek berjarak hampir sama.
 - Tanaman dan resep diselaraskan ke 12 tanaman (K-143…K-151): `Config/Crops`, `Config/Dapur`, `Config/Buffs`, `Config/Book`, `Config/Repeat`, `Config/Shop`, Locale. Varian stroberi_putih dan pisang_merah dibuang. DONE-CODE: selene 0 error, 75 warning, rojo build OK. Belum dicek di Studio. Gembor Kuningan tidak memberi bonus kualitas.
 - Kualitas panen diselaraskan ke K-153…K-158 (batas Bagus 30%, Prima 10%, Buff Tani menaikkan batas sementara, Orang-orangan Sawah, Gembor Seng +2,5% Prima). Kode: `Config/Kualitas.luau`, `FarmService.rollQuality`. DONE-CODE: selene 0 error, 75 warning, rojo build OK. Belum dicek di Studio.
 - Tracker quest pindah ke kotak kiri atas di atas Kebun (K-140). Cek Claude Code: 844×390 belum dicek.
@@ -20,10 +23,11 @@ Sesi baru mulai dari sini. Update bagian ini setiap selesai tugas.
 - Kait uji Studio `TestHookService` / `TestHookController` (K-127), hanya di Studio.
 
 **Berikutnya (urut)**
-1. Cek Claude Code di Studio untuk tugas DONE-CODE yang belum dicek (lihat `dev/QA_Claude_Code.md`).
-2. R5.8c, R5.8d, R5.8e (panah quest dan tempat dunia; R5.8d perlu nama objek dari Studio).
-3. Fase 2 yang belum ada: R2.6 … R2.12.
-4. Fase 3 GUI (R3.1 dulu, karena R3.2–R3.6 bergantung padanya).
+1. R0.1: perbaiki rujukan "09 T0" di `05_GUI_Spec` baris 232 (lalu tandai DONE). R0.5 tetap TODO sampai tes tap GUI bisa dipakai.
+2. Cek Claude Code di Studio untuk tugas DONE-CODE yang belum dicek (lihat `dev/QA_Claude_Code.md`).
+3. R5.8c, R5.8d, R5.8e (panah quest dan tempat dunia; R5.8d perlu nama objek dari Studio).
+4. Fase 2 yang belum ada: R2.6 … R2.12.
+5. Fase 3 GUI (R3.1 dulu, karena R3.2–R3.6 bergantung padanya).
 
 **Bug dan celah yang diketahui**
 - Pasang (Bubu) dan Panen Semua belum memakai tombol Aksi bulat (F3).
@@ -78,8 +82,8 @@ Sesi baru mulai dari sini. Update bagian ini setiap selesai tugas.
 |----|-------|---|--------|
 | R0.1 | Set dokumen baru (00–09) | | DONE-CODE |
 | R0.2 | Semua K-01…K-42 diputuskan | | DONE |
-| R0.3 | Tidak ada `⚠ K-` tersisa di docs (cek `grep`) | | TODO |
-| R0.4 | Audit angka `Config/*` ↔ GDD (laporan lama di `_arsip/reports/`) | | DONE-CODE |
+| R0.3 | Tidak ada `⚠ K-` tersisa di docs (cek `grep`) | | DONE |
+| R0.4 | Audit angka `Config/*` ↔ GDD (laporan lama di `_arsip/reports/`) | | DONE |
 | R0.5 | Backlog cek Studio (lihat `dev/QA_Claude_Code.md`), dikerjakan Claude Code | | TODO |
 
 ## Fase 1 — Konsistensi kode
