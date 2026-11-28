@@ -531,24 +531,51 @@ local function waterAllForRain()
 	end
 end
 
--- Kualitas roll (Bab 5.4 v7.3, Config/Kualitas). Server only.
---   timely: panen <=5 menit setelah matang. wet: petak Basah. Mutasi DIHAPUS total (Bab 29).
--- buffBagus: Buff Tani (Dapur.BUFF_TANI_BAGUS, +10% absolut ke peluang Bagus). Batas akhir ada di Kualitas.pick.
-local function rollQuality(tile: Types.FarmTile, now: number, mataLv: number, buffBagus: number): string?
+-- Orang-orangan Sawah (K-157): decor dalam radius 5 petak dari pusat petak.
+local function scarecrowNear(data: Types.PlayerData, tile: Types.FarmTile): boolean
+	local tx, tz = Land.tileCenter(tile.cx, tile.cz)
+	local radius = Kualitas.SCARECROW_RADIUS_TILES * Land.PITCH
+	for _, entry in data.decor.placed do
+		if entry.id == "orang_orangan_sawah" then
+			local dx, dz = entry.x - tx, entry.z - tz
+			if dx * dx + dz * dz <= radius * radius then
+				return true
+			end
+		end
+	end
+	return false
+end
+
+-- Gembor Seng (K-156) memberi Prima +2,5%. Gembor Kuningan juga dihitung (tingkat lebih tinggi).
+local function gemborPrima(data: Types.PlayerData): number
+	if data.tools.gembor_seng == true or data.tools.gembor_kuningan == true then
+		return Kualitas.GEMBOR_PRIMA
+	end
+	return 0
+end
+
+-- Kualitas roll (Bab 5.4, Config/Kualitas). Server only. Siram wajib (K-142), jadi tile selalu Basah.
+-- Bonus: Mata Kualitas (Bab 4.5, +2% Bagus / +0,5% Prima per lv), Buff Tani (+10% Bagus, batas naik sementara),
+-- Orang-orangan Sawah (+3% Bagus), Gembor Seng (+2,5% Prima). Batas akhir ada di Kualitas.pick.
+local function rollQuality(tile: Types.FarmTile, now: number, data: Types.PlayerData): string?
 	local readyAt = tile.readyAt
 	local timely = readyAt ~= nil and now - readyAt <= Kualitas.TIMELY_WINDOW_SECONDS
-	local wet = tile.watered == true
-	-- Skill Mata Kualitas (Bab 4.5, P2-4): Bagus +2%/lv, Prima +0,5%/lv, additive.
-	return Kualitas.pick(timely, wet, random:NextNumber(), 0.02 * mataLv + buffBagus, 0.005 * mataLv)
+	local mataLv = data.skill.mata_kualitas or 0
+	local taniOn = Buffs.active(data.buff, "tani", now)
+	local bonusBagus = 0.02 * mataLv
+		+ (if taniOn then Dapur.BUFF_TANI_BAGUS else 0)
+		+ (if scarecrowNear(data, tile) then Kualitas.SCARECROW_BAGUS else 0)
+	local bonusPrima = 0.005 * mataLv + gemborPrima(data)
+	return Kualitas.pick(timely, tile.watered == true, random:NextNumber(), bonusBagus, bonusPrima, taniOn)
 end
 
 -- Harvest roll (Bab 5.4 Kualitas). Server only. Super DIHAPUS (Update owner 2026-11-22, Task 3).
---   guaranteed (panen pertama FTUE) = selalu Bagus. Selain itu: rollQuality (timing + Basah + Buff Tani + Mata Kualitas).
-local function rollHarvest(tile: Types.FarmTile, now: number, guaranteed: boolean, buffBagus: number, mataLv: number): string?
+--   guaranteed (panen pertama FTUE) = selalu Bagus. Selain itu: rollQuality.
+local function rollHarvest(tile: Types.FarmTile, now: number, guaranteed: boolean, data: Types.PlayerData): string?
 	if guaranteed then
 		return "bagus"
 	end
-	return rollQuality(tile, now, mataLv, buffBagus)
+	return rollQuality(tile, now, data)
 end
 
 -- The FTUE first harvest of a new save is always Bagus (Bab 16.3 0:50). Once per save:
@@ -575,8 +602,7 @@ local function onHarvest(player: Player, uid: any)
 		return
 	end
 	local guaranteed = takeFirstHarvestGuarantee(data)
-	local taniBonus = if Buffs.active(data.buff, "tani", now) then Dapur.BUFF_TANI_BAGUS else 0
-	local quality = rollHarvest(tile, now, guaranteed, taniBonus, data.skill.mata_kualitas or 0)
+	local quality = rollHarvest(tile, now, guaranteed, data)
 	FarmService.HarvestFor(player, data, tile, crop, now, guaranteed, quality)
 end
 
@@ -645,8 +671,7 @@ function FarmService.HarvestRipeFor(owner: Player, data: Types.PlayerData): (num
 		if tile.crop ~= nil and tile.readyAt ~= nil and now >= tile.readyAt then
 			local crop = Crops.byId[tile.crop]
 			if crop then
-				local taniBonus = if Buffs.active(data.buff, "tani", now) then Dapur.BUFF_TANI_BAGUS else 0
-				local quality = rollHarvest(tile, now, false, taniBonus, data.skill.mata_kualitas or 0)
+				local quality = rollHarvest(tile, now, false, data)
 				if FarmService.HarvestFor(owner, data, tile, crop, now, false, quality) then
 					return tile.uid, crop.id
 				end

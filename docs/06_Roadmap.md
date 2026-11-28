@@ -11,6 +11,7 @@
 Sesi baru mulai dari sini. Update bagian ini setiap selesai tugas.
 
 **Terakhir selesai**
+- Kualitas panen diselaraskan ke K-153…K-158 (batas Bagus 30%, Prima 10%, Buff Tani menaikkan batas sementara, Orang-orangan Sawah, Gembor Seng +2,5% Prima). Kode: `Config/Kualitas.luau`, `FarmService.rollQuality`. DONE-CODE: selene 0 error, 75 warning, rojo build OK. Belum dicek di Studio.
 - Tracker quest pindah ke kotak kiri atas di atas Kebun (K-140). Cek Claude Code: 844×390 belum dicek.
 - Posisi HUD landscape dikunci di `05_GUI_Spec` §0. Dock 5 tombol, Kolam pindah ke ubin ≡.
 - Jalur tanah tutorial pakai `Workspace.QuestPath` (K-138, K-139).

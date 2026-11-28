@@ -47,7 +47,7 @@ Tagline: `Kampung lo, rumah lo, panen lo — tiap hujan bisa jadi panen Prima.`
 |---|---------|-----------------|
 | 1 | Cozy, tanpa fail | Tanaman tidak mati/layu. Hewan tidak mati/sakit/kabur. Bangunan tidak roboh. Quest tidak gagal karena waktu. Hapus bangunan & dekor refund 100%. Petak bukan bangunan: refund 50% (Bab 5.2). ✔ K-09 |
 | 2 | Tanpa stamina | Batas main hanya dari waktu tumbuh. |
-| 3 | Siram itu bonus | Tanaman tumbuh tanpa siram. Siram mempercepat + menandai Basah. (Di tutorial siram wajib, Bab 16.) |
+| 3 | Siram wajib, tanpa mati | Tanaman yang belum disiram berhenti tumbuh sampai disiram. Tidak pernah layu atau mati. Siram juga mempercepat dan menandai Basah. (K-142, menggantikan "siram itu bonus") |
 | 4 | Tanpa pupuk, tanpa hama | — |
 | 5 | Langka itu momen, bukan rebutan | Kelangkaan dihitung per pemain (pity). |
 | 6 | Hias karena suka | Hanya Dekor Berkah yang punya stat. |
@@ -139,7 +139,7 @@ Reset harian (Agenda, Login, Bantu, Order, batas Kerja Bakti) = **05:00 WIB**. H
 
 | Aturan | Detail |
 |--------|--------|
-| Siklus | Terik 3–5 mnt (acak; K-128, sebelumnya 8–15) → Hujan 3 mnt → Terik … Tidak pernah hujan 2x berturut. |
+| Siklus | Terik 20–25 mnt (acak; K-141, sebelumnya 3–5 mnt) → Hujan 3 mnt → Terik … Hujan ±12% waktu main. Tidak pernah hujan 2x berturut. Angka pasti disetel di R9.1. |
 | Jenis hujan | Gerimis 55%, Deres 30%, Petir 15%. |
 | Tanda | 10 detik sebelum hujan: awan gelap + suara + ikon. Tidak ada ramalan. |
 | Terik | Netral. |
@@ -270,7 +270,7 @@ Layout di `05_GUI_Spec.md` Bab 6.2. Node: Terkunci (abu + prasyarat), Bisa dibel
 
 ### 5.1 Loop
 
-Pilih petak → Tanam (bayar bibit) → Tumbuh (jalan walau offline) → Siram (opsional, wajib di tutorial) → Panen (Koin + XP + Kualitas) → tanam lagi.
+Pilih petak → Tanam (bayar bibit) → Tumbuh (jalan walau offline; berhenti kalau belum disiram, K-142) → Siram (wajib) → Panen (Koin + XP + Kualitas) → tanam lagi.
 
 **Bibit habis (T3, K-72):** tanam tanpa bibit untuk tanaman itu → satu toast Ok `Bibit {crop} habis. Beli di Pak Udin`. Toast tetap sampai di-Ok, atau hilang saat pemain membeli bibit. Tidak ada gelap, tidak memblokir joystick.
 
@@ -289,32 +289,27 @@ Pilih petak → Tanam (bayar bibit) → Tumbuh (jalan walau offline) → Siram (
 | Hapus petak | Refund **50%** harga petak yang dibeli (harga dicatat per petak, `paid`). Petak gratis tanpa refund. ✔ K-09 |
 | Garap | Bebas di mana saja di lahan sendiri. Tap kotak tidak valid → pindah ke kotak valid terdekat. |
 
-### 5.3 Tanaman (18) — LOCKED
+### 5.3 Tanaman (12) — direvisi K-143, K-150, K-151
 
 Bibit ≈ 30% harga jual.
 
 | # | Tanaman | Tier | Waktu | Bibit | Jual | XP | Lv |
 |---|---------|------|-------|-------|------|----|----|
-| 1 | Kangkung | Early | 3 mnt | 8 | 25 | 12 | 1 |
-| 2 | Bayam | Early | 5 mnt | 10 | 32 | 15 | 1 |
+| 1 | Kangkung | Early | 3 mnt | 5 | 16 | 12 | 1 |
+| 2 | Bayam | Early | 5 mnt | 8 | 27 | 15 | 1 |
 | 3 | Tomat | Early | 6 mnt | 12 | 36 | 16 | 2 |
-| 4 | Sawi | Mid | 20 mnt | 25 | 80 | 35 | 2 |
-| 5 | Jagung | Mid | 30 mnt | 35 | 110 | 45 | 3 |
-| 6 | Ubi Jalar | Early | 7 mnt | 12 | 38 | 18 | 3 |
-| 7 | Singkong | Mid | 25 mnt | 30 | 95 | 40 | 6 |
-| 8 | Cabai | Mid | 30 mnt | 40 | 125 | 50 | 8 |
-| 9 | Padi | Late | 2 jam | 120 | 400 | 140 | 8 |
-| 10 | Stroberi | Late | 2 jam | 130 | 420 | 150 | 12 |
-| 11 | Pisang | Late | 3 jam | 160 | 520 | 180 | 15 |
-| 12 | Tebu | Mid | 40 mnt | 50 | 160 | 60 | 8 |
-| 13 | Jahe | Mid | 35 mnt | 45 | 140 | 55 | 6 |
-| 14 | Kopi | Late | 4 jam | 200 | 650 | 220 | 25 |
-| 15 | Teh | Late | 6 jam | 260 | 850 | 280 | 25 |
-| 16 | Melati | Mid | 30 mnt | 40 | 130 | 50 | 15 |
-| 17 | Mangga | Late | 8 jam | 320 | 1.100 | 360 | 35 |
-| 18 | Durian | Late | 8 jam | 380 | 1.300 | 400 | 45 |
+| 4 | Ubi Jalar | Early | 7 mnt | 12 | 38 | 18 | 3 |
+| 5 | Sawi | Mid | 20 mnt | 28 | 95 | 35 | 2 |
+| 6 | Jagung | Mid | 30 mnt | 39 | 130 | 45 | 3 |
+| 7 | Singkong | Mid | 25 mnt | 36 | 119 | 40 | 6 |
+| 8 | Cabai | Mid | 30 mnt | 43 | 143 | 50 | 8 |
+| 9 | Padi | Late | 45 mnt | 56 | 188 | 66 | 14 |
+| 10 | Labu Siam | Late | 40 mnt | 50 | 167 | 58 | 23 |
+| 11 | Bawang Merah | Late | 45 mnt | 56 | 187 | 65 | 30 |
+| 12 | Kopi | Late | 1 jam | 75 | 250 | 85 | 35 |
 
-- Padi +2 Jerami per panen. Pisang +2 Daun Pisang per panen (hanya untuk Pepes).
+> **Revisi K-143 (12 tanaman):** Early: Kangkung, Bayam, Tomat, Ubi Jalar. Mid: Sawi, Jagung, Singkong, Cabai. Late: Padi (Lv 14), Labu Siam (Lv 23), Bawang Merah (Lv 30), Kopi (Lv 35). Semua waktu tumbuh maks 1 jam. Dibuang: Tebu, Jahe, Melati, Teh, Mangga, Durian, Stroberi, Pisang. Angka jual dan bibit di tabel sudah disesuaikan ke rate per jam (K-150, K-151). Kolom XP yang bertanda "hitung R9.1" belum diisi.
+- Padi +2 Jerami per panen. Pisang dibuang (K-143), Daun Pisang untuk Pepes dihapus (K-145).
 - Super Panen **dihapus**. Tidak ada pengali Koin/XP selain Kualitas.
 
 ### 5.4 Kualitas Panen — LOCKED
@@ -327,12 +322,14 @@ Bibit ≈ 30% harga jual.
 
 | Kondisi panen | Biasa | Bagus | Prima |
 |---------------|-------|-------|-------|
-| Tepat waktu (≤ 5 mnt setelah matang) + Basah | 50% | 35% | 15% |
-| Hanya salah satu | 65% | 25% | 10% |
-| Telat + tidak Basah | 85% | 12% | 3% |
+| Tepat waktu (≤ 5 mnt setelah matang) + Basah | 77% | 18% | 5% |
+| Telat (> 5 mnt) + Basah | 87% | 10% | 3% |
 
-- Bonus: Mata Kualitas (+2% Bagus, +0,5% Prima per lv), Buff Tani (+10% absolut ke Bagus), Orang-orangan Sawah (+3% Bagus, radius 5 petak).
-- **Batas akhir setelah semua bonus: Bagus maks 50%, Prima maks 20%.** Biasa sisanya.
+Siram wajib (K-142), jadi semua panen Basah. Tidak ada baris "tidak Basah" (K-154). Angka baris Telat dipilih owner (K-154), perlu dicek di R9.1.
+
+- Bonus: Mata Kualitas (+2% Bagus, +0,5% Prima per lv, maks Lv 5 = +10% Bagus dan +2,5% Prima, bab 4.5.3), Buff Tani (+10% absolut ke Bagus, bab 9.4), Orang-orangan Sawah (+3% Bagus, radius 5 petak; Dekor Berkah, bab 8.4). Orang-orangan Sawah tetap (K-157), kode belum punya bonus ini.
+- **Batas akhir setelah semua bonus: Bagus maks 30%, Prima maks 10% (K-153, K-154).** Bagus dasar 18%, Prima dasar 5%. Prima naik dari 5% ke 10% lewat Mata Kualitas (maks +2,5%) dan Alat Siram (+2,5%, 1 tingkat). Biasa sisanya.
+- **Buff Tani menaikkan batas sementara selama buff aktif (K-155):** Bagus maks 40%, Prima maks 15%.
 - Panen pertama FTUE selalu Bagus.
 - Panen Prima tanaman Late → banner 3 detik ke server: `Raka panen DURIAN PRIMA!`
 - Kualitas beda = stack beda di Tas.
@@ -580,9 +577,9 @@ Upgrade: craft Inti baru, yang lama refund 100%, olahan berjalan tidak hilang.
 - Aturan harga: olahan ≈ 1,5–1,8× nilai bahan mentah. Resep bercabang: nilai olahan bahan + 1,6× nilai mentah tambahan.
 - ✔ K-05 **Kualitas bahan tanpa kualitas:** Ikan: Kecil/Sedang = Biasa, Besar = Bagus, Jumbo = Prima. Telur & Susu: Bagus bila diambil saat Mood Hujan, selain itu Biasa. Garam & Daun Pisang netral. Rasa Prima = peluang naik 1 tingkat (+1%/lv), satu-satunya roll di Dapur.
 
-### 9.2 Resep (24) — LOCKED
+### 9.2 Resep (15) — direvisi K-147…K-149
 
-Bahan dari 18 tanaman, 17 ikan non-Legenda (kategori Early / Mid / Late), Telur Ayam, Telur Bebek, Susu, Garam (Pak Udin, 10 Koin), Daun Pisang.
+Bahan dari 12 tanaman (K-143), 17 ikan non-Legenda (kategori Early / Mid / Late), Telur Ayam, Telur Bebek, Susu, Garam (Pak Udin, 10 Koin), Daun Pisang.
 
 ✔ K-02 (bahan terbuka sebelum/bersamaan dengan resepnya) · ✔ K-03 (9 harga resep disetel ke ±1,6× bahan; kode saat ini masih angka lama → R1.1).
 
@@ -594,8 +591,8 @@ Bahan dari 18 tanaman, 17 ikan non-Legenda (kategori Early / Mid / Late), Telur 
 | Tumis Kangkung | 5 Kangkung + 1 Garam | 5 mnt | 220 | 40 | Tani |
 | Tumis Bayam | 5 Bayam + 1 Garam | 5 mnt | 280 | 45 | Tani |
 | Sambal Tomat | 4 Tomat + 2 Cabai | 6 mnt | 630 | 60 | Tani |
-| Sup Ubi | 3 Ubi Jalar + 1 Jahe | 7 mnt | 400 | 55 | Tani |
-| Jus Jagung | 3 Jagung + 1 Tebu | 8 mnt | 780 | 70 | Tukang |
+| Sup Ubi | 3 Ubi Jalar (Jahe dihapus, K-148) | 7 mnt | 400 | 55 | Tani |
+| ~~Jus Jagung~~ (dihapus, K-147) | 3 Jagung + 1 Tebu | 8 mnt | 780 | 70 | Tukang |
 | Keripik Singkong | 4 Singkong + 1 Garam | 8 mnt | 620 | 65 | Tukang |
 | Ikan Early Goreng | 3 Ikan Early + 1 Garam | 6 mnt | 1,6× bahan (Wader 110, Lele 230) | 50 | Pancing |
 
@@ -604,26 +601,26 @@ Bahan dari 18 tanaman, 17 ikan non-Legenda (kategori Early / Mid / Late), Telur 
 | Resep | Bahan | Waktu | Jual | XP | Buff |
 |-------|-------|-------|------|----|------|
 | Telur Asin | 4 Telur Bebek + 1 Garam | 20 mnt | 350 | 90 | Tebang |
-| Selai Stroberi | 4 Stroberi + 2 Tebu | 30 mnt | 3.200 | 300 | Tukang |
-| Pepes Ikan Mid | 2 Ikan Mid + 1 Jahe + 1 Daun Pisang | 25 mnt | 1,6× bahan (Nila 510) | 110 | Pancing |
+| ~~Selai Stroberi~~ (dihapus, K-147) | 4 Stroberi + 2 Tebu | 30 mnt | 3.200 | 300 | Tukang |
+| ~~Pepes Ikan Mid~~ (dihapus, K-145) | 2 Ikan Mid + 1 Jahe + 1 Daun Pisang | 25 mnt | 1,6× bahan (Nila 510) | 110 | Pancing |
 | Nasi Goreng Spesial | 1 Sambal Tomat + 3 Padi + 1 Telur Ayam | 25 mnt | 2.600 | 200 | Tani |
-| Es Tebu | 3 Tebu + 1 Melati | 20 mnt | 980 | 100 | Tukang |
-| Gulai Telur | 3 Telur Ayam + 2 Cabai + 1 Jahe | 24 mnt | 820 | 115 | Tukang |
+| ~~Es Tebu~~ (dihapus, K-147) | 3 Tebu + 1 Melati | 20 mnt | 980 | 100 | Tukang |
+| Gulai Telur (pindah ke tier 3, K-148/K-149) | 3 Telur Ayam + 2 Cabai + 1 Bawang Merah | 24 mnt | 820 | 115 | Tukang |
 | Salad Sawi | 4 Sawi + 2 Tomat + 1 Garam | 20 mnt | 640 | 95 | Tani |
-| Kue Pisang | 3 Pisang + 2 Tebu + 1 Telur Ayam | 30 mnt | 3.100 | 350 | Tukang |
+| ~~Kue Pisang~~ (dihapus, K-147) | 3 Pisang + 2 Tebu + 1 Telur Ayam | 30 mnt | 3.100 | 350 | Tukang |
 
 **Tier 3 — Lv 35**
 
 | Resep | Bahan | Waktu | Jual | XP | Buff |
 |-------|-------|-------|------|----|------|
-| Kopi Tubruk | 4 Kopi + 1 Tebu | 40 mnt | 4.400 | 380 | Tebang |
-| Teh Melati | 3 Teh + 2 Melati | 45 mnt | 4.500 | 390 | Tebang |
-| Es Krim Durian | 2 Durian + 3 Susu + 1 Tebu | 60 mnt | 5.200 | 520 | Tukang |
-| Durian Goreng | 2 Durian + 1 Tebu + 1 Garam | 50 mnt | 4.400 | 500 | Tukang |
-| Kopi Susu Gula Aren | 1 Kopi Tubruk + 2 Susu + 1 Tebu | 50 mnt | 5.200 | 480 | Tebang |
+| Kopi Tubruk | 4 Kopi (Tebu dihapus, K-148) | 40 mnt | 4.400 | 380 | Tebang |
+| ~~Teh Melati~~ (dihapus, K-147) | 3 Teh + 2 Melati | 45 mnt | 4.500 | 390 | Tebang |
+| ~~Es Krim Durian~~ (dihapus, K-147) | 2 Durian + 3 Susu + 1 Tebu | 60 mnt | 5.200 | 520 | Tukang |
+| ~~Durian Goreng~~ (dihapus, K-147) | 2 Durian + 1 Tebu + 1 Garam | 50 mnt | 4.400 | 500 | Tukang |
+| Kopi Susu Gula Aren | 1 Kopi Tubruk + 2 Susu (Tebu dihapus, K-148) | 50 mnt | 5.200 | 480 | Tebang |
 | Nasi Padang Mini | 1 Sambal Tomat + 1 Telur Asin + 3 Padi | 55 mnt | 2.900 | 220 | Tani |
-| Ikan Late Bakar | 2 Ikan Late + 1 Cabai + 1 Jahe | 45 mnt | 1,6× bahan (Toman 1.770) | 250 | Pancing |
-| Salad Buah | 2 Mangga + 2 Pisang + 2 Stroberi | 45 mnt | 6.500 | 450 | Tani |
+| Ikan Late Bakar | 2 Ikan Late + 1 Cabai + 1 Bawang Merah (Jahe diganti, K-148) | 45 mnt | 1,6× bahan (Toman 1.770) | 250 | Pancing |
+| ~~Salad Buah~~ (dihapus, K-147) | 2 Mangga + 2 Pisang + 2 Stroberi | 45 mnt | 6.500 | 450 | Tani |
 
 ### 9.3 Warung Pemain
 
@@ -1209,3 +1206,4 @@ Tes dijalankan Claude Code sendiri. Lihat `dev/QA_Claude_Code.md`.
 | v8.3 | 2026-11-23 | K-53…K-57 | 6.3, 5.5, 8.3, 10.2, 11, 13.2, 13.4, 14.1, 16.2 |
 | v8.4 | 2026-11-23 | K-58…K-66 | 6.6 (Bubu), 8.3, 13.2, 14.5, 14.7, 16.2, 19, 25.2, 29 |
 | v8.4 (koreksi D3) | 2026-11-23 | — | 6.6, 14.5, 16.2, 25.2 (ke nilai kode; lihat `02_Keputusan`) |
+| v8.5 | 2026-11-26 | K-141…K-153 | 1, 3.3, 5.1, 5.3, 5.4, 9.2 (angka ekonomi dan 4.4 unlock belum dihitung ulang, R9.1) |

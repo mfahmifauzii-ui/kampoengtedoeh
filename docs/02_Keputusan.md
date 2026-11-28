@@ -162,6 +162,24 @@
 | K-138 | Tracking = jalur tanah: chevron emas di `Workspace.QuestPath`, rute PathfindingService, tersembunyi dalam 9 stud dari target. Panah layar dan panah tepi dihapus | GUI 6.8 |
 | K-139 | Satu jalur tanah untuk tutorial dan quest: `QuestController.SetGuideTarget`. `GuideTrail` dihapus | — |
 | K-140 | Tracker quest di pojok kiri atas, kotak merah di atas kartu Kebun: x 1,5% lebar layar, y 27% tinggi layar. Tidak mengikuti kartu. Tinggi min(200 px, 25% layar). Menggantikan posisi di K-114 untuk tracker | GUI 05 §0 |
+| K-141 | Hujan jarang: siklus terik 20–25 mnt (acak), hujan 3 mnt, sekitar 12% waktu main (sebelumnya sekitar 40%). Tidak pernah hujan 2x berturut. Angka pasti di R9.1. Menggantikan K-128 untuk siklus | GDD 3.3 |
+| K-142 | Siram wajib, tanpa mati: tanaman yang belum disiram berhenti tumbuh sampai disiram. Tidak pernah layu atau mati. Menggantikan prinsip "siram itu bonus" (GDD 1 no. 3) | GDD 1, 3.3, 5.1 |
+| K-143 | Tanaman dipangkas ke 12: Early Kangkung, Bayam, Tomat, Ubi Jalar. Mid Sawi, Jagung, Singkong, Cabai. Late Padi (Lv 14), Labu Siam (Lv 23), Bawang Merah (Lv 30), Kopi (Lv 35). Semua waktu tumbuh maks 1 jam, harga jual ikut menyesuaikan. Dibuang: Tebu, Jahe, Melati, Teh, Mangga, Durian, Stroberi, Pisang. Resep yang memakai bahan dibuang ditunda (K-02 belum diubah) | GDD 5.3, 9.2 |
+| K-144 | Peluang Kualitas: Bagus maks 20%. Bonus Mata Kualitas, Buff Tani, Orang-orangan Sawah tetap, dalam batas itu. (Batas Prima 7% di versi ini diganti K-153) | GDD 5.4 |
+| K-145 | Pepes dihapus dari resep (Daun Pisang tidak ada lagi). Resep lain yang memakai bahan yang dibuang ditunda | GDD 9.2 |
+| K-146 | Sumber Koin tetap: jual hasil tani dan ternak saja. Tidak ada sumber Koin baru (warung, quest, event) | GDD 17 |
+| K-147 | Resep dihapus (bahan utama pohon atau buah yang dibuang): Jus Jagung, Es Tebu, Selai Stroberi, Kue Pisang, Es Krim Durian, Durian Goreng, Teh Melati, Salad Buah. Pepes (K-145) juga dihapus. Sisa 15 resep | GDD 9.2 |
+| K-148 | Bahan dibuang tanpa pengganti: Jahe di Sup Ubi, Tebu di Kopi Tubruk dan Kopi Susu Gula Aren. Jahe di Gulai Telur dan Ikan Late Bakar diganti Bawang Merah. Ikan Late Bakar tetap tier 3. Syarat unlock bahan Jahe, Tebu, Melati, Durian, dibuang bersama tanamannya (menggantikan K-02 untuk bahan itu) | GDD 4.4, 9.2 |
+| K-149 | Gulai Telur pindah dari tier 2 (Lv 15) ke tier 3 (Lv 35), karena bahan barunya Bawang Merah baru terbuka Lv 30. Resep tidak terbuka sebelum bahannya | GDD 9.2 |
+| K-150 | Harga dan bibit 12 tanaman dihitung dari rate per jam, (jual − bibit) ÷ waktu tumbuh. Target: Early 200–250, Mid 180–220, Late 160–190. Tanaman cepat sedikit lebih untung per jam, selisihnya kecil. Bibit = 30% jual. Angka: Kangkung 16/5, Bayam 27/8, Tomat 36/12, Ubi Jalar 38/12, Sawi 95/28, Jagung 130/39, Singkong 119/36, Cabai 143/43, Padi 188/56 (45 mnt), Labu Siam 167/50 (40 mnt), Bawang Merah 187/56 (45 mnt) | GDD 5.3 |
+| K-151 | Kopi: 1 jam, jual 250, bibit 75 (rate 175). Tanaman Late paling mahal, tetap Lv 35 | GDD 5.3 |
+| K-152 | XP tanaman Late mengikuti rasio harga lama (sekitar 0,34–0,35 dari jual): Padi 66, Labu Siam 58, Bawang Merah 65, Kopi 85 | GDD 5.3 |
+| K-153 | Kualitas: peluang dasar Tepat waktu + Basah 77/18/5, Telat + Basah 87/10/3 (Biasa/Bagus/Prima). Batas akhir Bagus 30%, Prima 10%. Prima naik dari 5% ke 10% hanya lewat skill tree atau alat siram. Menggantikan K-144 (batas Bagus 20%, Prima 7%) | GDD 5.4 |
+| K-154 | Siram wajib (K-142) berarti semua panen Basah. Baris "tidak Basah" dihapus dari tabel Kualitas. Baris Telat memakai angka 87/10/3 | GDD 5.4 |
+| K-155 | Buff Tani menaikkan batas sementara selama buff aktif: Bagus maks 40%, Prima maks 15%. Di luar buff batas Bagus 30%, Prima 10% | GDD 5.4, 9.4 |
+| K-156 | Alat Siram = Gembor Seng (2.000 + 10 Kayu, siram 2 petak, lini Gembor di 17.5). 1 tingkat, memberi Prima +2,5%. Dengan Mata Kualitas Lv 5 dan dasar 5%, Prima mencapai 10%. Alat ini satu-satunya sumber Prima di atas 7,5% selain Buff Tani | GDD 5.4, 17.5 |
+| K-158 | Skill tree dicek ulang: 15 skill, 5 cabang, harga 1.000–5.000 per level tetap (K-12). Tidak ada skill yang diubah atau ditambah. Mata Kualitas dan Rasa Prima tetap. Tangan Hijau dan Bibit Hemat tetap meski tanaman maks 1 jam. Tetangga Baik tetap disembunyikan (K-76) | GDD 4.5 |
+| K-157 | Orang-orangan Sawah tetap: Bagus +3% dalam radius 5 petak. Kode belum punya bonus ini, menunggu izin edit kode | GDD 5.4, 8.4 |
 
 ---
 
