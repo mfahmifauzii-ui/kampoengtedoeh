@@ -3079,6 +3079,82 @@ function UiKit.textTabs(parent: Instance, defs: { { id: string, text: string } }
 	return { frame = frame, select = paint }
 end
 
+-- Pennant tabs (Event): a red pennant hangs from a bamboo rod; the chosen one is full colour and lifted, the others dim.
+function UiKit.pennantTabs(parent: Instance, defs: { { id: string, text: string } }, selected: string, onSelect: (id: string) -> ()): TabRow
+	local pennant = UiAssets.V2.PENNANT :: UiAssets.Picture
+	if pennant.image == "" then
+		return UiKit.textTabs(parent, defs, selected, onSelect)
+	end
+	local height = UiKit.TOUCH + 20
+	local frame = Instance.new("Frame")
+	frame.Name = "PennantTabs"
+	frame.BackgroundTransparency = 1
+	frame.Size = UDim2.new(1, 0, 0, height + 4)
+	frame.Parent = parent
+	local layout = Instance.new("UIListLayout")
+	layout.FillDirection = Enum.FillDirection.Horizontal
+	layout.SortOrder = Enum.SortOrder.LayoutOrder
+	layout.Padding = UDim.new(0, 8)
+	layout.Parent = frame
+	local parts: { [string]: { picture: ImageLabel, label: TextLabel } } = {}
+	local function paint(id: string)
+		for tabId, part in parts do
+			local on = tabId == id
+			part.picture.ImageTransparency = if on then 0 else 0.45
+			part.picture.ImageColor3 = if on then Color3.new(1, 1, 1) else Color3.fromRGB(210, 190, 170)
+						part.label.TextColor3 = if on then UiKit.CREAM else Color3.fromRGB(240, 226, 200)
+		end
+	end
+	for order, def in defs do
+		local button = Instance.new("TextButton")
+		button.Name = `Tab_{def.id}`
+		button.LayoutOrder = order
+		button.Text = ""
+		button.AutoButtonColor = false
+		button.Selectable = false
+		button.BackgroundTransparency = 1
+		button.Size = UDim2.new(1 / #defs, -8 * (#defs - 1) / #defs, 0, height)
+		button.Parent = frame
+		pressable(button, 0.95)
+		-- A holder with the picture's own proportions, centred in the tab, so the pennant is never stretched.
+		local holder = Instance.new("Frame")
+		holder.Name = "Holder"
+		holder.BackgroundTransparency = 1
+		holder.AnchorPoint = Vector2.new(0.5, 0)
+		holder.Position = UDim2.fromScale(0.5, 0)
+		holder.Size = UDim2.fromScale(1, 1)
+		holder.Parent = button
+		local ratio = Instance.new("UIAspectRatioConstraint")
+		ratio.AspectRatio = pennant.aspect
+		ratio.DominantAxis = Enum.DominantAxis.Height
+		ratio.Parent = holder
+		local picture = Instance.new("ImageLabel")
+		picture.Name = "Pennant"
+		picture.BackgroundTransparency = 1
+		picture.Size = UDim2.fromScale(1, 1)
+		picture.Image = pennant.image
+		picture.ScaleType = Enum.ScaleType.Stretch
+		picture.Parent = holder
+		-- The cloth is the lower part, left of the swallowtail: the word sits there.
+		local label = v2Text(holder, "Label", def.text, UiKit.TEXT_SMALL, UiKit.CREAM)
+		label.AnchorPoint = Vector2.new(0, 0)
+		label.Position = UDim2.fromScale(0.06, 0.34)
+		label.Size = UDim2.fromScale(0.74, 0.6)
+		label.TextXAlignment = Enum.TextXAlignment.Center
+		label.TextStrokeColor3 = Color3.fromRGB(70, 20, 10)
+		label.TextStrokeTransparency = 0.4
+		label.ZIndex = 3
+		parts[def.id] = { picture = picture, label = label }
+		button.Activated:Connect(function()
+			Sfx.play("ui_click", nil, 0.05)
+			paint(def.id)
+			onSelect(def.id)
+		end)
+	end
+	paint(selected)
+	return { frame = frame, select = paint }
+end
+
 -- Two columns (The Forge layout): list or grid on the left, detail on the right.
 function UiKit.split(parent: Instance, leftShare: number): (Frame, Frame)
 	local left = Instance.new("Frame")

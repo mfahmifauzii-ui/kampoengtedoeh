@@ -72,6 +72,7 @@ local box: CanvasGroup? = nil -- a CanvasGroup: the minimize / restore fades the
 local boxScale: UIScale? = nil -- the box's scale (minimize / restore, Owner rule: GUI doc Bab 5.1)
 local boxLimit: UISizeConstraint? = nil -- caps the box size; raised for a dialog with choices (the box grows to fit its text)
 local nameLabel: TextLabel? = nil
+local namePlateImage: ImageLabel? = nil -- the wooden plate behind the name
 local textLabel: TextLabel? = nil
 local nextButton: TextButton? = nil
 local viewport: ViewportFrame? = nil
@@ -181,10 +182,12 @@ local function ensure()
 	skin.BackgroundTransparency = 1
 	skin.Size = UDim2.fromScale(1, 1)
 	skin.ZIndex = 1
-	skin.Image = UiAssets.PANEL.image
+	-- Round 2 (Meta AI): a plain bamboo dialog box and a separate wooden name plate; the old panel skin is the fallback.
+	local boxSkin = if UiAssets.V2.DIALOG_BOX.image ~= "" then UiAssets.V2.DIALOG_BOX else UiAssets.PANEL
+	skin.Image = boxSkin.image
 	skin.ScaleType = Enum.ScaleType.Slice
-	skin.SliceCenter = UiAssets.PANEL.slice
-	skin.SliceScale = UiAssets.PANEL.sliceScale
+	skin.SliceCenter = boxSkin.slice
+	skin.SliceScale = boxSkin.sliceScale
 	skin.Parent = frame
 	task.spawn(function()
 		pcall(function()
@@ -241,7 +244,18 @@ local function ensure()
 	cam.Parent = vp
 	vp.CurrentCamera = cam
 
-	-- The name above the text, then the text.
+	-- The name above the text, on its own wooden plate (sized to the name in layoutFor), then the text.
+	local namePlate = Instance.new("ImageLabel")
+	namePlate.Name = "NamePlate"
+	namePlate.BackgroundTransparency = 1
+	namePlate.Image = UiAssets.V2.NAME_PLATE.image
+	namePlate.ScaleType = Enum.ScaleType.Slice
+	namePlate.SliceCenter = UiAssets.V2.NAME_PLATE.slice
+	namePlate.SliceScale = UiAssets.V2.NAME_PLATE.sliceScale
+	namePlate.ZIndex = 2
+	namePlate.Visible = UiAssets.V2.NAME_PLATE.image ~= ""
+	namePlate.Parent = frame
+	namePlateImage = namePlate
 	local name = Instance.new("TextLabel")
 	name.Name = "Name"
 	name.BackgroundTransparency = 1
@@ -250,8 +264,8 @@ local function ensure()
 	name.TextXAlignment = Enum.TextXAlignment.Left
 	name.Font = UiKit.FONT
 	name.TextSize = uiKit.TEXT_SMALL
-	name.TextColor3 = uiKit.HEADER_DARK
-	name.ZIndex = 2
+	name.TextColor3 = if UiAssets.V2.NAME_PLATE.image ~= "" then uiKit.CREAM else uiKit.HEADER_DARK
+	name.ZIndex = 3
 	name.Parent = frame
 
 	local text = Instance.new("TextLabel")
@@ -477,9 +491,18 @@ local function layoutFor(opts: Options)
 		ringImage.Size = UDim2.fromOffset(m.ring, m.ring)
 	end
 	if nameLabel then
-		nameLabel.Position = UDim2.new(0, left, 0, m.nameTop)
+		local plated = namePlateImage ~= nil and namePlateImage.Visible
+		nameLabel.Position = UDim2.new(0, left + (if plated then 6 else 0), 0, m.nameTop)
 		nameLabel.Size = UDim2.new(1, -(left + 34), 0, m.nameH)
 		nameLabel.TextSize = uiKit[m.nameSize]
+		if plated and namePlateImage then
+			local okName, nameSize = pcall(function()
+				return game:GetService("TextService"):GetTextSize(nameLabel.Text, nameLabel.TextSize, nameLabel.Font, Vector2.new(400, 100))
+			end)
+			local nameWidth = if okName then (nameSize :: Vector2).X else 80
+			namePlateImage.Position = UDim2.fromOffset(left - 6, m.nameTop - 4)
+			namePlateImage.Size = UDim2.fromOffset(nameWidth + 24, m.nameH + 8)
+		end
 	end
 	if textLabel then
 		textLabel.Position = UDim2.new(0, left, 0, m.textTop)

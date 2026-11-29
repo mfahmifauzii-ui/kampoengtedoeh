@@ -133,9 +133,14 @@ return {
 		BASKET_ICON = { image = "rbxassetid://82285172133138", aspect = 859 / 824 } :: Picture, -- rattan basket with vegetables
 		STEPPER = { image = "rbxassetid://96836949160680", slice = Rect.new(120, 60, 904, 158), sliceScale = 0.2 } :: Skin, -- 1024 x 218, - number + pill
 		CHOICE_PLANK = { image = "rbxassetid://103359735615298", slice = Rect.new(80, 40, 944, 116), sliceScale = 0.25 } :: Skin, -- 1024 x 156, dialog answer with leaf arrow
-		PANEL_WATER = { image = "", slice = Rect.new(150, 150, 874, 547), sliceScale = 0.25 } :: Skin, -- 1024 x 697, fishing panel
+		PANEL_WATER = { image = "rbxassetid://83685276364737", slice = Rect.new(150, 150, 874, 547), sliceScale = 0.25 } :: Skin, -- 1024 x 697, fishing panel
 		PANEL_RATTAN = { image = "rbxassetid://92993743574398", slice = Rect.new(140, 120, 884, 434), sliceScale = 0.25 } :: Skin, -- 1024 x 554, shop panel
 		PANEL_SCROLL = { image = "rbxassetid://118225794864971", slice = Rect.new(160, 90, 864, 353), sliceScale = 0.25 } :: Skin, -- 1024 x 443, quest scroll
+		DIALOG_BOX = { image = "rbxassetid://103896472526907", slice = Rect.new(100, 100, 924, 138), sliceScale = 0.17 } :: Skin, -- 1024 x 238, plain dialog box (round 2)
+		NAME_PLATE = { image = "rbxassetid://115847689816758", slice = Rect.new(140, 140, 884, 255), sliceScale = 0.1 } :: Skin, -- 1024 x 395, wooden name plate
+		PENNANT = { image = "rbxassetid://112227496747214", aspect = 1024 / 348 } :: Picture, -- red pennant tab hanging from a bamboo rod
+		TAB_FOLDER = { image = "rbxassetid://90630620655591", slice = Rect.new(120, 120, 904, 280), sliceScale = 0.1 } :: Skin, -- 1024 x 400, inactive folder tab (not wired yet)
+		PANEL_FESTIVAL = { image = "rbxassetid://133936629475652", slice = Rect.new(150, 150, 874, 397), sliceScale = 0.25 } :: Skin, -- 1024 x 547, event panel (not wired yet)
 	},
 
 	ICONS = {

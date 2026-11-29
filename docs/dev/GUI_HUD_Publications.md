@@ -22,3 +22,7 @@ Belum dibuat: panel menu hamburger (nomor 5, owner lewati).
 Sumber `assets/gui/v2/raw/layout_*.png` (latar magenta dihapus), diperkecil ke maks 1024 px di `ready/layout_*.png`, dipublish lewat ForgeGUI. Id ada di `UiAssets.V2` (FISH_METER, REEL_ICON, BITE_BUBBLE, PRODUCT_CARD, CART_PANEL, BASKET_ICON, STEPPER, CHOICE_PLANK, PANEL_RATTAN, PANEL_SCROLL). PANEL_WATER (publication 95bbde86-b7a9-4633-b719-6dadc9f01930) masih `publishing`: id dikosongkan di `UiAssets` sampai status `ready`.
 
 Terpasang: REEL_ICON di tombol Tarik, BITE_BUBBLE saat ikan menggigit (belum dilihat saat gigitan sungguhan). Belum dipasang (sudah ada idnya): FISH_METER (meter pancing masih horizontal), PRODUCT_CARD, CART_PANEL, BASKET_ICON, STEPPER (perlu sistem keranjang Toko), CHOICE_PLANK, PANEL_RATTAN, PANEL_SCROLL. Slice 9-slice STEPPER, CHOICE_PLANK, PANEL_* adalah perkiraan, belum diuji.
+
+### Putaran 2 (2026-11-29)
+
+Id baru di `UiAssets.V2`: TAB_FOLDER 90630620655591 (tab tidak aktif, belum dipasang), PENNANT 112227496747214, DIALOG_BOX 103896472526907, NAME_PLATE 115847689816758, PANEL_FESTIVAL 133936629475652 (belum dipasang), PANEL_WATER 83685276364737 (belum dipasang). Terpasang: DIALOG_BOX + NAME_PLATE di `T1Dialog` (papan nama kayu terpisah, jarak ke teks 9 px), PENNANT di tab Acara (`UiKit.pennantTabs`). Dicek di Studio Play 844x390 lewat tes langsung (Show dan pennantTabs); panel Acara asli belum dibuka karena tombol hanya muncul saat event aktif.
