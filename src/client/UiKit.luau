@@ -494,7 +494,7 @@ function UiKit.panel(name: string, titleText: string, onClose: () -> ()): Panel
 	backdrop.BorderSizePixel = 0
 	backdrop.Size = UDim2.fromScale(1, 1)
 	backdrop.Parent = gui
-	backdrop.Activated:Connect(onClose)
+	-- Only the X button closes a panel: a tap on the dim area does nothing (it still blocks the world behind).
 
 	-- The ForgeGUI bamboo frame (9-slice), centered, with the green title ribbon hung over its top edge and a round
 	-- close badge on its top-right corner. Content insets leave room for the frame's ~34 px border.
@@ -1489,7 +1489,7 @@ local function buildConfirm()
 	backdrop.BorderSizePixel = 0
 	backdrop.Size = UDim2.fromScale(1, 1)
 	backdrop.Parent = gui
-	backdrop.Activated:Connect(cancel)
+	-- Only the Batal / Setuju buttons answer a confirm: a tap outside does nothing.
 
 	local box = Instance.new("Frame")
 	box.Name = "Box"
@@ -2147,6 +2147,61 @@ function UiKit.setMenuActive(button: GuiButton, active: boolean)
 	end
 end
 
+-- Fades a group of GUI objects (and everything inside them) in or out, remembering each one's own transparency.
+-- show = true: they start invisible and fade up to where they were; show = false: they fade out, then onDone runs.
+local fadeOrig: { [Instance]: { [string]: number } } = setmetatable({}, { __mode = "k" }) :: any
+local fadeTicket: { [Instance]: number } = setmetatable({}, { __mode = "k" }) :: any
+local FADE_PROPS: { [string]: { string } } = {
+	Frame = { "BackgroundTransparency" },
+	TextButton = { "BackgroundTransparency", "TextTransparency" },
+	TextLabel = { "BackgroundTransparency", "TextTransparency" },
+	ImageLabel = { "BackgroundTransparency", "ImageTransparency" },
+	ImageButton = { "BackgroundTransparency", "ImageTransparency" },
+	ScrollingFrame = { "BackgroundTransparency" },
+	UIStroke = { "Transparency" },
+}
+
+function UiKit.fade(roots: { Instance }, show: boolean, onDone: (() -> ())?)
+	local ticket = os.clock()
+	local targets: { Instance } = {}
+	for _, root in roots do
+		fadeTicket[root] = ticket
+		table.insert(targets, root)
+		for _, d in root:GetDescendants() do
+			table.insert(targets, d)
+		end
+	end
+	local info = TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+	for _, inst in targets do
+		local props = FADE_PROPS[inst.ClassName]
+		if props then
+			local memo = fadeOrig[inst]
+			if not memo then
+				memo = {}
+				for _, prop in props do
+					memo[prop] = (inst :: any)[prop]
+				end
+				fadeOrig[inst] = memo
+			end
+			local goal: { [string]: number } = {}
+			for _, prop in props do
+				if show then
+					(inst :: any)[prop] = 1
+					goal[prop] = memo[prop]
+				else
+					goal[prop] = 1
+				end
+			end
+			TweenService:Create(inst, info, goal):Play()
+		end
+	end
+	task.delay(0.22, function()
+		if fadeTicket[roots[1]] == ticket and onDone then
+			onDone()
+		end
+	end)
+end
+
 -- The top-right column: [menu toggle] + the clipped "Items" frame that slides open downward on phones.
 local menuState: { setExpanded: ((on: boolean, animate: boolean) -> ())? } = { setExpanded = nil }
 
@@ -2290,10 +2345,28 @@ local function menuItemsOf(hud: Instance): Frame
 	onViewportChanged(placeItems)
 
 	local expanded = true
-	local function setExpanded(on: boolean, _animate: boolean)
+	local function setExpanded(on: boolean, animate: boolean)
 		expanded = on
-		items.Visible = on
-		bars.Rotation = if on then 90 else 0
+		TweenService:Create(bars, TweenInfo.new(0.2, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Rotation = if on then 90 else 0 }):Play()
+		if not animate then
+			items.Visible = on
+			return
+		end
+		local rest = items.Position
+		if on then
+			items.Visible = true
+			items.Position = rest + UDim2.fromOffset(40, 0)
+			TweenService:Create(items, TweenInfo.new(0.24, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Position = rest }):Play()
+			UiKit.fade({ items }, true, nil)
+		else
+			TweenService:Create(items, TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Position = rest + UDim2.fromOffset(40, 0) }):Play()
+			UiKit.fade({ items }, false, function()
+				if not expanded then
+					items.Visible = false
+					items.Position = rest
+				end
+			end)
+		end
 	end
 	menuState.setExpanded = setExpanded
 	toggle.Activated:Connect(function()
@@ -2817,7 +2890,7 @@ function UiKit.shell(name: string, titleText: string, navId: string?, onClose: (
 	backdrop.BorderSizePixel = 0
 	backdrop.Size = UDim2.fromScale(1, 1)
 	backdrop.Parent = gui
-	backdrop.Activated:Connect(onClose)
+	-- Only the X button closes a panel: a tap on the dim area does nothing (it still blocks the world behind).
 
 	local frame = Instance.new("Frame")
 	frame.Name = "Shell"

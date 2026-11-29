@@ -1352,14 +1352,37 @@ function QuestController.Init()
 	arrow.ZIndex = 5
 	arrow.Parent = plate
 	chevron.Activated:Connect(function()
-		trackerCollapsed = not trackerCollapsed
-		arrow.Text = if trackerCollapsed then ">" else "<"
-		headerBack.Visible = not trackerCollapsed
-		title.Visible = not trackerCollapsed
-		-- Folded: only the chevron is left, at the tracker's left edge.
-		chevron.AnchorPoint = Vector2.new(if trackerCollapsed then 0 else 1, 0.5)
-		chevron.Position = UDim2.new(if trackerCollapsed then 0 else 1, if trackerCollapsed then 0 else -8, 0.5, 0)
-		refresh()
+		local folding = not trackerCollapsed
+		arrow.Text = if folding then ">" else "<"
+		local parts: { Instance } = { headerBack, title }
+		if tracker then
+			table.insert(parts, tracker)
+		end
+		if trackerBack then
+			table.insert(parts, trackerBack)
+		end
+		local function settle()
+			trackerCollapsed = folding
+			headerBack.Visible = not folding
+			title.Visible = not folding
+			-- Folded: only the chevron is left, at the tracker's left edge.
+			chevron.AnchorPoint = Vector2.new(if folding then 0 else 1, 0.5)
+			chevron.Position = UDim2.new(if folding then 0 else 1, if folding then 0 else -8, 0.5, 0)
+			refresh()
+		end
+		if folding then
+			UiKit.fade(parts, false, settle) -- fade the card away, then fold to the chevron
+		else
+			settle()
+			parts = { headerBack, title }
+			if tracker then
+				table.insert(parts, tracker)
+			end
+			if trackerBack then
+				table.insert(parts, trackerBack)
+			end
+			UiKit.fade(parts, true, nil)
+		end
 	end)
 
 	gui.Parent = player:WaitForChild("PlayerGui")
