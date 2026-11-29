@@ -3263,6 +3263,7 @@ function UiKit.v2Panel(name: string, titleText: string, onClose: () -> (), board
 	if board and board.image ~= "" then
 		local holder = Instance.new("Frame")
 		holder.Name = "BoardHolder"
+		holder.ZIndex = 0 -- under the list, which was created before it
 		holder.BackgroundTransparency = 1
 		holder.Size = UDim2.new(1, 0, 1, -28)
 		holder.Parent = sh.body
