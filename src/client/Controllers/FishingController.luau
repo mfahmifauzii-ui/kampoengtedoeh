@@ -590,6 +590,24 @@ local function buildAksi()
 	tarikWord.Text = Locale.t("fish.reel_button")
 	tarikWord.ZIndex = 5
 	tarikWord.Parent = tarik
+	local reel = UiAssets.V2.REEL_ICON :: UiAssets.Picture
+	if reel.image ~= "" then
+		-- The bamboo reel replaces the word; the word stays small under it so the button still says what it does.
+		local picture = Instance.new("ImageLabel")
+		picture.Name = "ReelIcon"
+		picture.BackgroundTransparency = 1
+		picture.AnchorPoint = Vector2.new(0.5, 0.5)
+		picture.Position = UDim2.fromScale(0.5, 0.42)
+		picture.Size = UDim2.fromOffset(46, 46 / reel.aspect)
+		picture.Image = reel.image
+		picture.ZIndex = 4
+		picture.Parent = tarik
+		tarikWord.AnchorPoint = Vector2.new(0.5, 1)
+		tarikWord.Position = UDim2.new(0.5, 0, 1, -12)
+		tarikWord.Size = UDim2.new(1, 0, 0, 14)
+		tarikWord.TextSize = 12
+		tarikWord.TextColor3 = UiKit.INK_DARK
+	end
 	tarik.InputBegan:Connect(function(input)
 		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
 			holding = true
@@ -685,6 +703,34 @@ local function refreshAksi()
 	end
 end
 
+-- The "!" bubble over the status card at the bite: a quick pop, then it fades.
+local function showBiteBubble()
+	local bubble = UiAssets.V2.BITE_BUBBLE :: UiAssets.Picture
+	if bubble.image == "" then
+		return
+	end
+	local old = gui:FindFirstChild("BiteBubble")
+	if old then
+		old:Destroy()
+	end
+	local pic = Instance.new("ImageLabel")
+	pic.Name = "BiteBubble"
+	pic.BackgroundTransparency = 1
+	pic.AnchorPoint = Vector2.new(0.5, 1)
+	pic.Position = statusFrame.Position + UDim2.fromOffset(0, -UiKit.HUD.STRIP_H - 6)
+	pic.Size = UDim2.fromOffset(0, 0)
+	pic.Image = bubble.image
+	pic.Parent = gui
+	local width = 52
+	TweenService:Create(pic, TweenInfo.new(0.22, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Size = UDim2.fromOffset(width, width / bubble.aspect) }):Play()
+	task.delay(1.4, function()
+		TweenService:Create(pic, TweenInfo.new(0.3), { ImageTransparency = 1 }):Play()
+		task.delay(0.35, function()
+			pic:Destroy()
+		end)
+	end)
+end
+
 function FishingController.Init()
 	buildUi()
 	buildAksi()
@@ -707,6 +753,7 @@ function FishingController.Start()
 		elseif state == "bite" then
 			serverZoneWidth = if typeof(spot) == "number" then spot else nil
 			statusLabel.Text = Locale.t("fish.bite")
+			showBiteBubble()
 			task.delay(0.4, runReel)
 		elseif state == "idle" then
 			showIdle()

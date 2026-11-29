@@ -124,6 +124,18 @@ return {
 		HUD_BADGE_DOT = { image = "rbxassetid://80384564628406", aspect = 697 / 700 } :: Picture, -- red notification dot
 		HUD_QUEST_CARD = { image = "rbxassetid://77398404008113", slice = Rect.new(125, 125, 899, 309), sliceScale = 0.12, tint = HUD_TINT } :: Skin, -- 1024 x 434, quest row; left strip stays in the left slice
 		HUD_QUEST_HEADER = { image = "rbxassetid://112769115112418", slice = Rect.new(130, 55, 974, 123), sliceScale = 0.14, tint = HUD_TINT } :: Skin, -- 1024 x 178, tracker header, bamboo bundle on the left end
+		-- Layout pieces (Meta AI round 1, 2026-11-29; assets/gui/v2/ready/layout_*.png). Empty id = not published yet.
+		FISH_METER = { image = "rbxassetid://120123404338489", aspect = 396 / 1024 } :: Picture, -- vertical teal meter, bamboo rails (not wired: the reel bar is horizontal)
+		REEL_ICON = { image = "rbxassetid://106150296359890", aspect = 1024 / 918 } :: Picture, -- bamboo fishing reel with crank, for the Tarik button
+		BITE_BUBBLE = { image = "rbxassetid://107395255168391", aspect = 921 / 1024 } :: Picture, -- "!" speech bubble with splashes
+		PRODUCT_CARD = { image = "rbxassetid://75691003872691", aspect = 700 / 1024 } :: Picture, -- shop card with picture frame and hanging price tag
+		CART_PANEL = { image = "rbxassetid://138328220887766", aspect = 356 / 1024 } :: Picture, -- shop basket column
+		BASKET_ICON = { image = "rbxassetid://82285172133138", aspect = 859 / 824 } :: Picture, -- rattan basket with vegetables
+		STEPPER = { image = "rbxassetid://96836949160680", slice = Rect.new(120, 60, 904, 158), sliceScale = 0.2 } :: Skin, -- 1024 x 218, - number + pill
+		CHOICE_PLANK = { image = "rbxassetid://103359735615298", slice = Rect.new(80, 40, 944, 116), sliceScale = 0.25 } :: Skin, -- 1024 x 156, dialog answer with leaf arrow
+		PANEL_WATER = { image = "", slice = Rect.new(150, 150, 874, 547), sliceScale = 0.25 } :: Skin, -- 1024 x 697, fishing panel
+		PANEL_RATTAN = { image = "rbxassetid://92993743574398", slice = Rect.new(140, 120, 884, 434), sliceScale = 0.25 } :: Skin, -- 1024 x 554, shop panel
+		PANEL_SCROLL = { image = "rbxassetid://118225794864971", slice = Rect.new(160, 90, 864, 353), sliceScale = 0.25 } :: Skin, -- 1024 x 443, quest scroll
 	},
 
 	ICONS = {

@@ -16,3 +16,9 @@ Gambar dari owner (Meta AI), dibersihkan dan diukur oleh `tools/gui_v2_prepare.p
 Semua status `ready` dan disetujui (2026-11-29). Asset id: player_card 73128105392150 · chip 86700592619523 · round 137183168172957 · round_active 76588961510440 · xp_track 104135098568146 · badge_dot 80384564628406 · quest_card 77398404008113 · quest_header 112769115112418. Sudah di `UiAssets.V2` (HUD_*).
 
 Belum dibuat: panel menu hamburger (nomor 5, owner lewati).
+
+## Aset layout Meta AI putaran 1 (2026-11-29)
+
+Sumber `assets/gui/v2/raw/layout_*.png` (latar magenta dihapus), diperkecil ke maks 1024 px di `ready/layout_*.png`, dipublish lewat ForgeGUI. Id ada di `UiAssets.V2` (FISH_METER, REEL_ICON, BITE_BUBBLE, PRODUCT_CARD, CART_PANEL, BASKET_ICON, STEPPER, CHOICE_PLANK, PANEL_RATTAN, PANEL_SCROLL). PANEL_WATER (publication 95bbde86-b7a9-4633-b719-6dadc9f01930) masih `publishing`: id dikosongkan di `UiAssets` sampai status `ready`.
+
+Terpasang: REEL_ICON di tombol Tarik, BITE_BUBBLE saat ikan menggigit (belum dilihat saat gigitan sungguhan). Belum dipasang (sudah ada idnya): FISH_METER (meter pancing masih horizontal), PRODUCT_CARD, CART_PANEL, BASKET_ICON, STEPPER (perlu sistem keranjang Toko), CHOICE_PLANK, PANEL_RATTAN, PANEL_SCROLL. Slice 9-slice STEPPER, CHOICE_PLANK, PANEL_* adalah perkiraan, belum diuji.
