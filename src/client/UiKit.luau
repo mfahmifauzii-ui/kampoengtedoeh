@@ -2179,7 +2179,11 @@ function UiKit.fade(roots: { Instance }, show: boolean, onDone: (() -> ())?)
 			if not memo then
 				memo = {}
 				for _, prop in props do
-					memo[prop] = (inst :: any)[prop]
+					local value = (inst :: any)[prop]
+					if prop == "ImageTransparency" and value > 0.95 then
+						value = 0 -- a picture caught while faded out (a fast double tap) must come back fully
+					end
+					memo[prop] = value
 				end
 				fadeOrig[inst] = memo
 			end
@@ -2196,7 +2200,22 @@ function UiKit.fade(roots: { Instance }, show: boolean, onDone: (() -> ())?)
 		end
 	end
 	task.delay(0.22, function()
-		if fadeTicket[roots[1]] == ticket and onDone then
+		if fadeTicket[roots[1]] ~= ticket then
+			return
+		end
+		if show then
+			-- Whatever the tweens did, end exactly on the remembered look.
+			for _, inst in targets do
+				local memo = fadeOrig[inst]
+				local props = FADE_PROPS[inst.ClassName]
+				if memo and props then
+					for _, prop in props do
+						(inst :: any)[prop] = memo[prop]
+					end
+				end
+			end
+		end
+		if onDone then
 			onDone()
 		end
 	end)
