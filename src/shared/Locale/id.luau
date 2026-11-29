@@ -410,6 +410,8 @@ return {
 	["tool.gembor_plastik"] = "Gembor Plastik",
 	["tool.gembor_seng"] = "Gembor Seng",
 	["tool.gembor_kuningan"] = "Gembor Kuningan",
+	["skin.gembor_emas"] = "Gembor Emas", -- K-62: kosmetik dari quest Panen Prima (side_prima)
+	["skin.badge"] = "Kosmetik",
 	["tool.sabit_kayu"] = "Sabit Kayu",
 	["tool.sabit_besi"] = "Sabit Besi",
 	["tool.sepatu_bot"] = "Sepatu Bot",

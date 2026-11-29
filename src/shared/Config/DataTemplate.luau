@@ -142,6 +142,7 @@ local template: Types.PlayerData = {
 		season = { id = "", premium = false, f2p = {}, premiumClaimed = {} },
 	},
 
+	skins = {}, -- kosmetik yang dimiliki, mis. gembor_emas (K-62)
 	aquarium = {}, -- K-171: ikan di Akuarium (maks 8), isi = entri sungai "{fish}@{size}"
 	book = {
 		ladang = {}, -- ["{crop}:{biasa|bagus|prima}"] = true

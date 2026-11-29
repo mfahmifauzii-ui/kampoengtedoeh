@@ -219,6 +219,7 @@ export type PlayerData = {
 		titlePeti: { [string]: boolean },
 		season: { id: string, premium: boolean, f2p: { [string]: boolean }, premiumClaimed: { [string]: boolean } },
 	},
+	skins: { [string]: boolean }, -- kosmetik yang dimiliki (K-62)
 	aquarium: { string }, -- ikan di Akuarium (K-171), maks 8, isi = entri sungai "{fish}@{size}"
 	book: {
 		ladang: { [string]: boolean }, -- "{crop}:{biasa|bagus|prima}"

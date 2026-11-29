@@ -173,6 +173,7 @@ local function buildSnapshot(player: Player, data: Types.PlayerData)
 		skills = data.skill, -- level skill per id untuk panel + efek (P2-4)
 		book = data.book,
 		aquarium = table.clone(data.aquarium),
+		skins = table.clone(data.skins),
 		playtime = table.clone(data.playtime),
 		rewards = (function()
 			local seasonId, seasonDay = RewardsConfig.seasonNow(os.time())

@@ -83,6 +83,9 @@ function ProgressionService.Grant(player: Player, reward: Reward, reason: string
 	if reward.title then
 		data.titles[reward.title] = true
 	end
+	if reward.skin then
+		data.skins[reward.skin] = true
+	end
 	if reward.xp then
 		ProgressionService.AddXp(player, reward.xp, reason)
 	end

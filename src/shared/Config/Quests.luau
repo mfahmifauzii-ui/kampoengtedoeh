@@ -329,7 +329,7 @@ local list: { Quest } = {
 		steps = {
 			{ event = "harvest_prima", count = 5 }, -- Panen 5 Kualitas Prima
 		},
-		reward = { koin = 200 },
+		reward = { koin = 200, skin = "gembor_emas" }, -- K-62: skin Gembor Emas (kosmetik, tanpa stat)
 	},
 	{
 		id = "side_jumbo",

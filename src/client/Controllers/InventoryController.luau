@@ -56,6 +56,18 @@ local function categoryOf(itemId: string, info: any): string
 	return "tool"
 end
 
+-- K-62: kosmetik yang dimiliki (Gembor Emas), tampil di Alat sebagai baris saja (visual alat dipegang menunggu R4.9).
+local function ownedSkinIds(snapshot: any): { string }
+	local list = {}
+	for skinId, owned in snapshot.skins or {} do
+		if owned == true and typeof(skinId) == "string" then
+			table.insert(list, skinId)
+		end
+	end
+	table.sort(list)
+	return list
+end
+
 -- C1 (K-55): the rods the player owns (Alat). Sorted, so the list does not move around.
 local function ownedRodIds(snapshot: any): { string }
 	local list = {}
@@ -165,10 +177,20 @@ local function render()
 			end
 		end
 	end
+	-- K-62: kosmetik milik pemain, hanya baris (tanpa Pakai).
+	local skinIds: { string } = if selectedTab == "all" or selectedTab == "tool" then ownedSkinIds(snapshot) else {}
+	for index, skinId in skinIds do
+		UiKit.cell(grid, #ids + index, {
+			name = Locale.t(`skin.{skinId}`),
+			badge = Locale.t("skin.badge"),
+			accent = UiKit.CAT.tool,
+			icon = "bintang",
+		})
+	end
 	-- C1 (K-55): every owned rod is in Alat (and Semua). The equipped one shows "Dipakai"; a tap opens the drawer with Pakai.
 	for index, rodId in rodIds do
 		local using = snapshot.rod == rodId
-		local cellButton = UiKit.cell(grid, #ids + index, {
+		local cellButton = UiKit.cell(grid, #ids + #skinIds + index, {
 			name = Locale.t(`rod.{rodId}`),
 			badge = if using then Locale.t("tas.dipakai") else nil,
 			accent = UiKit.CAT.tool,

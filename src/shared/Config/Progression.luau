@@ -12,6 +12,7 @@ export type Reward = {
 	items: { [string]: number }?,
 	decor: { [string]: number }?,
 	title: string?,
+	skin: string?, -- kosmetik milik pemain (data.skins), mis. "gembor_emas" (K-62)
 }
 
 return {
