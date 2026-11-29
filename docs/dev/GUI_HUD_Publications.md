@@ -30,3 +30,5 @@ Id baru di `UiAssets.V2`: TAB_FOLDER 90630620655591 (tab tidak aktif, belum dipa
 ### Bendera festival (2026-11-29, tertunda)
 
 `ready/layout_bunting.png` (satu ulangan untaian, 618x154) dan `ready/layout_panel_festival2.png` (papan tanpa bendera) sudah diunggah, tapi publikasi Roblox masih `publishing` setelah >15 menit (publication a2dc1f75..., c11cdaf7..., ulang ea7f37c8..., 867435ce...). Kode `UiKit.board` sudah menyiapkan strip bendera ber-tile; `UiAssets.V2.BUNTING` kosong, dan `PANEL_FESTIVAL` masih id lama sampai kedua publikasi `ready`.
+
+Selesai: PANEL_FESTIVAL 107457941130865, BUNTING 116678290985959 (ID dari owner, 2026-11-29); terpasang dan dicek di Studio.
