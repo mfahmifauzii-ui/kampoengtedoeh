@@ -69,6 +69,11 @@ local function rewardText(reward: Progression.Reward): string
 	return table.concat(parts, ", ")
 end
 
+-- The big picture on a reward card: coins win over flowers, items get none.
+local function rewardIcon(reward: Progression.Reward): string?
+	return if reward.koin then "koin" elseif reward.bunga then "bunga" else nil
+end
+
 -- "m:ss" for a number of seconds (the countdown on the next chest).
 local function clock(total: number): string
 	local t = math.max(0, math.ceil(total))
@@ -79,7 +84,7 @@ end
 
 -- Only the next chest in order can be opened (server: PlaytimeClaim decides).
 local CHEST_COLUMNS = 5 -- one card per chest in Config/Progression
-local CHEST_CELL_HEIGHT = 120
+local CHEST_CELL_HEIGHT = 124
 
 local function renderChests(order: () -> number, snapshot: any)
 	local playtime = snapshot.playtime or { seconds = 0, claimed = 0 }
@@ -98,6 +103,7 @@ local function renderChests(order: () -> number, snapshot: any)
 		UiKit.rewardDay(grid, index, {
 			title = Locale.t("rewards.chest", { n = index }),
 			body = rewardText(chest.reward),
+			icon = rewardIcon(chest.reward),
 			status = status,
 			state = state,
 			progress = if index <= claimed then 1 else math.clamp(played / need, 0, 1),
@@ -134,7 +140,7 @@ end
 -- 7 day cards (4 per row), the newest reached day highlighted, and one large Klaim button. The button claims the
 -- earliest reached day that is not claimed yet (LoginClaim; the server decides).
 local LOGIN_COLUMNS = 4
-local LOGIN_CELL_HEIGHT = 104
+local LOGIN_CELL_HEIGHT = 116
 
 local function renderLogin(order: () -> number, rewards: any)
 	local days = rewards.login.days or 0
@@ -154,6 +160,7 @@ local function renderLogin(order: () -> number, rewards: any)
 		UiKit.rewardDay(grid, index, {
 			title = Locale.t("rewards.login_day", { n = index }),
 			body = rewardText(reward),
+			icon = rewardIcon(reward),
 			status = status,
 			state = state,
 		})

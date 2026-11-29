@@ -11,6 +11,7 @@
 Sesi baru mulai dari sini. Update bagian ini setiap selesai tugas.
 
 **Terakhir selesai**
+- GUI v2 polish (K-176, 2026-11-29, belum dites visual): shell 75 % lebar, pindah nav tanpa tutup-buka, tombol menyusut saat disentuh, sel Tas terpilih tint + cincin tebal, kartu Hadiah baru (`rewardDay`). Selene 0 error, 74 warning, rojo exit 0. Belum: lihat di Studio Play 844×390.
 - GUI v2 U4 Atur DONE-CODE (2026-11-29): shell v2, tiga tab (Suara, Main, Panduan). Studio Play 844×390: Suara dan Main tampil dan teksnya terbaca. Belum: tombol Ulang di Panduan belum dites. Selene 0 error, 74 warning, rojo exit 0.
 - GUI v2 U4 Hadiah DONE-CODE (2026-11-29, belum dites visual): shell v2, empat tab (Login Harian, Peti Main, Musim, Koleksi), kartu hari `UiKit.rewardDay`. Belum bisa dibuka di Studio: klik ke kolom menu ≡ tidak sampai ke tombol Hadiah (TouchGui menutupi area atas). Album di Koleksi masih memakai `BookController.RenderClaims` (gaya lama). Selene 0 error, rojo exit 0. Berikutnya: Toko, lalu Koleksi (BookController).
 - GUI v2 U4 (1 dari 6) DONE-CODE (2026-11-29): Quest Log pindah ke shell v2 (GUI 6.8). UiKit: `listCard`, `sectionTitle`, dan `extra` (tombol kedua di detail). Studio Play 844×390: Quest dari dock, tab Harian, pilih baris, nav Tas menutup Quest dan membuka Tas, tanpa error. Belum: Track/Lepas dan Cari belum diuji di Studio. Selene 0 error, 75 warning, rojo exit 0. Berikutnya U4: Atur → Hadiah/Acara → Album → Toko → Skill.

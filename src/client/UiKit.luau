@@ -2440,7 +2440,7 @@ UiKit.LEAF = Color3.fromRGB(112, 160, 70) -- claim, done, ON
 UiKit.SKY = Color3.fromRGB(74, 140, 196) -- fish, water
 UiKit.PLUM = Color3.fromRGB(140, 96, 180) -- rare
 UiKit.SCRIM_ALPHA = 0.5 -- backdrop behind the shell
-UiKit.SHELL_MAX = Vector2.new(1000, 560) -- px before KT_Scale (GUI 5, Sheet Lebar)
+UiKit.SHELL_MAX = Vector2.new(800, 560) -- px before KT_Scale (GUI 5, Sheet Lebar)
 UiKit.SHELL_HEADER = 44 -- header band of the shell image at its sliceScale
 UiKit.NAV_HEIGHT = 36
 
@@ -2477,6 +2477,24 @@ local function v2Text(parent: Instance, name: string, text: string, size: number
 	return label
 end
 
+-- Press feedback: the button squeezes on touch-down and springs back on release or when the finger slides off.
+local function pressable(button: GuiButton, squeeze: number?)
+	local scale = Instance.new("UIScale")
+	scale.Name = "Press"
+	scale.Parent = button
+	local down = squeeze or 0.94
+	button.MouseButton1Down:Connect(function()
+		TweenService:Create(scale, TweenInfo.new(0.06, Enum.EasingStyle.Quad), { Scale = down }):Play()
+	end)
+	local function release()
+		TweenService:Create(scale, TweenInfo.new(0.18, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+	end
+	button.MouseButton1Up:Connect(release)
+	button.MouseLeave:Connect(release)
+end
+
+local navSwitchAt = -10 -- os.clock() of the last nav tap: the shell that opens next skips its slide-in
+
 -- Flat look first (fill + optional edge), the v2 image on top; once the image has loaded the flat look goes away.
 local function v2Skin(target: GuiObject, def: UiAssets.Skin, flat: Color3, radius: number, edge: Color3?): ImageLabel?
 	target.BackgroundColor3 = flat
@@ -2509,6 +2527,7 @@ function UiKit.cta(parent: Instance, name: string, text: string, kind: string?):
 	button.Selectable = false
 	button.Size = UDim2.new(1, 0, 0, UiKit.TOUCH_CTA)
 	button.Parent = parent
+	pressable(button, 0.95)
 	local skin = v2Skin(button, look.skin, look.flat, UiKit.R_MD)
 	local caption = v2Text(button, "Caption", text, UiKit.TEXT_BODY, look.text)
 	caption.Size = UDim2.fromScale(1, 1)
@@ -2535,7 +2554,7 @@ end
 
 export type Shell = { gui: ScreenGui, frame: Frame, title: TextLabel, meta: TextLabel, body: Frame }
 
--- The v2 panel: scrim, bamboo shell (≈94 % of the safe area, max SHELL_MAX), title + meta on the header band, X block,
+-- The v2 panel: scrim, bamboo shell (≈75 % of the safe area, max SHELL_MAX), title + meta on the header band, X block,
 -- body, and the bottom nav when `navId` names one of UiKit.NAV (that entry shows as active). Built once, shown with Enabled.
 function UiKit.shell(name: string, titleText: string, navId: string?, onClose: () -> ()): Shell
 	local gui = Instance.new("ScreenGui")
@@ -2564,6 +2583,9 @@ function UiKit.shell(name: string, titleText: string, navId: string?, onClose: (
 	frame.Position = UDim2.fromScale(0.5, 0.5)
 	frame.Active = true
 	frame.Parent = gui
+	local pop = Instance.new("UIScale")
+	pop.Name = "Pop"
+	pop.Parent = frame
 	v2Skin(frame, V2.SHELL, UiKit.PAPER, UiKit.R_LG, UiKit.BAMBOO)
 
 	local title = v2Text(frame, "Title", titleText, UiKit.TEXT_TITLE, UiKit.INK_DARK)
@@ -2591,6 +2613,7 @@ function UiKit.shell(name: string, titleText: string, navId: string?, onClose: (
 	close.Text = "X"
 	close.ZIndex = 3
 	close.Parent = frame
+	pressable(close, 0.9)
 	corner(close, UiKit.R_SM)
 	local closeImage = attachSkin(close, V2.CLOSE :: any, function()
 		close.BackgroundTransparency = 1
@@ -2637,6 +2660,7 @@ function UiKit.shell(name: string, titleText: string, navId: string?, onClose: (
 			item.Selectable = false
 			item.Size = UDim2.new(1 / #UiKit.NAV, -6, 1, 0)
 			item.Parent = nav
+			pressable(item, 0.93)
 			v2Skin(item, if on then V2.TAB_ACTIVE else V2.NAV, if on then UiKit.TERRA else UiKit.BAMBOO, UiKit.R_MD)
 			local icon = UiKit.icon(item, def.icon, 22)
 			if icon then
@@ -2657,8 +2681,9 @@ function UiKit.shell(name: string, titleText: string, navId: string?, onClose: (
 					return
 				end
 				Sfx.play("ui_click", nil, 0.05)
+				navSwitchAt = os.clock()
 				onClose()
-				task.defer(action)
+				action()
 			end)
 		end
 		-- Show only the screens the HUD offers right now (gates). Checked each time the shell opens.
@@ -2684,7 +2709,7 @@ function UiKit.shell(name: string, titleText: string, navId: string?, onClose: (
 		local area = gui.AbsoluteSize
 		local top = GuiService:GetGuiInset().Y
 		local free = math.max(area.Y - top - 6, area.Y * 0.6)
-		frame.Size = UDim2.fromOffset(math.min(UiKit.SHELL_MAX.X, area.X * 0.94 / s), math.min(UiKit.SHELL_MAX.Y, free / s))
+		frame.Size = UDim2.fromOffset(math.min(UiKit.SHELL_MAX.X, area.X * 0.75 / s), math.min(UiKit.SHELL_MAX.Y, free / s))
 		restY = if area.Y > 0 then (area.Y - free / 2 - 6) / area.Y else 0.5
 		if frame.Position.Y.Scale < 1 then
 			frame.Position = UDim2.fromScale(0.5, restY)
@@ -2701,8 +2726,16 @@ function UiKit.shell(name: string, titleText: string, navId: string?, onClose: (
 	gui:GetPropertyChangedSignal("Enabled"):Connect(function()
 		if gui.Enabled then
 			layout()
-			frame.Position = UDim2.fromScale(0.5, 1.4)
-			TweenService:Create(frame, TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Position = UDim2.fromScale(0.5, restY) }):Play()
+			if os.clock() - navSwitchAt < 0.3 then
+				-- Switching screens from the nav: stay in place, only a quick pop so it reads as one surface.
+				frame.Position = UDim2.fromScale(0.5, restY)
+				pop.Scale = 0.96
+				TweenService:Create(pop, TweenInfo.new(0.16, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+			else
+				pop.Scale = 1
+				frame.Position = UDim2.fromScale(0.5, 1.4)
+				TweenService:Create(frame, TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Position = UDim2.fromScale(0.5, restY) }):Play()
+			end
 		end
 	end)
 
@@ -2752,6 +2785,7 @@ function UiKit.tabRow(parent: Instance, defs: { { id: string, text: string } }, 
 		button.Size = UDim2.new(1 / #defs, -6 * (#defs - 1) / #defs, 1, 0)
 		button.Parent = frame
 		button.BackgroundColor3 = UiKit.CREAM
+		pressable(button, 0.94)
 		corner(button, UiKit.R_MD)
 		local skinOff = attachSkin(button, V2.TAB, nil)
 		local skinOn = attachSkin(button, V2.TAB_ACTIVE, nil)
@@ -2830,17 +2864,20 @@ function UiKit.itemCell(grid: Instance, order: number, def: ItemCellDef): TextBu
 	cell.AutoButtonColor = false
 	cell.Selectable = false
 	cell.Parent = grid
+	pressable(cell, 0.93)
 	v2Skin(cell, V2.ITEM_CELL, UiKit.ROW, UiKit.R_MD, Color3.fromRGB(222, 200, 154))
 	if def.selected then
 		-- Its own frame: the cell already has a UIStroke (the flat edge), and an object shows only one.
+		-- Warm tint + thick ring: readable at a glance on a phone, not just by the outline.
 		local ring = Instance.new("Frame")
 		ring.Name = "Selected"
-		ring.BackgroundTransparency = 1
+		ring.BackgroundColor3 = UiKit.GOLD
+		ring.BackgroundTransparency = 0.6
 		ring.Size = UDim2.fromScale(1, 1)
 		ring.ZIndex = 3
 		ring.Parent = cell
 		corner(ring, UiKit.R_MD)
-		stroke(ring, UiKit.TERRA, 3)
+		stroke(ring, UiKit.TERRA, 4)
 	end
 	local name = v2Text(cell, "Name", def.name, UiKit.TEXT_CAPTION, UiKit.INK_DARK)
 	name.Position = UDim2.fromOffset(8, 6)
@@ -2913,25 +2950,55 @@ export type DayDef = {
 	status: string, -- "Diambil", "Hari ini", "Belum", a countdown...
 	state: string, -- "claimed" | "today" | "reached" | "wait": the card's look
 	progress: number?, -- 0..1: a bar under the body (playtime chests)
+	icon: string?, -- UiKit.ICONS key drawn big in the middle ("koin", "bunga")
 }
 
--- One day / chest card of Hadiah (The Forge events style): picture strip on top, reward in the middle, status at the bottom.
+-- One day / chest card of Hadiah: coloured title band (the state), big reward icon, reward line, status pill at the bottom.
+-- Drawn in code (no card picture): the state colour has to read from across the panel.
+local DAY_LOOK = {
+	today = { band = UiKit.TERRA, fill = Color3.fromRGB(255, 240, 190), edge = UiKit.TERRA, pill = UiKit.TERRA, pillText = UiKit.CREAM },
+	reached = { band = UiKit.GOLD_DEEP, fill = Color3.fromRGB(255, 246, 214), edge = UiKit.GOLD_DEEP, pill = UiKit.TERRA, pillText = UiKit.CREAM },
+	claimed = { band = UiKit.LEAF, fill = Color3.fromRGB(226, 236, 200), edge = UiKit.LEAF, pill = UiKit.LEAF, pillText = UiKit.CREAM },
+	wait = { band = UiKit.BAMBOO_DARK, fill = UiKit.ROW, edge = Color3.fromRGB(222, 200, 154), pill = Color3.fromRGB(226, 210, 174), pillText = UiKit.TEXT },
+}
+
 function UiKit.rewardDay(parent: Instance, order: number, def: DayDef): Frame
+	local look = DAY_LOOK[def.state] or DAY_LOOK.wait
 	local card = Instance.new("Frame")
 	card.Name = "RewardDay"
 	card.LayoutOrder = order
+	card.BackgroundColor3 = look.fill
+	card.BorderSizePixel = 0
+	card.ClipsDescendants = true
 	card.Parent = parent
-	local flat = if def.state == "today" then UiKit.GOLD elseif def.state == "claimed" then UiKit.HEADER else UiKit.ROW
-	v2Skin(card, V2.DAY_CARD, flat, UiKit.R_MD, Color3.fromRGB(222, 200, 154))
-	local claimed = def.state == "claimed"
-	local ink = if claimed then UiKit.CREAM else UiKit.INK_DARK
-	local title = v2Text(card, "Title", def.title, UiKit.TEXT_BODY, ink)
-	title.Position = UDim2.fromOffset(6, 4)
-	title.Size = UDim2.new(1, -12, 0, 22)
+	corner(card, UiKit.R_MD)
+	local edge = stroke(card, look.edge, if def.state == "today" then 3 else 2)
+	if def.state == "today" then
+		-- A slow glow on the card to claim today: the eye lands on it first.
+		TweenService:Create(edge, TweenInfo.new(0.8, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Transparency = 0.7 }):Play()
+	end
+	local band = Instance.new("Frame")
+	band.Name = "Band"
+	band.BorderSizePixel = 0
+	band.BackgroundColor3 = look.band
+	band.Size = UDim2.new(1, 0, 0, 26)
+	band.Parent = card
+	local title = v2Text(band, "Title", def.title, UiKit.TEXT_BODY, UiKit.CREAM)
+	title.Size = UDim2.fromScale(1, 1)
 	title.TextXAlignment = Enum.TextXAlignment.Center
-	local body = v2Text(card, "Reward", def.body, UiKit.TEXT_CAPTION, UiKit.TEXT)
-	body.Position = UDim2.new(0, 8, 0.36, 0)
-	body.Size = UDim2.new(1, -16, 0.3, 0)
+	title.TextStrokeColor3 = Color3.fromRGB(70, 40, 14)
+	title.TextStrokeTransparency = 0.4
+	local top = 30
+	local icon = if def.icon then UiKit.icon(card, def.icon, 34) else nil
+	if icon then
+		icon.AnchorPoint = Vector2.new(0.5, 0)
+		icon.Position = UDim2.new(0.5, 0, 0, top)
+		icon.ImageTransparency = if def.state == "claimed" then 0.35 else 0
+		top += 36
+	end
+	local body = v2Text(card, "Reward", def.body, UiKit.TEXT_CAPTION, UiKit.INK_DARK)
+	body.Position = UDim2.fromOffset(6, top)
+	body.Size = UDim2.new(1, -12, 0, 30)
 	body.TextWrapped = true
 	body.TextXAlignment = Enum.TextXAlignment.Center
 	body.TextYAlignment = Enum.TextYAlignment.Top
@@ -2940,22 +3007,27 @@ function UiKit.rewardDay(parent: Instance, order: number, def: DayDef): Frame
 		track.Name = "Progress"
 		track.BorderSizePixel = 0
 		track.BackgroundColor3 = Color3.fromRGB(230, 214, 178)
-		track.Position = UDim2.new(0, 10, 0.68, 0)
+		track.AnchorPoint = Vector2.new(0, 1)
+		track.Position = UDim2.new(0, 10, 1, -30)
 		track.Size = UDim2.new(1, -20, 0, 8)
 		track.Parent = card
 		corner(track, 4)
 		local fill = Instance.new("Frame")
 		fill.Name = "Fill"
 		fill.BorderSizePixel = 0
-		fill.BackgroundColor3 = UiKit.HEADER
+		fill.BackgroundColor3 = UiKit.LEAF
 		fill.Size = UDim2.fromScale(math.clamp(def.progress, 0, 1), 1)
 		fill.Parent = track
 		corner(fill, 4)
 	end
-	local status = v2Text(card, "Status", def.status, UiKit.TEXT_CAPTION, ink)
-	status.Position = UDim2.new(0, 6, 1, -20)
-	status.Size = UDim2.new(1, -12, 0, 18)
-	status.TextXAlignment = Enum.TextXAlignment.Center
+	local pill = v2Text(card, "Status", def.status, UiKit.TEXT_CAPTION, look.pillText)
+	pill.AnchorPoint = Vector2.new(0.5, 1)
+	pill.Position = UDim2.new(0.5, 0, 1, -6)
+	pill.Size = UDim2.new(1, -16, 0, 20)
+	pill.BackgroundTransparency = 0
+	pill.BackgroundColor3 = look.pill
+	pill.TextXAlignment = Enum.TextXAlignment.Center
+	corner(pill, 10)
 	return card
 end
 
@@ -2971,6 +3043,7 @@ function UiKit.listCard(parent: Instance, order: number, def: ListCardDef, onTap
 	card.Selectable = false
 	card.Size = UDim2.new(1, -4, 0, 54)
 	card.Parent = parent
+	pressable(card, 0.97)
 	v2Skin(card, V2.LIST_CARD, if def.selected then UiKit.PAPER_DEEP else UiKit.ROW, UiKit.R_MD, Color3.fromRGB(222, 200, 154))
 	local stripe = Instance.new("Frame")
 	stripe.Name = "Stripe"
