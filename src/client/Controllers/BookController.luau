@@ -1,6 +1,6 @@
 --!strict
--- Collection Book panel (HUD "BookButton" / placeholder "Koleksi"). Two tabs (R3 17.5):
---   * Koleksi: one grid per category (Ladang, Sungai, Kandang, Rumah, Dapur, Varian). Unknown entries show as "???"
+-- Collection Book panel (HUD "BookButton" / placeholder "Koleksi"). Tabs: one per category (Ladang, Sungai, Kandang,
+--   Rumah, Dapur, Varian) with a grid each, plus Hadiah. Unknown entries show as "???"
 --     so players feel what's left.
 --   * Hadiah: the category and overall milestone rewards. They are NOT automatic any more: a reached one has a "Klaim"
 --     button that sends BookClaim (the server checks everything again and pays once).
@@ -17,13 +17,16 @@ local UiKit = require(script.Parent.Parent.UiKit)
 
 local _player = Players.LocalPlayer
 
-local TILE_HEIGHT = 58
-local TILE_ROWS_GAP = 6
+local TILE_COLUMNS = 5
+local TILE_HEIGHT = 92
 
 local BookController = {}
 
-local panel: UiKit.Panel
-local tab = "collect" -- "collect" | "rewards"
+-- GUI v2 (K-175): shell with one tab per category plus "rewards"; a grid of cells for the chosen category.
+local shell: UiKit.Shell
+local list: ScrollingFrame
+local tabs: UiKit.TabRow
+local tab = Book.CATEGORIES[1] -- a category id, or "rewards"
 
 -- Entries of one category that the player has found.
 local function foundIn(book: any, category: string): number
@@ -74,9 +77,9 @@ local function tile(grid: Frame, order: number, category: string, id: string, va
 	if pinned then
 		sub = `{sub or ""} · Akuarium`
 	end
-	local cell = UiKit.cell(grid, order, {
+	local cell = UiKit.itemCell(grid, order, {
 		name = name,
-		sub = sub,
+		badge = sub,
 		accent = if found then UiKit.CAT[CAT_OF[category] or "gold"] else Color3.fromRGB(190, 172, 140),
 		cropId = if found and category == "ladang" then (id:match("^(.+):") or id) else nil,
 		icon = ICON_OF[category] or "bintang",
@@ -97,14 +100,11 @@ local function tile(grid: Frame, order: number, category: string, id: string, va
 end
 
 local function renderCollect(book: any, nextOrder: () -> number)
-	for _, category in Book.CATEGORIES do
-		local entries = Book.ENTRIES[category]
-		local recorded = book[category]
-		UiKit.header(panel.list, `{Locale.t(`book.cat.{category}`)}  {foundIn(book, category)}/{#entries}`, nextOrder())
-		local grid = UiKit.grid(panel.list, nextOrder(), 5, 92)
-		for index, id in entries do
-			tile(grid, index, category, id, recorded[id])
-		end
+	local entries = Book.ENTRIES[tab]
+	local recorded = book[tab]
+	local grid = UiKit.grid(list, nextOrder(), TILE_COLUMNS, TILE_HEIGHT)
+	for index, id in entries do
+		tile(grid, index, tab, id, recorded[id])
 	end
 end
 
@@ -146,45 +146,35 @@ local function claimRow(list: ScrollingFrame, order: number, key: string, title:
 	local claimed = book.claimed[key] == true
 	local ready = not claimed and reached(book, key)
 	local buttonText = if claimed then Locale.t("book.claimed") elseif ready then Locale.t("book.claim") else "-"
-	UiKit.row(list, order, title, sub, buttonText, ready, function()
-		Net.Send("BookClaim", key)
-	end)
+	UiKit.storeRow(list, order, {
+		title = title,
+		sub = sub,
+		buttonText = buttonText,
+		enabled = ready,
+		icon = "bintang",
+		onClick = function()
+			Net.Send("BookClaim", key)
+		end,
+	})
 end
 
 local function renderRewards(book: any, nextOrder: () -> number)
-	UiKit.header(panel.list, Locale.t("book.tab.milestone"), nextOrder())
 	for _, category in Book.CATEGORIES do
 		if Book.CATEGORY_REWARDS[category] ~= nil then
-			claimRow(panel.list, nextOrder(), `cat:{category}`, Locale.t("book.cat_claim", { category = Locale.t(`book.cat.{category}`) }), nil, book)
+			claimRow(list, nextOrder(), `cat:{category}`, Locale.t("book.cat_claim", { category = Locale.t(`book.cat.{category}`) }), nil, book)
 		end
 	end
 	for _, milestone in Book.MILESTONES do
-		claimRow(panel.list, nextOrder(), milestone.id, Locale.t("book.milestone_row", { percent = milestone.percent }), nil, book)
+		claimRow(list, nextOrder(), milestone.id, Locale.t("book.milestone_row", { percent = milestone.percent }), nil, book)
 	end
-end
-
-local function tabBar(nextOrder: () -> number)
-	local holder = Instance.new("Frame")
-	holder.Name = "TabBar"
-	holder.LayoutOrder = nextOrder()
-	holder.BackgroundTransparency = 1
-	holder.Size = UDim2.new(1, 0, 0, 34)
-	holder.Parent = panel.list
-	local bar = UiKit.tabs(holder, {
-		{ id = "collect", text = Locale.t("book.tab.collect") },
-		{ id = "rewards", text = Locale.t("book.tab.milestone") },
-	}, tab, function(id)
-		tab = id
-		BookController.Render()
-	end)
-	bar.frame.Size = UDim2.fromScale(1, 1)
 end
 
 function BookController.Render()
-	if not panel.gui.Enabled then
+	if not shell.gui.Enabled then
 		return
 	end
-	UiKit.clear(panel.list)
+	UiKit.clear(list)
+	tabs.select(tab)
 	local snapshot = State.current :: any
 	if not snapshot or not snapshot.book then
 		return
@@ -196,16 +186,16 @@ function BookController.Render()
 		return order
 	end
 
-	tabBar(nextOrder)
 	if tab == "rewards" then
 		renderRewards(book, nextOrder)
 	else
+		UiKit.sectionTitle(list, nextOrder(), `{foundIn(book, tab)}/{#Book.ENTRIES[tab]}`)
 		renderCollect(book, nextOrder)
 	end
 
 	local found, total = guiFound(book)
 	local percent = if total > 0 then math.floor(found / total * 100) else 0
-	panel.footerLabel.Text = Locale.t("book.progress", { n = found, total = total, percent = percent })
+	shell.meta.Text = Locale.t("book.progress", { n = found, total = total, percent = percent })
 end
 
 -- UI-3 (Hadiah > Koleksi): the Album category and milestone claims, drawn into another panel. Same rows, same BookClaim
@@ -221,17 +211,43 @@ function BookController.RenderClaims(list: ScrollingFrame, nextOrder: () -> numb
 	end
 end
 
+function BookController.Open()
+	shell.gui.Enabled = true
+	BookController.Render()
+end
+
+function BookController.Close()
+	shell.gui.Enabled = false
+end
+
 function BookController.Init()
-	panel = UiKit.panel("BookPanel", Locale.t("ui.book"), function()
-		panel.gui.Enabled = false
+	shell = UiKit.shell("BookPanel", Locale.t("ui.book"), "koleksi", BookController.Close)
+	local defs = {}
+	for _, category in Book.CATEGORIES do
+		table.insert(defs, { id = category, text = Locale.t(`book.cat.{category}`) })
+	end
+	table.insert(defs, { id = "rewards", text = Locale.t("book.tab.milestone") })
+	tabs = UiKit.tabRow(shell.body, defs, tab, function(id)
+		tab = id
+		BookController.Render()
 	end)
+	local content = Instance.new("Frame")
+	content.Name = "Content"
+	content.BackgroundTransparency = 1
+	content.Position = UDim2.fromOffset(0, UiKit.TOUCH + 8)
+	content.Size = UDim2.new(1, 0, 1, -(UiKit.TOUCH + 8))
+	content.Parent = shell.body
+	list = UiKit.scroll(content, "List")
 end
 
 function BookController.Start()
 	State.Changed:Connect(BookController.Render)
 	task.spawn(UiKit.hudButton, "BookButton", Locale.t("ui.book"), 4, function()
-		panel.gui.Enabled = not panel.gui.Enabled
-		BookController.Render()
+		if shell.gui.Enabled then
+			BookController.Close()
+		else
+			BookController.Open()
+		end
 	end)
 end
 
