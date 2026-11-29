@@ -321,7 +321,8 @@ local function ensureCraftTable(player: Player)
 		top.Anchored = true
 		top.Color = Color3.fromRGB(130, 96, 66)
 		top.Material = Enum.Material.Wood
-		top.CFrame = origin.CFrame * CFrame.new(-16, origin.Size.Y / 2 + 2.2, -16)
+		-- Pusat di (-20, -20) lokal: pas di dalam kotak tile yang dicadangkan Dapur.buildings (MEJA_SPOT)
+		top.CFrame = origin.CFrame * CFrame.new(-20, origin.Size.Y / 2 + 2.2, -20)
 		top.Parent = model
 		for _, dx in { -2, 2 } do
 			local leg = Instance.new("Part")

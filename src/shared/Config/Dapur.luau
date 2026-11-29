@@ -88,9 +88,14 @@ local Ranch = require(script.Parent.Ranch)
 local BUILDING_SIZES = table.clone(Ranch.KANDANG_SIZES)
 BUILDING_SIZES.dapur = { 2, 2 }
 BUILDING_SIZES.warung = { 2, 2 }
+-- Meja Crafting (K-166): satu meja per lahan di kotak tile yang sama tiap lahan (MiningService: pusat di -20,-20 lokal).
+-- Kotak ini dicadangkan untuk dekor dan tanah, jadi dekor tidak bisa menimpa meja.
+BUILDING_SIZES.meja = { 1, 1 }
+local MEJA_SPOT = { cx = -3, cz = -3 }
 
 local function buildings(ranchKandang: { [string]: { cx: number, cz: number } }?, dapurSpot: { cx: number, cz: number }?, warungSpot: { cx: number, cz: number }?): { [string]: { cx: number, cz: number } }
 	local map = table.clone((ranchKandang or {}) :: { [string]: { cx: number, cz: number } })
+	map.meja = MEJA_SPOT
 	if dapurSpot then
 		map.dapur = dapurSpot
 	end
