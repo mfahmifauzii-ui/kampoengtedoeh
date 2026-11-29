@@ -1958,6 +1958,8 @@ local MENU_ICON = {
 	RewardButton = "bintang", -- Hadiah (kalender + peti main)
 	-- D-39 placeholders: the icon appears once UiAssets.ICONS.acara / .skill has an id (K-175: from ForgeGUI); until then the pill is text.
 	AcaraButton = "acara",
+	PapanButton = "papan",
+	BlueprintButton = "cetak",
 	SkillButton = "skill",
 }
 
@@ -3600,6 +3602,15 @@ function UiKit.listCard(parent: Instance, order: number, def: ListCardDef, onTap
 		sub.Font = UiKit.FONT_REGULAR
 		sub.Position = UDim2.fromOffset(32, 28)
 		sub.Size = UDim2.new(1, -40, 0, 18)
+	end
+	if def.sub == Locale.t("ui.done") then
+		-- A finished entry wears the round check badge on its right edge.
+		local badge = UiKit.icon(card, "centang", 24)
+		if badge then
+			badge.AnchorPoint = Vector2.new(1, 0.5)
+			badge.Position = UDim2.new(1, -12, 0.5, 0)
+			badge.ZIndex = 3
+		end
 	end
 	card.Activated:Connect(function()
 		Sfx.play("ui_click", nil, 0.05)

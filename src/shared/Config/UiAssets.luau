@@ -174,6 +174,9 @@ return {
 		bahan = "rbxassetid://114699600823068", -- Meta round 3 (2026-11-29)
 		alat = "rbxassetid://127813228812082", -- Meta round 3 (2026-11-29)
 		umpan = "rbxassetid://113432700356316",
+		papan = "rbxassetid://131427616744913",
+		cetak = "rbxassetid://131367540937918",
+		centang = "rbxassetid://102498495789081", -- round check badge (finished entries)
 		jam_pasir = "rbxassetid://76480780237348",
 		keranjang_ok = "rbxassetid://79079718353332", -- basket with a check: purchase done
 	} :: { [string]: string },
