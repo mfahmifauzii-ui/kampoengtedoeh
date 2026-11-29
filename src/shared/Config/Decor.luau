@@ -201,6 +201,16 @@ local list: { Item } = {
 
 -- Stage 6: toko hias awal, bisa dibeli dengan Koin. Blueprint bukan gating (Bab 8.7). Ukuran sesuai spek: 2 stud = 1 sel, 4x4 stud = 2x2 sel.
 local STARTER_HIAS: { Item } = {
+	-- Pajangan (GDD 8.6, R2.7). Harga = USULAN (GDD tidak menyebut harga). Isi Akuarium (8 ikan) dan % Album belum dibangun.
+	{ id = "akuarium", set = "pajangan", unlockLevel = 25, w = 3, d = 2, currency = "koin", price = 500, parts = {
+		p(2.8, 0.4, 1.8, 0, 0.2, 0, WOOD),
+		p(2.6, 1.6, 1.6, 0, 1.2, 0, Color3.fromRGB(120, 180, 200), Enum.Material.Glass),
+		p(2.8, 0.3, 1.8, 0, 2.1, 0, WOOD),
+	} },
+	{ id = "bingkai_album", set = "pajangan", unlockLevel = 15, w = 1, d = 1, currency = "koin", price = 200, parts = {
+		p(2.2, 2.6, 0.2, 0, 1.3, 0, WOOD),
+		p(1.8, 2.2, 0.25, 0, 1.3, 0.05, CLOTH),
+	} },
 	{ id = "pagar_bambu", set = "taman", w = 1, d = 1, currency = "koin", price = 30, parts = {
 		p(1.8, 1.2, 0.3, 0, 0.6, 0, BAMBOO),
 		p(1.8, 0.2, 0.3, 0, 0.9, 0, BAMBOO_GREEN),

@@ -1249,6 +1249,8 @@ return {
 	["title.pekerja_bakti"] = "Pekerja Bakti",
 	["decor.sumur_tua"] = "Sumur Tua",
 	["decor.saung_kakek"] = "Saung Kakek",
+	["decor.akuarium"] = "Akuarium",
+	["decor.bingkai_album"] = "Bingkai Album",
 	["decor.lumbung"] = "Lumbung",
 
 	-- Surat Kakek (Bab 14.3, LOCKED, P2-7-fix)
