@@ -20,7 +20,6 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local StarterGui = game:GetService("StarterGui")
 local TweenService = game:GetService("TweenService")
-local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local RS = ReplicatedStorage
@@ -400,100 +399,13 @@ local panel = { gui = shell.gui, list = UiKit.scroll(shell.body, "List") }
 -- One row card (v2 list card: the label on the left, the controls on its right).
 local function rowCard(order: number, labelText: string, height: number): Frame
 	local card = UiKit.listCard(panel.list, order, { title = labelText }, function() end)
+	card.Name = `Row{order}`
 	card.Size = UDim2.new(1, -4, 0, height)
-	return card
-end
-
--- A slider in the panel's own colours (the track tan, the fill leaf green, the knob cream with a bamboo ring). `onChange` runs
--- while dragging; `onCommit` when the finger / mouse is let go.
-local function slider(parent: GuiObject, value: number, onChange: (number) -> (), onCommit: (number) -> ())
-	local holder = Instance.new("Frame")
-	holder.Name = "Slider"
-	holder.AnchorPoint = Vector2.new(1, 0.5)
-	holder.Position = UDim2.new(1, -84, 0.5, 0)
-	holder.Size = UDim2.fromOffset(170, 40)
-	holder.BackgroundTransparency = 1
-	holder.Parent = parent
-	local track = Instance.new("Frame")
-	track.AnchorPoint = Vector2.new(0, 0.5)
-	track.Position = UDim2.new(0, 0, 0.5, 0)
-	track.Size = UDim2.new(1, 0, 0, 10)
-	track.BackgroundColor3 = Color3.fromRGB(214, 196, 160)
-	track.Parent = holder
-	local trackRound = Instance.new("UICorner")
-	trackRound.CornerRadius = UDim.new(0, 5)
-	trackRound.Parent = track
-	local bar = Instance.new("Frame")
-	bar.Size = UDim2.fromScale(value, 1)
-	bar.BackgroundColor3 = UiKit.HEADER
-	bar.Parent = track
-	local barRound = Instance.new("UICorner")
-	barRound.CornerRadius = UDim.new(0, 5)
-	barRound.Parent = bar
-	local knob = Instance.new("Frame")
-	knob.AnchorPoint = Vector2.new(0.5, 0.5)
-	knob.Position = UDim2.fromScale(value, 0.5)
-	knob.Size = UDim2.fromOffset(26, 26)
-	knob.BackgroundColor3 = UiKit.CREAM
-	knob.ZIndex = 3
-	knob.Parent = track
-	local knobRound = Instance.new("UICorner")
-	knobRound.CornerRadius = UDim.new(0.5, 0)
-	knobRound.Parent = knob
-	local knobRing = Instance.new("UIStroke")
-	knobRing.Color = UiKit.BAMBOO
-	knobRing.Thickness = 2.5
-	knobRing.Parent = knob
-	local hit = Instance.new("TextButton") -- a 44 px tall touch target
-	hit.Name = "Hit"
-	hit.Text = ""
-	hit.BackgroundTransparency = 1
-	hit.AutoButtonColor = false
-	hit.Size = UDim2.new(1, 20, 0, 44)
-	hit.Position = UDim2.new(0, -10, 0.5, -22)
-	hit.ZIndex = 4
-	hit.Parent = holder
-
-	local dragging = false
-	local current = value
-	local function setFrom(x: number)
-		current = math.clamp((x - track.AbsolutePosition.X) / math.max(track.AbsoluteSize.X, 1), 0, 1)
-		bar.Size = UDim2.fromScale(current, 1)
-		knob.Position = UDim2.fromScale(current, 0.5)
-		onChange(current)
+	local title = card:FindFirstChild("Title")
+	if title and height <= 60 then
+		(title :: TextLabel).Position = UDim2.new(0, 52, 0.5, -11) -- single-line rows: the label shares the controls' centre line
 	end
-	hit.InputBegan:Connect(function(input: InputObject)
-		if
-			input.UserInputType == Enum.UserInputType.MouseButton1
-			or input.UserInputType == Enum.UserInputType.Touch
-		then
-			dragging = true
-			setFrom(input.Position.X)
-		end
-	end)
-	UserInputService.InputChanged:Connect(function(input: InputObject)
-		if
-			dragging
-			and (
-				input.UserInputType == Enum.UserInputType.MouseMovement
-				or input.UserInputType == Enum.UserInputType.Touch
-			)
-		then
-			setFrom(input.Position.X)
-		end
-	end)
-	UserInputService.InputEnded:Connect(function(input: InputObject)
-		if
-			dragging
-			and (
-				input.UserInputType == Enum.UserInputType.MouseButton1
-				or input.UserInputType == Enum.UserInputType.Touch
-			)
-		then
-			dragging = false
-			onCommit(current)
-		end
-	end)
+	return card
 end
 
 local function renderSettings()
@@ -517,12 +429,18 @@ local function renderSettings()
 	do
 		local card = rowCard(order, def.text, 58)
 		local share = if typeof(settings[def.vol]) == "number" then settings[def.vol] else 1
-		slider(card, share, function(value)
+		local volume = UiKit.slider(card, share, function(value)
 			AudioController.Preview(def.group, value) -- you hear it while you drag
 		end, function(value)
 			Net.Send("SettingsSet", def.vol, value)
 		end)
-		UiKit.switch(card, settings[def.key] ~= false, function(value)
+		-- Row layout, right to left with 14 px between parts: [switch 66] [slider]; the label owns the left side.
+		volume.frame.AnchorPoint = Vector2.new(1, 0.5)
+		volume.frame.Position = UDim2.new(1, -(10 + 66 + 14), 0.5, 0)
+		local on = settings[def.key] ~= false
+		volume.setEnabled(on) -- a switch that is OFF dims its slider
+		UiKit.switch(card, on, function(value)
+			volume.setEnabled(value)
 			Net.Send("SettingsSet", def.key, value)
 		end)
 	end

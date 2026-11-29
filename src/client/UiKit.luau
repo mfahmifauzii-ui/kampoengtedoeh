@@ -776,35 +776,168 @@ function UiKit.priceChip(parent: Instance, amountText: string, red: boolean?): F
 	return chip
 end
 
--- On/off switch: green with the knob on the right when on, grey with the knob on the left when off. Tapping flips it and runs
--- onToggle(newValue); the caller re-renders (the server owns the value).
+-- On/off switch (GUI v2): leaf green with "ON" and the knob on the right, tan with "OFF" and the knob on the left. The knob is a
+-- cream disc with a bamboo ring. 66 x 34 px (a finger-sized target). Tapping flips it and runs onToggle(newValue).
+local SWITCH_W, SWITCH_H, KNOB = 66, 34, 26
 function UiKit.switch(parent: Instance, on: boolean, onToggle: (value: boolean) -> ()): TextButton
 	local track = Instance.new("TextButton")
 	track.Name = "Switch"
 	track.Text = ""
 	track.AutoButtonColor = false
+	track.Selectable = false
 	track.AnchorPoint = Vector2.new(1, 0.5)
 	track.Position = UDim2.new(1, -10, 0.5, 0)
-	track.Size = UDim2.fromOffset(54, 28)
-	track.BackgroundColor3 = if on then Color3.fromRGB(104, 164, 70) else Color3.fromRGB(176, 164, 144)
+	track.Size = UDim2.fromOffset(SWITCH_W, SWITCH_H)
 	track.Parent = parent
-	corner(track, 14)
-	stroke(track, if on then UiKit.HEADER_DARK else Color3.fromRGB(140, 126, 104), 2)
+	corner(track, SWITCH_H / 2)
+	local edge = stroke(track, UiKit.HEADER_DARK, 2)
+	local word = Instance.new("TextLabel")
+	word.Name = "State"
+	word.BackgroundTransparency = 1
+	word.Font = UiKit.FONT
+	word.TextSize = UiKit.TEXT_CAPTION
+	word.Size = UDim2.new(1, -KNOB - 12, 1, 0)
+	word.Parent = track
 	local knob = Instance.new("Frame")
 	knob.Name = "Knob"
 	knob.AnchorPoint = Vector2.new(0, 0.5)
-	knob.Position = if on then UDim2.new(1, -25, 0.5, 0) else UDim2.new(0, 3, 0.5, 0)
-	knob.Size = UDim2.fromOffset(22, 22)
+	knob.Size = UDim2.fromOffset(KNOB, KNOB)
 	knob.BackgroundColor3 = UiKit.CREAM
+	knob.ZIndex = 2
 	knob.Parent = track
-	corner(knob, 11)
+	corner(knob, KNOB / 2)
+	stroke(knob, UiKit.BAMBOO, 2)
+	local function paint(animate: boolean)
+		track.BackgroundColor3 = if on then UiKit.LEAF else Color3.fromRGB(206, 192, 164)
+		edge.Color = if on then UiKit.HEADER_DARK else Color3.fromRGB(150, 128, 96)
+		word.Text = if on then "ON" else "OFF"
+		word.TextColor3 = if on then UiKit.CREAM else UiKit.TEXT
+		word.Position = if on then UDim2.fromOffset(8, 0) else UDim2.fromOffset(KNOB + 4, 0)
+		local goal = if on then UDim2.new(1, -KNOB - 4, 0.5, 0) else UDim2.new(0, 4, 0.5, 0)
+		if animate then
+			TweenService:Create(knob, TweenInfo.new(0.14, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Position = goal }):Play()
+		else
+			knob.Position = goal
+		end
+	end
+	paint(false)
 	track.Activated:Connect(function()
 		on = not on
-		track.BackgroundColor3 = if on then Color3.fromRGB(104, 164, 70) else Color3.fromRGB(176, 164, 144)
-		TweenService:Create(knob, TweenInfo.new(0.12), { Position = if on then UDim2.new(1, -25, 0.5, 0) else UDim2.new(0, 3, 0.5, 0) }):Play()
+		paint(true)
 		onToggle(on)
 	end)
 	return track
+end
+
+export type Slider = { frame: CanvasGroup, setEnabled: (enabled: boolean) -> () }
+
+-- Volume slider (GUI v2): a groove with a leaf-green fill, the round knob, and the value as a percent on the right. The row it
+-- sits in gives the width. `onChange` runs while dragging, `onCommit` once when the finger / mouse is let go. setEnabled(false)
+-- fades it and ignores input (a switch that is OFF turns its slider off).
+function UiKit.slider(parent: Instance, value: number, onChange: (number) -> (), onCommit: (number) -> ()): Slider
+	local holder = Instance.new("CanvasGroup")
+	holder.Name = "Slider"
+	holder.BackgroundTransparency = 1
+	holder.Size = UDim2.new(0.5, 0, 0, 44)
+	holder.Parent = parent
+	local percent = Instance.new("TextLabel")
+	percent.Name = "Percent"
+	percent.BackgroundTransparency = 1
+	percent.AnchorPoint = Vector2.new(1, 0.5)
+	percent.Position = UDim2.fromScale(1, 0.5)
+	percent.Size = UDim2.fromOffset(44, 24)
+	percent.Font = UiKit.FONT
+	percent.TextSize = UiKit.TEXT_SMALL
+	percent.TextColor3 = UiKit.INK_DARK
+	percent.TextXAlignment = Enum.TextXAlignment.Right
+	percent.Parent = holder
+	-- The groove keeps 16 px free on both ends so the knob never leaves the holder (a CanvasGroup clips).
+	local track = Instance.new("Frame")
+	track.Name = "Track"
+	track.AnchorPoint = Vector2.new(0, 0.5)
+	track.Position = UDim2.new(0, 16, 0.5, 0)
+	track.Size = UDim2.new(1, -44 - 8 - 32, 0, 14)
+	track.BackgroundColor3 = Color3.fromRGB(214, 196, 160)
+	track.Parent = holder
+	corner(track, 7)
+	local groove = attachSkin(track, UiAssets.V2.PROGRESS_TRACK, function()
+		track.BackgroundTransparency = 1
+	end)
+	if groove then
+		groove.ZIndex = 1
+	end
+	local fill = Instance.new("Frame")
+	fill.Name = "Fill"
+	fill.BackgroundColor3 = UiKit.LEAF
+	fill.BorderSizePixel = 0
+	fill.ZIndex = 2
+	fill.Parent = track
+	corner(fill, 7)
+	local knob = Instance.new("Frame")
+	knob.Name = "Knob"
+	knob.AnchorPoint = Vector2.new(0.5, 0.5)
+	knob.Size = UDim2.fromOffset(28, 28)
+	knob.BackgroundColor3 = UiKit.CREAM
+	knob.ZIndex = 4
+	knob.Parent = track
+	corner(knob, 14)
+	local ring = stroke(knob, UiKit.BAMBOO, 2.5)
+	local knobPicture = attachSkin(knob, UiAssets.V2.KNOB :: any, function()
+		knob.BackgroundTransparency = 1
+		ring.Enabled = false
+	end, true)
+	if knobPicture then
+		knobPicture.ZIndex = 5
+	end
+	local hit = Instance.new("TextButton") -- a 44 px tall touch target along the whole groove
+	hit.Name = "Hit"
+	hit.Text = ""
+	hit.AutoButtonColor = false
+	hit.BackgroundTransparency = 1
+	hit.AnchorPoint = Vector2.new(0, 0.5)
+	hit.Position = UDim2.new(0, 0, 0.5, 0)
+	hit.Size = UDim2.new(1, 0, 0, 44)
+	hit.ZIndex = 6
+	hit.Parent = track
+	local current = math.clamp(value, 0, 1)
+	local function show()
+		fill.Size = UDim2.fromScale(current, 1)
+		knob.Position = UDim2.fromScale(current, 0.5)
+		percent.Text = `{math.floor(current * 100 + 0.5)}%`
+	end
+	show()
+	local dragging = false
+	local function setFrom(x: number)
+		current = math.clamp((x - track.AbsolutePosition.X) / math.max(track.AbsoluteSize.X, 1), 0, 1)
+		show()
+		onChange(current)
+	end
+	hit.InputBegan:Connect(function(input: InputObject)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+			dragging = true
+			setFrom(input.Position.X)
+		end
+	end)
+	UserInputService.InputChanged:Connect(function(input: InputObject)
+		if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+			setFrom(input.Position.X)
+		end
+	end)
+	UserInputService.InputEnded:Connect(function(input: InputObject)
+		if dragging and (input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch) then
+			dragging = false
+			onCommit(current)
+		end
+	end)
+	local function setEnabled(enabled: boolean)
+		holder.GroupTransparency = if enabled then 0 else 0.55
+		hit.Active = enabled
+		hit.Visible = enabled
+		if not enabled then
+			dragging = false
+		end
+	end
+	return { frame = holder, setEnabled = setEnabled }
 end
 
 -- A grid of cells inside a panel list (the bag, the collection): `columns` cells per row, each cell `cellHeight` tall.
@@ -2043,6 +2176,7 @@ local function menuItemsOf(hud: Instance): Frame
 	items.BorderSizePixel = 0
 	items.AnchorPoint = Vector2.new(1, 0)
 	items.ScrollBarThickness = 0 -- owner 2026-11-24: no scrollbar on the ≡ grid
+	items.ScrollBarImageTransparency = 1 -- a 0-thick bar still drew a thin white line at the grid's right edge
 	items.ScrollingDirection = Enum.ScrollingDirection.Y
 	items.AutomaticCanvasSize = Enum.AutomaticSize.Y
 	items.CanvasSize = UDim2.new()
@@ -2188,7 +2322,7 @@ function UiKit.menuItem(hud: Instance, name: string, text: string, slot: number)
 			caption.BackgroundTransparency = 1
 			caption.Size = UDim2.fromScale(1, 1)
 			caption.Font = UiKit.FONT
-			caption.TextSize = 16
+			caption.TextSize = 14
 			caption.TextColor3 = UiKit.INK_DARK
 			caption.TextWrapped = true
 			caption.Text = text
