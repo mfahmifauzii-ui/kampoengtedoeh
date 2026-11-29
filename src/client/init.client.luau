@@ -30,6 +30,7 @@ local ORDER = {
 	"OrdersController",
 	"QuestController",
 	"AgendaController", -- R2.2: Papan Hari Ini (Agenda 5 tugas), HUD "Papan"
+	"BlueprintController", -- R2.6: panel Blueprint (simpan, kode, impor, kirim), HUD "Blueprint" (slot 3)
 	"DevPanelController", -- DEV panel (owner): only when the server says DevAllowed
 	"BannerController", -- "Selesai" / "Dimulai" banner (owner 2026-11-22): after the quest list it reads
 	"BookController",
