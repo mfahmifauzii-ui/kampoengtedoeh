@@ -273,8 +273,8 @@ end
 -- left; the Tingkatkan (buy) button always on the right. It sits on the panel frame, not in the scrolling list, so the button
 -- is never pushed off-screen. Without a selection the bar is gone and the list takes the space back.
 local function buildBar(levels: { [string]: number })
-	local frame = if panel then panel.gui:FindFirstChild("Panel") else nil
-	if not panel or not frame or not frame:IsA("Frame") then
+	local frame = if panel then panel.body else nil
+	if not panel or not frame then
 		return
 	end
 	local old = frame:FindFirstChild("SkillBar")
@@ -284,18 +284,18 @@ local function buildBar(levels: { [string]: number })
 	local id = selected
 	local def = if id then Skills.byId[id] else nil
 	if not id or not def then
-		panel.list.Size = UDim2.new(1, -52, 1, -(40 + 22 + 38))
+		panel.list.Size = UDim2.fromScale(1, 1)
 		return
 	end
-	panel.list.Size = UDim2.new(1, -52, 1, -(40 + BAR_H + 12))
+	panel.list.Size = UDim2.new(1, 0, 1, -(BAR_H + 8))
 	local lv = levels[id] or 0
 	local state, missing = nodeState(def, levels)
 
 	local bar = Instance.new("Frame")
 	bar.Name = "SkillBar"
 	bar.AnchorPoint = Vector2.new(0.5, 1)
-	bar.Position = UDim2.new(0.5, 0, 1, -12)
-	bar.Size = UDim2.new(1, -52, 0, BAR_H)
+	bar.Position = UDim2.fromScale(0.5, 1)
+	bar.Size = UDim2.new(1, 0, 0, BAR_H)
 	bar.BackgroundColor3 = UiKit.ROW
 	bar.ZIndex = 5
 	bar.Parent = frame
@@ -429,8 +429,10 @@ local function openPanel()
 	if panel then
 		return
 	end
-	panel = UiKit.panel("SkillPanel", Locale.t("skill.title"), closePanel)
-	panel.gui.Enabled = true
+	-- GUI v2 (K-175): the v2 shell (no bottom nav: Skill is not one of the six); the tree keeps its own layout inside the body.
+	local sh = UiKit.shell("SkillPanel", Locale.t("skill.title"), nil, closePanel)
+	panel = { gui = sh.gui, body = sh.body, list = UiKit.scroll(sh.body, "List") }
+	sh.gui.Enabled = true
 	SkillController.Render()
 end
 
