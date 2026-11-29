@@ -33,16 +33,19 @@ return {
 	} :: { [string]: string },
 	COACH_CORNER = { image = "rbxassetid://127913048754516" },-- Image (Texture) of Decal 94914653634111; the Decal id itself does not render as an Image
 
-	PANEL = {
-		image = "rbxassetid://96943091231295",
-		slice = Rect.new(145, 145, 879, 424), -- corners/border of ready/panel_v1.png (1024 x 569, trimmed)
-		sliceScale = 0.22, -- on screen the 150px corners become about 33px
+	-- K-175 background pass: the old panel, plank button, card and close badge now use the v2 pieces (V2 below).
+	-- Rollback = the v1 ids: panel 96943091231295 (slice 145,145,879,424, 0.22), button 131104053141394 (70,40,698,190, 0.22),
+	-- card 126654733622214 (80,60,944,185, 0.17), close 107235699931445.
+	PANEL = { -- v2 shell (1024 x 586)
+		image = "rbxassetid://110269788014059",
+		slice = Rect.new(130, 146, 894, 456),
+		sliceScale = 0.3,
 	} :: Skin,
 
-	BUTTON = {
-		image = "rbxassetid://131104053141394",
-		slice = Rect.new(70, 40, 698, 190), -- ready/button_v1.png (768 x 230, trimmed)
-		sliceScale = 0.22,
+	BUTTON = { -- v2 golden plank (1024 x 286): tinted in code as before
+		image = "rbxassetid://77566758733189",
+		slice = Rect.new(72, 72, 952, 214),
+		sliceScale = 0.17,
 	} :: Skin,
 
 	-- v2 pieces (assets/gui/ready/*.png). An empty id would make UiKit draw the flat look instead.
@@ -52,10 +55,10 @@ return {
 		sliceScale = 0.42,
 	} :: Skin,
 
-	CARD = { -- list-row card (1024 x 245): thin bamboo border, parchment center
-		image = "rbxassetid://126654733622214",
-		slice = Rect.new(80, 60, 944, 185),
-		sliceScale = 0.17,
+	CARD = { -- v2 list card (1024 x 294): thin bamboo border, parchment center
+		image = "rbxassetid://138167147600294",
+		slice = Rect.new(53, 53, 971, 241),
+		sliceScale = 0.19,
 	} :: Skin,
 
 	CHIP = { -- HUD capsule (768 x 200)
@@ -83,7 +86,7 @@ return {
 	} :: Picture,
 
 	PLATE = { image = "rbxassetid://86005759010163", slice = Rect.new(0, 0, 0, 0), sliceScale = 1 } :: Skin, -- round menu plate (256), drawn Fit
-	CLOSE = { image = "rbxassetid://107235699931445", slice = Rect.new(0, 0, 0, 0), sliceScale = 1 } :: Skin, -- round red close badge (256), drawn Fit
+	CLOSE = { image = "rbxassetid://114846649864769", slice = Rect.new(0, 0, 0, 0), sliceScale = 1 } :: Skin, -- v2 terracotta X block, drawn Fit
 
 	-- Item pictures for the shop rows (UiKit.thumb): transparent PNGs of the crop / fish / rod models, keyed by item id
 	-- ("kangkung", "seed_kangkung", "nila@S", "bambu"...) or by crop id. Empty until the models exist: the row then shows the
