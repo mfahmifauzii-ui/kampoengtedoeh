@@ -107,6 +107,7 @@ local function renderChests(order: () -> number, snapshot: any)
 			icon = "peti", -- the chest picture; what is inside is the reward line under it
 			status = status,
 			state = state,
+			countdown = index == nextIndex and played < need,
 			progress = if index <= claimed then 1 else math.clamp(played / need, 0, 1),
 		})
 	end

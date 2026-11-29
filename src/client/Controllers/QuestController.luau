@@ -536,6 +536,7 @@ local function showDetail(row: LogRow?, hint: string)
 	if key and row.point then
 		def.extra = {
 			text = Locale.t("quest.point"),
+			icon = "pin",
 			kind = "cream",
 			onClick = function()
 				pointAt(key)

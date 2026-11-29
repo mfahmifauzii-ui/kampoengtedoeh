@@ -3365,6 +3365,7 @@ export type DayDef = {
 	status: string, -- "Diambil", "Hari ini", "Belum", a countdown...
 	state: string, -- "claimed" | "today" | "reached" | "wait": the card's look
 	progress: number?, -- 0..1: a bar under the body (playtime chests)
+	countdown: boolean?, -- the status is a countdown: an hourglass icon
 	icon: string?, -- UiKit.ICONS key drawn big in the middle ("koin", "bunga")
 }
 
@@ -3431,11 +3432,25 @@ function UiKit.rewardDay(parent: Instance, order: number, def: DayDef): Frame
 	local pill = v2Text(card, "Status", def.status, UiKit.TEXT_CAPTION, look.pillText)
 	pill.AnchorPoint = Vector2.new(0.5, 1)
 	pill.Position = UDim2.new(0.5, 0, 1, -12)
-	pill.Size = UDim2.new(1, -28, 0, 20)
+	pill.Size = UDim2.new(0.78, 0, 0, 16)
+	pill.TextSize = 11
 	pill.BackgroundTransparency = 0
 	pill.BackgroundColor3 = look.pill
 	pill.TextXAlignment = Enum.TextXAlignment.Center
-	corner(pill, 10)
+	corner(pill, 8)
+	-- A tiny picture on the left of the pill says the state at a glance: lock = not yet, hourglass = counting down, basket = taken.
+	local stateIcon = if def.state == "claimed" then "keranjang_ok" elseif def.state == "wait" then "gembok" elseif def.state == "today" and not def.progress then nil else nil
+	if def.countdown then
+		stateIcon = "jam_pasir"
+	end
+	if stateIcon then
+		local mini = UiKit.icon(pill, stateIcon, 16)
+		if mini then
+			mini.AnchorPoint = Vector2.new(0, 0.5)
+			mini.Position = UDim2.new(0, 2, 0.5, 0)
+			mini.ZIndex = 3
+		end
+	end
 	return card
 end
 
@@ -3575,7 +3590,7 @@ export type DetailDef = {
 	stats: { { label: string, value: string, color: Color3? } }?, -- up to 3 boxes in one row
 	text: string?, -- description / hint
 	cta: { text: string, kind: string?, enabled: boolean?, onClick: () -> () }?,
-	extra: { text: string, kind: string?, onClick: () -> () }?, -- a second action beside `cta` (half width each)
+	extra: { text: string, kind: string?, icon: string?, onClick: () -> () }?, -- a second action beside `cta` (half width each)
 }
 
 -- The right-hand detail pane: picture + title + chip, a row of stat boxes, a description, and one action at the bottom.
@@ -3677,6 +3692,14 @@ function UiKit.detailPane(parent: Instance, def: DetailDef?, emptyText: string?)
 			other.button.Size = UDim2.new(0.5, -4, 0, UiKit.TOUCH_CTA)
 			other.button.ZIndex = 2
 			other.button.Activated:Connect(def.extra.onClick)
+			if def.extra.icon then
+				local mini = UiKit.icon(other.button, def.extra.icon, 20)
+				if mini then
+					mini.AnchorPoint = Vector2.new(0, 0.5)
+					mini.Position = UDim2.new(0, 10, 0.5, 0)
+					mini.ZIndex = 5
+				end
+			end
 		end
 	end
 	return pane
