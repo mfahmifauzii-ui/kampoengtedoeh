@@ -26,6 +26,7 @@ local Npcs = require(ReplicatedStorage.Shared.Config.Npcs)
 local State = require(script.Parent.Parent.State)
 local FeatureClient = require(script.Parent.Parent.FeatureClient)
 local UiKit = require(script.Parent.Parent.UiKit)
+local UiAssets = require(ReplicatedStorage.Shared.Config.UiAssets)
 local QuestOfferController = require(script.Parent.QuestOfferController)
 local OrdersController = require(script.Parent.OrdersController)
 local AksiSlot = require(script.Parent.Parent.AksiSlot)
@@ -41,6 +42,10 @@ local KOLAM_QUEST = "kolam_pertama" -- hidden for the whole of T1b (v7.4 Bab 16.
 local KB_QUEST = "side_kerjabakti" -- Kerja Bakti: shown only while the event runs (Workspace KBActive)
 
 local tracker: Frame
+local trackerHeader: Frame? = nil -- v2 header above the rows (title + chevron)
+local trackerTitle: TextLabel? = nil
+local trackerCollapsed = false -- the chevron hides the rows; the header stays
+local HEADER_H = 30 -- design px
 local logPanel: any = nil -- the open Quest Log (UiKit.panel), nil while closed
 local logTab: string = "main"
 local arrowTarget: (() -> Vector3?)? = nil -- where the arrow points now (nil = no arrow)
@@ -665,21 +670,32 @@ local function addRow(order: number, name: string, title: string, step: string, 
 	local row = Instance.new("Frame")
 	row.Name = name
 	row.LayoutOrder = order
-	row.BackgroundTransparency = 1
 	row.Size = UDim2.new(1, 0, 0, 0)
 	row.AutomaticSize = Enum.AutomaticSize.Y
 	row.Parent = tracker
+	UiKit.v2Backing(row, UiKit.R_SM, UiAssets.V2.HUD_QUEST_CARD)
+	-- The text sits in an inner frame with the padding (a UIPadding on the row itself would also shrink the card picture).
+	local body = Instance.new("Frame")
+	body.Name = "Body"
+	body.BackgroundTransparency = 1
+	body.Size = UDim2.new(1, 0, 0, 0)
+	body.AutomaticSize = Enum.AutomaticSize.Y
+	body.Parent = row
+	local inset = Instance.new("UIPadding") -- the card's left strip is ~15 px; text starts after it
+	inset.PaddingLeft, inset.PaddingRight = UDim.new(0, 18), UDim.new(0, 8)
+	inset.PaddingTop, inset.PaddingBottom = UDim.new(0, 5), UDim.new(0, 5)
+	inset.Parent = body
 
 	-- Title and step are placed by hand (no UIListLayout in the row): the tap is in the row too, and a list would stack it
 	-- under the text, making every row about 60 px tall (the tracker overflowed and hid the rows).
 	local titleLabel = textLabel("Title", 1, 13)
 	titleLabel.Text = title
 	titleLabel.Position = UDim2.fromOffset(0, 0)
-	titleLabel.Parent = row
+	titleLabel.Parent = body
 	local stepLabel = textLabel("Step", 2, 12)
 	stepLabel.Text = step
 	stepLabel.Position = UDim2.fromOffset(0, 14)
-	stepLabel.Parent = row
+	stepLabel.Parent = body
 
 	if tab then
 		local tap = Instance.new("TextButton")
@@ -692,7 +708,7 @@ local function addRow(order: number, name: string, title: string, step: string, 
 		tap.Size = UDim2.new(1, 0, 0, TAP_HEIGHT)
 		tap.Position = UDim2.fromOffset(0, 0)
 		tap.ZIndex = 1
-		tap.Parent = row
+		tap.Parent = body
 		tap.Activated:Connect(function()
 			openLog(tab)
 		end)
@@ -797,12 +813,15 @@ local function fitTracker()
 	local scaler = if screenGui then screenGui:FindFirstChild("KT_Scale") else nil
 	local scale = if scaler and scaler:IsA("UIScale") and scaler.Scale > 0 then scaler.Scale else 1
 	local content = tracker:FindFirstChildOfClass("UIListLayout")
-	local height = if content then content.AbsoluteContentSize.Y / scale + 16 else 0
+	local height = if content then content.AbsoluteContentSize.Y / scale + 8 else 0
 	local camera = Workspace.CurrentCamera
 	local viewport = if camera then camera.ViewportSize.Y / scale else MAX_HEIGHT_PX / MAX_HEIGHT_SCREEN
 	local limit = math.min(MAX_HEIGHT_PX, MAX_HEIGHT_SCREEN * viewport)
 	tracker.AnchorPoint = Vector2.new(0, 0)
-	tracker.Position = UDim2.fromScale(TRACKER_LEFT, TRACKER_TOP_SHARE)
+	tracker.Position = UDim2.new(TRACKER_LEFT, 0, TRACKER_TOP_SHARE, HEADER_H + 4)
+	if trackerHeader then
+		trackerHeader.Position = UDim2.fromScale(TRACKER_LEFT, TRACKER_TOP_SHARE)
+	end
 	tracker.Size = UDim2.fromOffset(UiKit.HUD.TRACKER_W, math.max(0, math.min(limit, height)))
 end
 
@@ -1143,6 +1162,9 @@ function refresh()
 	local snap = snapshot()
 	if not tutorialDone(snap) then
 		tracker.Visible = false
+		if trackerHeader then
+			trackerHeader.Visible = false
+		end
 		if logPanel then
 			closeLog() -- no quest UI during the tutorial
 		end
@@ -1174,18 +1196,25 @@ function refresh()
 	-- Readable without a panel: cream text with a dark outline on every label of the tracker.
 	for _, label in tracker:GetDescendants() do
 		if label:IsA("TextLabel") then
-			label.TextColor3 = UiKit.CREAM
-			label.TextStrokeColor3 = UiKit.DARK
-			label.TextStrokeTransparency = 0
+			label.TextColor3 = UiKit.INK_DARK -- ink on the paper card (v2), no outline needed
+			label.TextStrokeTransparency = 1
 		end
 	end
 	local hasRows = false
+	local rowCount = 0
 	for _, child in tracker:GetChildren() do
 		if child:IsA("Frame") then
 			hasRows = true
+			rowCount += 1
 		end
 	end
-	tracker.Visible = hasRows
+	tracker.Visible = hasRows and not trackerCollapsed
+	if trackerHeader then
+		trackerHeader.Visible = hasRows
+	end
+	if trackerTitle then
+		trackerTitle.Text = `{Locale.t("ui.quest")}  {rowCount}`
+	end
 	chooseArrow(snap)
 	AksiSlot.setTracked(trackedTargetNames(snap))
 	if logPanel then
@@ -1230,10 +1259,10 @@ function QuestController.Init()
 	-- A zero-size frame at the ScreenGui's (0, 0): its AbsolutePosition is the origin fitTracker measures from.
 
 	local padding = Instance.new("UIPadding")
-	padding.PaddingTop = UDim.new(0, 8)
-	padding.PaddingBottom = UDim.new(0, 8)
-	padding.PaddingLeft = UDim.new(0, 10)
-	padding.PaddingRight = UDim.new(0, 10)
+	padding.PaddingTop = UDim.new(0, 4)
+	padding.PaddingBottom = UDim.new(0, 4)
+	padding.PaddingLeft = UDim.new(0, 0)
+	padding.PaddingRight = UDim.new(0, 0)
 	padding.Parent = tracker
 
 	local layout = Instance.new("UIListLayout")
@@ -1241,6 +1270,56 @@ function QuestController.Init()
 	layout.Padding = UDim.new(0, 6)
 	layout.Parent = tracker
 	layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(fitTracker)
+
+	-- v2 header: bamboo plank with the title and a chevron that folds the rows away (and back).
+	local header = Instance.new("Frame")
+	header.Name = "TrackerHeader"
+	header.Size = UDim2.fromOffset(UiKit.HUD.TRACKER_W, HEADER_H)
+	header.Visible = false
+	header.Parent = gui
+	trackerHeader = header
+	UiKit.v2Backing(header, UiKit.R_SM, UiAssets.V2.HUD_QUEST_HEADER)
+	local title = Instance.new("TextLabel")
+	title.Name = "Title"
+	title.BackgroundTransparency = 1
+	title.Position = UDim2.fromOffset(24, 0)
+	title.Size = UDim2.new(1, -62, 1, 0)
+	title.Font = UiKit.FONT
+	title.TextSize = UiKit.TEXT_BODY
+	title.TextColor3 = UiKit.INK_DARK
+	title.TextXAlignment = Enum.TextXAlignment.Left
+	title.TextTruncate = Enum.TextTruncate.AtEnd
+	title.Text = Locale.t("ui.quest")
+	title.Parent = header
+	trackerTitle = title
+	local chevron = Instance.new("TextButton")
+	chevron.Name = "Chevron"
+	chevron.Text = ""
+	chevron.AutoButtonColor = false
+	chevron.BackgroundTransparency = 1
+	chevron.AnchorPoint = Vector2.new(1, 0.5)
+	chevron.Position = UDim2.new(1, -8, 0.5, 0)
+	chevron.Size = UDim2.fromOffset(UiKit.TOUCH, UiKit.TOUCH) -- tap target; the round plate inside is smaller
+	chevron.Parent = header
+	local plate = UiKit.plate(chevron, 24, nil)
+	plate.AnchorPoint = Vector2.new(0.5, 0.5)
+	plate.Position = UDim2.fromScale(0.5, 0.5)
+	plate.Size = UDim2.fromOffset(24, 24)
+	local arrow = Instance.new("TextLabel")
+	arrow.Name = "Arrow"
+	arrow.BackgroundTransparency = 1
+	arrow.Size = UDim2.fromScale(1, 1)
+	arrow.Font = UiKit.FONT
+	arrow.TextSize = 16
+	arrow.TextColor3 = UiKit.INK_DARK
+	arrow.Text = "<"
+	arrow.ZIndex = 5
+	arrow.Parent = plate
+	chevron.Activated:Connect(function()
+		trackerCollapsed = not trackerCollapsed
+		arrow.Text = if trackerCollapsed then ">" else "<"
+		refresh()
+	end)
 
 	gui.Parent = player:WaitForChild("PlayerGui")
 

@@ -13,4 +13,6 @@ Gambar dari owner (Meta AI), dibersihkan dan diukur oleh `tools/gui_v2_prepare.p
 | hud_quest_card (strip kiri) | 07485725-36dc-428d-948b-1dc7a56eaa60 | 125 × 4 |
 | hud_quest_header (ujung kiri bambu) | b26b07c4-4788-4dd2-b49b-997b162ff0fa | 130, 55, 50, 55 |
 
+Semua status `ready` dan disetujui (2026-11-29). Asset id: player_card 73128105392150 · chip 86700592619523 · round 137183168172957 · round_active 76588961510440 · xp_track 104135098568146 · badge_dot 80384564628406 · quest_card 77398404008113 · quest_header 112769115112418. Sudah di `UiAssets.V2` (HUD_*).
+
 Belum dibuat: panel menu hamburger (nomor 5, owner lewati).

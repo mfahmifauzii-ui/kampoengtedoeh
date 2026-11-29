@@ -85,7 +85,7 @@ local function buildPlaceholder(): ScreenGui
 
 	-- BOTTOM LEFT: the player card = photo + level star + name + a slim XP bar, and under it the four buff slots.
 	-- The bamboo frame of the card is thick, so everything inside keeps a 14 px inset from its edges (nothing touches it).
-	local card = UiKit.pill(gui, "StatusCard", 248, 92)
+	local card = UiKit.pill(gui, "StatusCard", 248, 92, UiAssets.V2.HUD_PLAYER_CARD)
 	card.AnchorPoint = Vector2.new(0, 1)
 	card.Position = UDim2.new(0, 8, 1, -6)
 
@@ -174,8 +174,8 @@ local function buildPlaceholder(): ScreenGui
 	local track = Instance.new("Frame")
 	track.Name = "XPTrack"
 	track.BackgroundColor3 = Color3.fromRGB(150, 118, 76)
-	track.Position = UDim2.fromOffset(76, 30)
-	track.Size = UDim2.new(1, -104, 0, 12)
+	track.Position = UDim2.fromOffset(76, 29)
+	track.Size = UDim2.new(1, -104, 0, 14)
 	track.ZIndex = 2
 	track.Parent = card
 	local trackRound = Instance.new("UICorner")
@@ -185,12 +185,41 @@ local function buildPlaceholder(): ScreenGui
 	trackStroke.Color = Color3.fromRGB(96, 66, 36)
 	trackStroke.Thickness = 2
 	trackStroke.Parent = track
+	-- The v2 groove replaces the flat track once loaded; the fill sits inside its rim.
+	local trackSkin = Instance.new("ImageLabel")
+	trackSkin.Name = "Skin"
+	trackSkin.BackgroundTransparency = 1
+	trackSkin.Size = UDim2.fromScale(1, 1)
+	trackSkin.ZIndex = 1
+	trackSkin.Image = UiAssets.V2.HUD_XP_TRACK.image
+	trackSkin.ScaleType = Enum.ScaleType.Slice
+	trackSkin.SliceCenter = UiAssets.V2.HUD_XP_TRACK.slice
+	trackSkin.SliceScale = UiAssets.V2.HUD_XP_TRACK.sliceScale
+	trackSkin.Parent = track
+	task.spawn(function()
+		local waited = 0
+		while trackSkin.Parent and not trackSkin.IsLoaded and waited < 8 do
+			task.wait(0.2)
+			waited += 0.2
+		end
+		if trackSkin.Parent and trackSkin.IsLoaded then
+			track.BackgroundTransparency = 1
+			trackStroke.Enabled = false
+		end
+	end)
+	local fillHolder = Instance.new("Frame")
+	fillHolder.Name = "XPInner"
+	fillHolder.BackgroundTransparency = 1
+	fillHolder.Position = UDim2.fromOffset(4, 3)
+	fillHolder.Size = UDim2.new(1, -8, 1, -6)
+	fillHolder.ZIndex = 2
+	fillHolder.Parent = track
 	local xpBarFill = Instance.new("Frame")
 	xpBarFill.Name = "XPFill" -- contract names: XPFill (Frame) + LevelLabel (TextLabel)
 	xpBarFill.BackgroundColor3 = Color3.fromRGB(104, 168, 64)
 	xpBarFill.Size = UDim2.fromScale(0, 1)
 	xpBarFill.ZIndex = 3
-	xpBarFill.Parent = track
+	xpBarFill.Parent = fillHolder
 	local fillRound = Instance.new("UICorner")
 	fillRound.CornerRadius = UDim.new(0, 7)
 	fillRound.Parent = xpBarFill

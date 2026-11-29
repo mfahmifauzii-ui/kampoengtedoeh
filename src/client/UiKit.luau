@@ -223,6 +223,8 @@ task.spawn(function()
 	local v2 = UiAssets.V2
 	for _, id in { PANEL.image, BUTTON.image, RIBBON.image, CARD.image, CHIP.image, PLATE.image, CLOSE.image,
 		v2.SHELL.image, v2.DETAIL.image, v2.CTA_TERRA.image, v2.CTA_GREEN.image, v2.CTA_CREAM.image, v2.TAB.image,
+		v2.HUD_PLAYER_CARD.image, v2.HUD_CHIP.image, v2.HUD_ROUND.image, v2.HUD_ROUND_ACTIVE.image, v2.HUD_XP_TRACK.image,
+		v2.HUD_BADGE_DOT.image, v2.HUD_QUEST_CARD.image, v2.HUD_QUEST_HEADER.image,
 		v2.TAB_ACTIVE.image, v2.NAV.image, v2.ITEM_CELL.image, v2.LIST_CARD.image, v2.STAT_BOX.image, v2.CLOSE.image,
 		UiAssets.ICONS.acara, UiAssets.ICONS.skill, UiAssets.ICONS.seru } do
 		if id ~= "" then
@@ -1506,23 +1508,36 @@ end
 -- An empty capsule with the bamboo look (the ForgeGUI chip image, flat fallback). Parent your own content to it.
 -- v2 plate for HUD chips, the player card and toasts: warm paper with a soft top-to-bottom shade and a bamboo edge. Drawn in code,
 -- so it needs no picture to load and looks the same at any size.
-local function v2Plate(frame: GuiObject, radius: number)
+local function v2Plate(frame: GuiObject, radius: number, skin: UiAssets.Skin?)
 	frame.BackgroundColor3 = UiKit.PAPER
 	frame.BackgroundTransparency = 0
 	corner(frame, radius)
-	stroke(frame, UiKit.BAMBOO, 2.5)
+	local edge = stroke(frame, UiKit.BAMBOO, 2.5)
 	local shade = Instance.new("UIGradient")
 	shade.Rotation = 90
 	shade.Color = ColorSequence.new(Color3.fromRGB(255, 250, 236), Color3.fromRGB(240, 224, 186))
 	shade.Parent = frame
+	-- The picture (owner's bamboo plank) replaces the flat plate once it has loaded.
+	if skin then
+		attachSkin(frame, skin, function()
+			frame.BackgroundTransparency = 1
+			edge.Enabled = false
+			shade.Enabled = false
+		end)
+	end
 end
 
-function UiKit.pill(parent: Instance, name: string, width: number, height: number): Frame
+-- Public: a v2 plate (flat paper first, then the given plank picture) behind any frame, e.g. the quest tracker rows.
+function UiKit.v2Backing(frame: GuiObject, radius: number, skin: UiAssets.Skin?)
+	v2Plate(frame, radius, skin)
+end
+
+function UiKit.pill(parent: Instance, name: string, width: number, height: number, skin: UiAssets.Skin?): Frame
 	local chip = Instance.new("Frame")
 	chip.Name = name
 	chip.Size = UDim2.fromOffset(width, height)
 	chip.Parent = parent
-	v2Plate(chip, math.min(UiKit.R_LG, height / 2))
+	v2Plate(chip, math.min(UiKit.R_LG, height / 2), skin or UiAssets.V2.HUD_CHIP)
 	return chip
 end
 
@@ -1679,13 +1694,6 @@ function UiKit.toastChip(stack: Frame, text: string, opts: { instant: boolean?, 
 	chip.LayoutOrder = -toastOrder -- TB: newest at the top, under the Koin/Bunga bar
 	chip.Parent = stack
 	UiKit.parchmentBox(chip)
-	local stripe = Instance.new("Frame") -- v2 list-card language: a terracotta stripe on the left
-	stripe.Name = "Stripe"
-	stripe.BorderSizePixel = 0
-	stripe.BackgroundColor3 = UiKit.TERRA
-	stripe.Size = UDim2.new(0, 5, 1, 0)
-	stripe.ZIndex = 7
-	stripe.Parent = chip
 	local okW = if opts and opts.onOk then UiKit.TOAST_OK_W else 0
 	local label = Instance.new("TextLabel")
 	label.Name = "Text"
@@ -1739,7 +1747,7 @@ function UiKit.toastFadeOut(chip: CanvasGroup, onDone: () -> ())
 end
 
 function UiKit.parchmentBox(frame: GuiObject, _radius: number?)
-	v2Plate(frame, UiKit.R_MD)
+	v2Plate(frame, UiKit.R_MD, UiAssets.V2.HUD_CHIP)
 end
 -- Parchment box for info lines (tutorial hint, feedback toast): cream parchment, bamboo border, dark brown ink.
 
@@ -1871,7 +1879,7 @@ local function makePlate(parent: GuiObject, size: number, iconKey: string?): Fra
 	plate.Parent = parent
 	corner(plate, size / 2)
 	local plateBorder = stroke(plate, UiKit.BAMBOO, 3)
-	attachSkin(plate, PLATE, function()
+	attachSkin(plate, UiAssets.V2.HUD_ROUND :: any, function()
 		plate.BackgroundTransparency = 1
 		plateBorder.Enabled = false
 		local round = plate:FindFirstChildOfClass("UICorner")
@@ -1880,10 +1888,12 @@ local function makePlate(parent: GuiObject, size: number, iconKey: string?): Fra
 		end
 	end, true)
 	if iconKey then
-		local icon = UiKit.icon(plate, iconKey, size - 14)
+		-- The v2 plate has a thick bamboo ring: the icon sits in the paper disc (≈ 62 % of the plate).
+		local icon = UiKit.icon(plate, iconKey, math.floor(size * 0.62))
 		if icon then
-			icon.ZIndex = 2
-			icon.Position = UDim2.fromOffset(7, 7)
+			icon.ZIndex = 3
+			icon.AnchorPoint = Vector2.new(0.5, 0.5)
+			icon.Position = UDim2.fromScale(0.5, 0.5)
 		end
 	end
 	return plate
@@ -2101,11 +2111,17 @@ function UiKit.menuItem(hud: Instance, name: string, text: string, slot: number)
 			active.Name = "ActiveRing"
 			active.BackgroundTransparency = 1
 			active.Size = UDim2.fromScale(1, 1)
-			active.ZIndex = 4
+			active.ZIndex = 2
 			active.Visible = false
 			active.Parent = plate
-			corner(active, plateSize / 2)
-			stroke(active, Color3.fromRGB(120, 200, 80), 4)
+			-- Chosen / open: the terracotta plate (same size as the empty one) sits under the icon.
+			local chosen = Instance.new("ImageLabel")
+			chosen.Name = "Chosen"
+			chosen.BackgroundTransparency = 1
+			chosen.Size = UDim2.fromScale(1, 1)
+			chosen.ScaleType = Enum.ScaleType.Fit
+			chosen.Image = UiAssets.V2.HUD_ROUND_ACTIVE.image
+			chosen.Parent = active
 		else
 			-- The column is MENU_SIZE wide: a text button in it must not be wider, or its edge hides under the round buttons
 			-- (owner 2026-11-22: "Acara", "Skill", "Dapur" were cut). Dock text buttons keep their own width.
@@ -2303,7 +2319,11 @@ function UiKit.notifyDot(target: GuiObject, count: number): Frame
 		badge.ZIndex = 8
 		badge.Parent = target
 		corner(badge, 11)
-		stroke(badge, Color3.fromRGB(255, 240, 220), 2)
+		local badgeEdge = stroke(badge, Color3.fromRGB(255, 240, 220), 2)
+		attachSkin(badge, UiAssets.V2.HUD_BADGE_DOT :: any, function()
+			badge.BackgroundTransparency = 1
+			badgeEdge.Enabled = false
+		end, true)
 		local text = Instance.new("TextLabel")
 		text.Name = "Count"
 		text.BackgroundTransparency = 1
