@@ -1504,22 +1504,25 @@ end
 
 -- A rounded chip with an icon on the left and a value label (the returned TextLabel).
 -- An empty capsule with the bamboo look (the ForgeGUI chip image, flat fallback). Parent your own content to it.
+-- v2 plate for HUD chips, the player card and toasts: warm paper with a soft top-to-bottom shade and a bamboo edge. Drawn in code,
+-- so it needs no picture to load and looks the same at any size.
+local function v2Plate(frame: GuiObject, radius: number)
+	frame.BackgroundColor3 = UiKit.PAPER
+	frame.BackgroundTransparency = 0
+	corner(frame, radius)
+	stroke(frame, UiKit.BAMBOO, 2.5)
+	local shade = Instance.new("UIGradient")
+	shade.Rotation = 90
+	shade.Color = ColorSequence.new(Color3.fromRGB(255, 250, 236), Color3.fromRGB(240, 224, 186))
+	shade.Parent = frame
+end
+
 function UiKit.pill(parent: Instance, name: string, width: number, height: number): Frame
 	local chip = Instance.new("Frame")
 	chip.Name = name
-	chip.BackgroundColor3 = UiKit.BG
 	chip.Size = UDim2.fromOffset(width, height)
 	chip.Parent = parent
-	corner(chip, 22)
-	local chipBorder = stroke(chip, UiKit.BAMBOO, 3)
-	attachSkin(chip, CHIP, function()
-		chip.BackgroundTransparency = 1
-		chipBorder.Enabled = false
-		local round = chip:FindFirstChildOfClass("UICorner")
-		if round then
-			round:Destroy()
-		end
-	end)
+	v2Plate(chip, math.min(UiKit.R_LG, height / 2))
 	return chip
 end
 
@@ -1676,6 +1679,13 @@ function UiKit.toastChip(stack: Frame, text: string, opts: { instant: boolean?, 
 	chip.LayoutOrder = -toastOrder -- TB: newest at the top, under the Koin/Bunga bar
 	chip.Parent = stack
 	UiKit.parchmentBox(chip)
+	local stripe = Instance.new("Frame") -- v2 list-card language: a terracotta stripe on the left
+	stripe.Name = "Stripe"
+	stripe.BorderSizePixel = 0
+	stripe.BackgroundColor3 = UiKit.TERRA
+	stripe.Size = UDim2.new(0, 5, 1, 0)
+	stripe.ZIndex = 7
+	stripe.Parent = chip
 	local okW = if opts and opts.onOk then UiKit.TOAST_OK_W else 0
 	local label = Instance.new("TextLabel")
 	label.Name = "Text"
@@ -1684,7 +1694,7 @@ function UiKit.toastChip(stack: Frame, text: string, opts: { instant: boolean?, 
 	label.Size = UDim2.new(1, -2 * UiKit.TOAST_PAD_X - okW, 1, -2 * UiKit.TOAST_PAD_Y)
 	label.Font = UiKit.FONT
 	label.TextSize = UiKit.TEXT_SMALL
-	label.TextColor3 = UiKit.TEXT
+	label.TextColor3 = UiKit.INK_DARK
 	label.TextWrapped = true
 	label.TextXAlignment = Enum.TextXAlignment.Center
 	label.TextYAlignment = Enum.TextYAlignment.Center
@@ -1729,18 +1739,7 @@ function UiKit.toastFadeOut(chip: CanvasGroup, onDone: () -> ())
 end
 
 function UiKit.parchmentBox(frame: GuiObject, _radius: number?)
-	frame.BackgroundColor3 = UiKit.BG
-	frame.BackgroundTransparency = 0
-	corner(frame, 22)
-	local chipBorder = stroke(frame, UiKit.BAMBOO, 3)
-	attachSkin(frame, CHIP, function()
-		frame.BackgroundTransparency = 1
-		chipBorder.Enabled = false
-		local round = frame:FindFirstChildOfClass("UICorner")
-		if round then
-			round:Destroy()
-		end
-	end)
+	v2Plate(frame, UiKit.R_MD)
 end
 -- Parchment box for info lines (tutorial hint, feedback toast): cream parchment, bamboo border, dark brown ink.
 
@@ -1750,12 +1749,20 @@ function UiKit.chip(parent: Instance, name: string, iconKey: string?, width: num
 
 	local hasIcon = iconKey ~= nil and UiKit.iconId(iconKey) ~= ""
 	if hasIcon then
-		local icon = UiKit.icon(chip, iconKey :: string, chipHeight - 12)
+		local tile = Instance.new("Frame") -- round paper-deep tile behind the icon
+		tile.Name = "IconTile"
+		tile.BackgroundColor3 = UiKit.PAPER_DEEP
+		tile.BorderSizePixel = 0
+		tile.Position = UDim2.fromOffset(4, 4)
+		tile.Size = UDim2.fromOffset(chipHeight - 8, chipHeight - 8)
+		tile.ZIndex = 2
+		tile.Parent = chip
+		corner(tile, UiKit.R_ROUND)
+		local icon = UiKit.icon(tile, iconKey :: string, chipHeight - 16)
 		if icon then
-			icon.ZIndex = 2
-		end
-		if icon then
-			icon.Position = UDim2.fromOffset(8, 6)
+			icon.AnchorPoint = Vector2.new(0.5, 0.5)
+			icon.Position = UDim2.fromScale(0.5, 0.5)
+			icon.ZIndex = 3
 		end
 	end
 
@@ -1766,9 +1773,9 @@ function UiKit.chip(parent: Instance, name: string, iconKey: string?, width: num
 	label.Size = UDim2.new(1, if hasIcon then -(chipHeight + 14) else -32, 1, 0)
 	label.ZIndex = 2
 	label.TextXAlignment = Enum.TextXAlignment.Left
-	label.TextColor3 = UiKit.TEXT
+	label.TextColor3 = UiKit.INK_DARK
 	label.Font = UiKit.FONT
-	label.TextSize = if chipHeight < 48 then 15 else 18
+	label.TextSize = if chipHeight < 48 then 16 else 18
 	label.TextTruncate = Enum.TextTruncate.AtEnd
 	label.Parent = chip
 	return label

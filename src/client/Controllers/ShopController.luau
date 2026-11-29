@@ -31,12 +31,12 @@ local player = Players.LocalPlayer
 
 local ShopController = {}
 
-local TABS_HEIGHT = 34
-local LIST_TOP_PLAIN = 40 -- list top when there are no tabs (UiKit.panel default)
-local LIST_TOP_TABS = LIST_TOP_PLAIN + TABS_HEIGHT + 6
+local LIST_TOP_PLAIN = 0 -- GUI v2: list top inside the shell body when there are no tabs
+local LIST_TOP_TABS = UiKit.TOUCH + 8
+local FOOTER_H = 38 -- Koin line on the left, Jual Semua on the right
 
 local panel: UiKit.Panel
-local tabs: UiKit.Tabs
+local tabs: UiKit.TabRow
 local sellAllButton: TextButton
 local currentNpc: string? = nil
 local tab = "buy" -- "buy" | "sell"
@@ -490,8 +490,8 @@ local function render()
 	tabs.frame.Visible = showTabs
 	tabs.select(tab)
 	local top = if showTabs then LIST_TOP_TABS else LIST_TOP_PLAIN
-	panel.list.Position = UDim2.fromOffset(26, top)
-	panel.list.Size = UDim2.new(1, -52, 1, -(top + 22 + 38))
+	panel.list.Position = UDim2.fromOffset(0, top)
+	panel.list.Size = UDim2.new(1, 0, 1, -(top + FOOTER_H + 4))
 
 	panel.footerLabel.Text = Locale.t("shop.you_have", { price = koin(money()) })
 	sellAllButton.Visible = canSell and tab == "sell" and #sellableIds(npc, snapshot) > 0
@@ -583,24 +583,26 @@ function ShopController.CurrentNpc(): string?
 end
 
 function ShopController.Init()
-	panel = UiKit.panel("ShopPanel", Locale.t("ui.shop"), ShopController.Close)
+	panel = UiKit.v2Panel("ShopPanel", Locale.t("ui.shop"), ShopController.Close)
+	local body = panel.list.Parent :: Instance
+	panel.footer.Size = UDim2.new(1, 0, 0, FOOTER_H)
+	panel.footerLabel.Size = UDim2.new(0.55, 0, 1, 0)
+	panel.footerLabel.TextSize = UiKit.TEXT_BODY
 
-	tabs = UiKit.tabs(panel.gui:FindFirstChild("Panel") :: Instance, {
+	tabs = UiKit.tabRow(body, {
 		{ id = "buy", text = Locale.t("shop.tab.buy") },
 		{ id = "sell", text = Locale.t("shop.tab.sell") },
 	}, "buy", function(id)
 		tab = id
 		render()
 	end)
-	tabs.frame.Position = UDim2.fromOffset(26, LIST_TOP_PLAIN)
-	tabs.frame.Size = UDim2.new(1, -52, 0, TABS_HEIGHT)
 	tabs.frame.Visible = false
 
-	sellAllButton = UiKit.button(panel.footer, "SellAll", Locale.t("ui.sell_all"))
-	sellAllButton.AnchorPoint = Vector2.new(1, 0)
-	sellAllButton.Position = UDim2.fromScale(1, 0)
-	sellAllButton.Size = UDim2.new(0.4, 0, 1, 0)
-	sellAllButton.TextSize = 15
+	local sellAll = UiKit.cta(panel.footer, "SellAll", Locale.t("ui.sell_all"), "terra")
+	sellAllButton = sellAll.button
+	sellAllButton.AnchorPoint = Vector2.new(1, 0.5)
+	sellAllButton.Position = UDim2.fromScale(1, 0.5)
+	sellAllButton.Size = UDim2.new(0.4, 0, 0, UiKit.TOUCH_CTA)
 	sellAllButton.Visible = false
 	sellAllButton.Activated:Connect(onSellAll)
 end
