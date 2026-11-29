@@ -691,6 +691,7 @@ local function addRow(order: number, name: string, title: string, step: string, 
 	titleLabel.Parent = body
 	local stepLabel = textLabel("Step", 2, 12)
 	stepLabel.Text = step
+	stepLabel.Font = UiKit.FONT_REGULAR -- only the title is bold
 	stepLabel.Position = UDim2.fromOffset(0, 14)
 	stepLabel.Parent = body
 

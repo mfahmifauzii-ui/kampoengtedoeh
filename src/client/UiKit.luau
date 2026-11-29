@@ -76,6 +76,7 @@ UiKit.DARK = Color3.fromRGB(66, 46, 30) -- dark bamboo brown: floating menus, hi
 
 UiKit.FONT = Enum.Font.FredokaOne -- headings, buttons, numbers
 UiKit.FONT_BODY = Enum.Font.FredokaOne
+UiKit.FONT_REGULAR = Enum.Font.BuilderSans -- descriptions: Regular weight, titles stay FONT
 
 -- GUI doc 4.1 colours (UI-1): colours that were written inline before. Use these, not Color3.fromRGB, in controllers.
 UiKit.GOLD = Color3.fromRGB(255, 226, 120) -- ring tutorial, highlight, ready to claim
@@ -3359,6 +3360,7 @@ function UiKit.listCard(parent: Instance, order: number, def: ListCardDef, onTap
 	title.Size = UDim2.new(1, -60, 0, 22)
 	if def.sub and def.sub ~= "" then
 		local sub = v2Text(card, "Sub", def.sub, UiKit.TEXT_CAPTION, UiKit.TEXT)
+		sub.Font = UiKit.FONT_REGULAR
 		sub.Position = UDim2.fromOffset(52, 28)
 		sub.Size = UDim2.new(1, -60, 0, 18)
 	end
@@ -3453,6 +3455,7 @@ function UiKit.detailPane(parent: Instance, def: DetailDef?, emptyText: string?)
 	local ctaHeight = if def.cta then UiKit.TOUCH_CTA + 8 else 0
 	if def.text then
 		local text = v2Text(inner, "Text", def.text, UiKit.TEXT_SMALL, UiKit.TEXT)
+		text.Font = UiKit.FONT_REGULAR
 		text.Position = UDim2.fromOffset(0, y)
 		text.Size = UDim2.new(1, 0, 1, -(y + ctaHeight))
 		text.TextWrapped = true

@@ -115,7 +115,7 @@ return {
 		CLOSE = { image = "rbxassetid://114846649864769", aspect = 784 / 815 } :: Picture, -- terracotta X block, drawn Fit
 		KNOB = { image = "rbxassetid://113013981160246", aspect = 594 / 614 } :: Picture, -- slider knob, drawn Fit
 		HUD_PLAYER_CARD = { image = "rbxassetid://73128105392150", slice = Rect.new(107, 107, 917, 301), sliceScale = 0.18 } :: Skin, -- 1024 x 408, player card plank
-		HUD_CHIP = { image = "rbxassetid://86700592619523", slice = Rect.new(134, 134, 890, 203), sliceScale = 0.14 } :: Skin, -- 1024 x 337, Koin/Bunga pill and toast
+		HUD_CHIP = { image = "rbxassetid://86700592619523", slice = Rect.new(180, 134, 844, 203), sliceScale = 0.14 } :: Skin, -- 1024 x 337, Koin/Bunga pill and toast
 		HUD_ROUND = { image = "rbxassetid://137183168172957", aspect = 1024 / 1010 } :: Picture, -- empty round button plate, drawn Fit
 		HUD_ROUND_ACTIVE = { image = "rbxassetid://76588961510440", aspect = 1024 / 1009 } :: Picture, -- same plate, terracotta disc (pressed / chosen)
 		HUD_XP_TRACK = { image = "rbxassetid://104135098568146", slice = Rect.new(60, 40, 964, 61), sliceScale = 0.12 } :: Skin, -- 1024 x 101, empty groove; the fill is drawn in code
