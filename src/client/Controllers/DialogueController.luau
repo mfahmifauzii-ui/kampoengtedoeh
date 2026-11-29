@@ -204,6 +204,12 @@ local function tradeLabel(_npcId: string): string
 	return Locale.t("dialog.trade")
 end
 
+-- True when this NPC is tonight's Pasar Malam trader (snapshot.pasar.trader, set by RepeatService).
+local function pasarTrader(npcId: string): boolean
+	local snap = State.current :: any
+	return snap ~= nil and snap.pasar ~= nil and snap.pasar.trader == npcId
+end
+
 local function greetSuffix(npcId: string): string
 	return if lockedFor(npcId) then "locked" else "greet"
 end
@@ -242,6 +248,22 @@ local function refresh(npcId: string)
 						close(true)
 					end)
 				end)
+			end,
+		})
+	elseif pasarTrader(npcId) then
+		-- RP1.E2 (K-57, K-87): pedagang Pasar Malam malam ini menjual lewat bubble, bukan lewat panel Jual / Beli.
+		table.insert(choices, {
+			text = Locale.t("pasar.jual"),
+			onChoose = function()
+				close(true)
+				Net.Send("PasarJual", 1)
+			end,
+		})
+		table.insert(choices, {
+			text = Locale.t("pasar.jual_semua"),
+			onChoose = function()
+				close(true)
+				Net.Send("PasarJual", 999)
 			end,
 		})
 	elseif not locked and not ShopController.Gated(npcId) then

@@ -11,6 +11,7 @@
 Sesi baru mulai dari sini. Update bagian ini setiap selesai tugas.
 
 **Terakhir selesai**
+- RP1.E2 DONE-CODE (2026-11-30): bubble Pak Kumis (saat dia pedagang malam) punya Jual 1 / Jual Semua (K-172). Selene 0 error, 75 warning, rojo exit 0. Belum dicek di Studio. Lapak fisik menunggu R4.10.
 - RP1.D2 DONE-CODE (2026-11-30): audit event langkah quest (lihat baris RP1.D2). Tidak ada kode baru, karena tidak ada quest aktif yang sistemnya belum ada. Catatan: RP1.D1 (pool dengan syarat) sebenarnya sudah ada di `AgendaService` (K-56), statusnya masih TODO dan perlu dicek ulang.
 - R2.7 DONE-CODE (2026-11-30): Akuarium pilih 8 ikan lewat tab Koleksi (`AquariumToggle`, `data.aquarium`, K-171). Label "Akuarium n/8" dan "Album %" di Akuarium dan Bingkai Album milik sendiri. Selene 0 error, 75 warning (baseline), rojo exit 0. Belum dicek di Studio. Belum: model ikan di Akuarium (R4.7).
 - R2.11 DONE-CODE (2026-11-30): Mode Bantu (kotak +10% server, ikan -15% klien), Efek rendah (hujan tanpa partikel), Getar gamepad saat tarik berhasil, slider Suara alam. Keputusan K-168…K-170. Selene 0 error, 75 warning, rojo exit 0. Belum dicek di Studio. Belum: volume UI, getar HP.
@@ -37,7 +38,7 @@ Sesi baru mulai dari sini. Update bagian ini setiap selesai tugas.
 - Kait uji Studio `TestHookService` / `TestHookController` (K-127), hanya di Studio.
 
 **Berikutnya (urut)**
-1. Kode, tanpa Studio: RP1.E2, RP2.G. R5.8c dan R5.8d sudah dibangun, tinggal cek 844×390 dan 390×844 (lihat baris R5.8d).
+1. Kode, tanpa Studio: RP2.G. R5.8c dan R5.8d sudah dibangun, tinggal cek 844×390 dan 390×844 (lihat baris R5.8d).
 2. Cek Studio (butuh sesi Studio): R0.5, cek DONE-CODE (lihat `dev/QA_Claude_Code.md`), RP2.V, R5.1. Sebelum itu, device simulator harus stabil dulu.
 3. Fase 3 GUI (R3.1 dulu, karena R3.2–R3.6 bergantung padanya). Ini GUI yang dikunci owner, jadi butuh verifikasi Studio di tiap langkah.
 4. Butuh aset atau naskah owner: Fase 4 (R4.x), R5.2–R5.5, Fase 6 (VFX), Fase 7 (audio), Fase 8 (naskah, Surat #2–#30). Claude tidak bisa menyelesaikan ini sendiri.
@@ -291,7 +292,7 @@ Setiap butir owner dipecah jadi tugas. Dikerjakan dan dites Claude Code. Angka d
 | RP1.D3 | Pohon Skill: bar bawah dengan Beli; tanpa scroll di 844×390 (K-56) | TODO |
 | RP1.D4 | Quest Log: tab Main/Side/Harian/Pesanan, tracker maks 3 (K-56) | TODO |
 | RP1.E1 | Tombol Event hanya saat event aktif (K-57) | DONE-CODE |
-| RP1.E2 | Pasar Malam tempat di dunia, Pak Kumis, jual lewat bubble (K-57) | TODO |
+| RP1.E2 | Pasar Malam tempat di dunia, Pak Kumis, jual lewat bubble (K-57). Sudah: pedagang malam tampil di slot toko 6 (`NpcService.Show`), bubble punya Jual 1 / Jual Semua (`DialogueController`, K-172). Belum: lapak fisik Pasar Malam (R4.10, butuh aset) dan cek Studio | DONE-CODE |
 | RP2.V | Cek Studio untuk RP1 (lihat `dev/QA_Claude_Code.md`) | TODO |
 | RP2.D2 | Tiap langkah Main dan Side punya baris instruksi (03) | TODO |
 | RP2.S | Season "Bantu 20 lahan" (K-58; hanya saat `BANTU_ENABLED`) | TODO |
