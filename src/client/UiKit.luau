@@ -1967,6 +1967,10 @@ function UiKit.setMenuLabel(button: GuiButton, text: string)
 	if button:IsA("TextButton") and button.Text ~= "" then
 		button.Text = text
 	end
+	local caption = button:FindFirstChild("Caption")
+	if caption and caption:IsA("TextLabel") then
+		caption.Text = text
+	end
 end
 
 -- Marks a menu button as "on" (a green ring), e.g. the Garap button while Garap mode is open.
@@ -2118,14 +2122,19 @@ function UiKit.menuItem(hud: Instance, name: string, text: string, slot: number)
 			-- The column is MENU_SIZE wide: a text button in it must not be wider, or its edge hides under the round buttons
 			-- (owner 2026-11-22: "Acara", "Skill", "Dapur" were cut). Dock text buttons keep their own width.
 			item.Size = if dock then UDim2.fromOffset(90, UiKit.TOUCH_HUD) else UDim2.fromOffset(MENU_SIZE, UiKit.TOUCH_HUD)
-			item.BackgroundColor3 = UiKit.BG
-			item.Text = text
-			item.TextColor3 = UiKit.TEXT
-			item.Font = UiKit.FONT
-			item.TextSize = 16
-			item.TextWrapped = true
-			corner(item, 14)
-			stroke(item, UiKit.BAMBOO, 3)
+			v2Plate(item, 14, UiAssets.V2.HUD_CHIP) -- text-only menu items wear the same bamboo plank as the chips
+			-- The words are a child label: a picture child would otherwise paint over the button's own text.
+			local caption = Instance.new("TextLabel")
+			caption.Name = "Caption"
+			caption.BackgroundTransparency = 1
+			caption.Size = UDim2.fromScale(1, 1)
+			caption.Font = UiKit.FONT
+			caption.TextSize = 16
+			caption.TextColor3 = UiKit.INK_DARK
+			caption.TextWrapped = true
+			caption.Text = text
+			caption.ZIndex = 3
+			caption.Parent = item
 		end
 		item:SetAttribute("TipText", text)
 		attachTip(hud, item, dock)
