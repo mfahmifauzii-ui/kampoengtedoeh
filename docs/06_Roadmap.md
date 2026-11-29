@@ -14,7 +14,7 @@ Sesi baru mulai dari sini. Update bagian ini setiap selesai tugas.
 - R0.3 dan R0.4 DONE (2026-11-28). R0.3: grep `⚠ K-` di `docs/` hanya menemukan teks tugas ini sendiri. R0.4: laporan `_arsip/reports/R0.4_config_audit.md` semua item ✔ atau sudah jadi K-nn (K-43, K-44, K-48, K-52). Tidak ada perubahan kode.
 - R0.5 sebagian (2026-11-28): selene 0 error, 75 warning; rojo build exit 0. Play di Studio (Edit → Play → Stop) sampai Output, tanpa tap GUI: server dan data jalan. Ada 6× `ContentId rbxassetid://203785492 failed: Asset type does not match`. Key `npc.bang_jali` sudah ditambahkan (quest giver). Id 203785492 tidak ada di repo, Workspace, ReplicatedStorage, atau script (Edit dan Server); sumbernya belum ketemu. Lalu Play kedua: skenario `mancing`, `lv6_dapur`, `hujan_deres` lewat `Net.Send("DevCmd", ...)` dari Client. `!state` sesuai (lv 5/6, koin naik 2.000, bahan masuk, cuaca deres). Output tidak punya error selain known error. Lalu tap GUI dicoba: 844×390 landscape lewat simulator, PLAY lalu Tas terbuka (8 tab sesuai R1.7). Temuan: nama "Wader Cakul..." terpotong di kartu Tas. Portrait 390×844 belum bisa, viewport tetap landscape. R0.5 tetap TODO.
 - Lanjutan (2026-11-28, sesi 3): Play dengan device simulator aktif (844×390 atau 390×844) membuat Studio timeout di `screen_capture` dan `user_mouse_input` (diulang 3×). Viewport klien di portrait = 1×1. Setelah `StopSimulationAsync` dan Play di device default, tap dan screenshot normal: PLAY, Garap (tool aktif, toast "Tidak bisa digarap di sini" saat tidak di petak). Layar 844×390 dan portrait belum tercapai di Play. Penyebab belum ketemu: device simulator + Play.
-- R0.1 tetap DONE-CODE: set aktif sekarang 00–06 (07–09 ada di `_arsip/`), tapi `05_GUI_Spec` baris 232 masih menunjuk "09 T0" yang tidak ada. Perbaiki rujukan itu dulu, lalu R0.1 bisa DONE.
+- R0.1 DONE (2026-11-29): set aktif 00–06 (07–09 ada di `_arsip/`). Rujukan "09 T0" di `05_GUI_Spec` baris 232 diganti ke R0.5. Tidak ada perubahan kode.
 - Slot Aksi jadi hingga 3 tombol (K-159): `AksiSlot.pickAll`, `UiKit.AKSI_SLOTS`, `placeAksi(button, slot)`. DONE-CODE, belum dicek di Studio. Risiko: comparator `table.sort` memakai toleransi TIE_STUDS yang tidak transitif, bisa memicu error "invalid order function" saat dua objek berjarak hampir sama.
 - Tanaman dan resep diselaraskan ke 12 tanaman (K-143…K-151): `Config/Crops`, `Config/Dapur`, `Config/Buffs`, `Config/Book`, `Config/Repeat`, `Config/Shop`, Locale. Varian stroberi_putih dan pisang_merah dibuang. DONE-CODE: selene 0 error, 75 warning, rojo build OK. Belum dicek di Studio. Gembor Kuningan tidak memberi bonus kualitas.
 - Kualitas panen diselaraskan ke K-153…K-158 (batas Bagus 30%, Prima 10%, Buff Tani menaikkan batas sementara, Orang-orangan Sawah, Gembor Seng +2,5% Prima). Kode: `Config/Kualitas.luau`, `FarmService.rollQuality`. DONE-CODE: selene 0 error, 75 warning, rojo build OK. Belum dicek di Studio.
@@ -25,7 +25,7 @@ Sesi baru mulai dari sini. Update bagian ini setiap selesai tugas.
 - Kait uji Studio `TestHookService` / `TestHookController` (K-127), hanya di Studio.
 
 **Berikutnya (urut)**
-1. R0.1: perbaiki rujukan "09 T0" di `05_GUI_Spec` baris 232 (lalu tandai DONE). R0.5 tetap TODO sampai tes tap GUI bisa dipakai.
+1. R0.5 tetap TODO sampai tes tap GUI bisa dipakai. (R0.1 sudah DONE.)
 2. Cek Claude Code di Studio untuk tugas DONE-CODE yang belum dicek (lihat `dev/QA_Claude_Code.md`).
 3. R5.8c, R5.8d, R5.8e (panah quest dan tempat dunia; R5.8d perlu nama objek dari Studio).
 4. Fase 2 yang belum ada: R2.6 … R2.12.
@@ -83,7 +83,7 @@ Sesi baru mulai dari sini. Update bagian ini setiap selesai tugas.
 
 | ID | Tugas | ★ | Status |
 |----|-------|---|--------|
-| R0.1 | Set dokumen baru (00–09) | | DONE-CODE |
+| R0.1 | Set dokumen baru (00–09) | | DONE |
 | R0.2 | Semua K-01…K-42 diputuskan | | DONE |
 | R0.3 | Tidak ada `⚠ K-` tersisa di docs (cek `grep`) | | DONE |
 | R0.4 | Audit angka `Config/*` ↔ GDD (laporan lama di `_arsip/reports/`) | | DONE |
