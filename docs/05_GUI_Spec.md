@@ -438,6 +438,8 @@ Grid kartu rumus visual `[2 Kayu] → [1 Papan]`, jumlah dimiliki di bawah tiap 
 
 ### 6.8 Quest Log — satu panel, tab Main · Side · Harian · Pesanan (K-56, F5; owner 2026-11-24 butir 2–3)
 
+**Shell v2 (K-175, U4, sudah dibuat):** tab krem di atas, daftar kiri dengan judul bagian (Aktif / Tersedia / Selesai), detail kanan dengan **Track / Lepas** (terakota / krem) dan **Cari** (krem, hanya kalau quest punya tujuan). Baris pertama dipilih otomatis. Tab Pesanan: daftar order di kiri, detail kosong.
+
 Satu panel (`QuestLog`). Dibuka dari tombol **Quest** di dock bawah (tempat tombol Pesanan dulu, ikon gulungan), dan dari tap tracker. Tidak ada tombol Quest di kartu pemain (K-112; dulu menimpa bar XP). Tombol Pesanan yang terpisah dihapus; daftar order jadi tab **Pesanan** di log.
 
 - Tab: **Main · Side · Harian · Pesanan**. Tab Harian memuat slot Harian dan Mingguan yang masih terbuka. Tab Pesanan memuat order Villager (`OrdersController.Fill`).

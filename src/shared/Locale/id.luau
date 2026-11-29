@@ -126,6 +126,8 @@ return {
 	["quest.log.tab_main"] = "Main",
 	["quest.log.tab_side"] = "Side",
 	["quest.log.active"] = "Aktif",
+	["quest.log.pick"] = "Pilih quest untuk melihat detailnya.",
+	["quest.log.pick_order"] = "Pilih pesanan di daftar untuk menyetor.",
 	["quest.log.offered"] = "Tersedia",
 	["quest.log.next"] = "Berikutnya",
 	["quest.misi_utama.title"] = "Misi Utama",

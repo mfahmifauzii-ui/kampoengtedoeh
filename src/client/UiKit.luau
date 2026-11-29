@@ -2872,6 +2872,52 @@ function UiKit.statBox(parent: Instance, label: string, value: string, color: Co
 	return box
 end
 
+-- A section heading inside a v2 list ("Aktif", "Tersedia").
+function UiKit.sectionTitle(parent: Instance, order: number, text: string): TextLabel
+	local label = v2Text(parent, "Section", text, UiKit.TEXT_SMALL, UiKit.BAMBOO_DARK)
+	label.LayoutOrder = order
+	label.Size = UDim2.new(1, -4, 0, 22)
+	label.TextXAlignment = Enum.TextXAlignment.Left
+	return label
+end
+
+export type ListCardDef = { title: string, sub: string?, selected: boolean?, accent: Color3? }
+
+-- One row of a v2 list: cream card, coloured stripe on the left (terracotta when selected), title and a small sub line.
+function UiKit.listCard(parent: Instance, order: number, def: ListCardDef, onTap: () -> ()): TextButton
+	local card = Instance.new("TextButton")
+	card.Name = "ListCard"
+	card.LayoutOrder = order
+	card.Text = ""
+	card.AutoButtonColor = false
+	card.Selectable = false
+	card.Size = UDim2.new(1, -4, 0, 54)
+	card.Parent = parent
+	v2Skin(card, V2.LIST_CARD, if def.selected then UiKit.PAPER_DEEP else UiKit.ROW, UiKit.R_MD, Color3.fromRGB(222, 200, 154))
+	local stripe = Instance.new("Frame")
+	stripe.Name = "Stripe"
+	stripe.BorderSizePixel = 0
+	stripe.BackgroundColor3 = if def.selected then UiKit.TERRA else (def.accent or UiKit.BAMBOO)
+	stripe.Position = UDim2.fromOffset(8, 8)
+	stripe.Size = UDim2.new(0, 4, 1, -16)
+	stripe.ZIndex = 2
+	stripe.Parent = card
+	corner(stripe, 2)
+	local title = v2Text(card, "Title", def.title, UiKit.TEXT_BODY, UiKit.INK_DARK)
+	title.Position = UDim2.fromOffset(20, 6)
+	title.Size = UDim2.new(1, -28, 0, 22)
+	if def.sub and def.sub ~= "" then
+		local sub = v2Text(card, "Sub", def.sub, UiKit.TEXT_CAPTION, UiKit.TEXT)
+		sub.Position = UDim2.fromOffset(20, 28)
+		sub.Size = UDim2.new(1, -28, 0, 18)
+	end
+	card.Activated:Connect(function()
+		Sfx.play("ui_click", nil, 0.05)
+		onTap()
+	end)
+	return card
+end
+
 export type DetailDef = {
 	title: string,
 	chip: string?, -- small tag under the title (category, rarity)
@@ -2882,6 +2928,7 @@ export type DetailDef = {
 	stats: { { label: string, value: string, color: Color3? } }?, -- up to 3 boxes in one row
 	text: string?, -- description / hint
 	cta: { text: string, kind: string?, enabled: boolean?, onClick: () -> () }?,
+	extra: { text: string, kind: string?, onClick: () -> () }?, -- a second action beside `cta` (half width each)
 }
 
 -- The right-hand detail pane: picture + title + chip, a row of stat boxes, a description, and one action at the bottom.
@@ -2974,6 +3021,15 @@ function UiKit.detailPane(parent: Instance, def: DetailDef?, emptyText: string?)
 				onClick()
 			end
 		end)
+		if def.extra then
+			action.button.Size = UDim2.new(0.5, -4, 0, UiKit.TOUCH_CTA)
+			local other = UiKit.cta(inner, "Extra", def.extra.text, def.extra.kind)
+			other.button.AnchorPoint = Vector2.new(1, 1)
+			other.button.Position = UDim2.fromScale(1, 1)
+			other.button.Size = UDim2.new(0.5, -4, 0, UiKit.TOUCH_CTA)
+			other.button.ZIndex = 2
+			other.button.Activated:Connect(def.extra.onClick)
+		end
 	end
 	return pane
 end

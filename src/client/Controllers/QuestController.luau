@@ -492,38 +492,66 @@ end
 
 -- The tab bar is built once per open panel and kept: a tap only selects a tab and rebuilds the body below it. Rebuilding
 -- the bar too made every tap flash (new buttons, skin not loaded yet) and drew Roblox's selection outline on the new button.
-local logBar: any = nil
+-- GUI v2 (K-175, U4): the Quest Log on the shell. Tabs on top; the rows of the tab on the left; the selected quest's
+-- detail (Track / Lepas, Cari) on the right. Rows are keyed by quest id, "h:<kind>" / "w:<kind>", or the title for "???".
+local logBar: UiKit.TabRow? = nil
+local selectedRow: string? = nil
+
+local function rowId(row: LogRow): string
+	return row.key or ("t:" .. row.title)
+end
+
+local function showDetail(row: LogRow?, hint: string)
+	local host = logPanel.detail
+	for _, child in host:GetChildren() do
+		child:Destroy()
+	end
+	if not row then
+		UiKit.detailPane(host, nil, hint)
+		return
+	end
+	local key = row.key
+	local tracked = key ~= nil and isTracked(key, snapshot())
+	local def: UiKit.DetailDef = {
+		title = row.title,
+		chip = Locale.t(`quest.log.tab_{logTab}`),
+		text = row.sub,
+	}
+	if key then
+		def.cta = {
+			text = if tracked then Locale.t("quest.untrack") else Locale.t("quest.track"),
+			kind = if tracked then "cream" else "terra",
+			onClick = function()
+				setTracked(key, not tracked)
+			end,
+		}
+	end
+	if key and row.point then
+		def.extra = {
+			text = Locale.t("quest.point"),
+			kind = "cream",
+			onClick = function()
+				pointAt(key)
+			end,
+		}
+	end
+	UiKit.detailPane(host, def)
+end
 
 local function renderLog()
 	if not logPanel then
 		return
 	end
 	local list = logPanel.list
-	if logBar == nil or logBar.frame.Parent ~= list then
-		UiKit.clear(list)
-		local tabs = {
-			{ id = "main", text = Locale.t("quest.log.tab_main") },
-			{ id = "side", text = Locale.t("quest.log.tab_side") },
-			{ id = "harian", text = Locale.t("quest.log.tab_harian") },
-			{ id = "pesanan", text = Locale.t("quest.log.tab_pesanan") },
-		}
-		logBar = UiKit.tabs(list, tabs, logTab, function(id: string)
-			logTab = id
-			renderLog()
-		end)
-		logBar.frame.LayoutOrder = 1
-	else
+	UiKit.clear(list)
+	if logBar then
 		logBar.select(logTab)
-		for _, child in list:GetChildren() do
-			if child:IsA("GuiObject") and child ~= logBar.frame then
-				child:Destroy()
-			end
-		end
 	end
 	local snap = snapshot()
-	local order = 2
+	local order = 1
 	if logTab == "pesanan" then
-		OrdersController.Fill(logPanel.list, order)
+		OrdersController.Fill(list, order)
+		showDetail(nil, Locale.t("quest.log.pick_order"))
 		return
 	end
 	local sections: { LogSection }
@@ -541,34 +569,70 @@ local function renderLog()
 	else
 		sections = questRows(logTab, snap)
 	end
+	-- The selected row: the one the player tapped, else the first row (so the detail is never empty while rows exist).
+	local all: { LogRow } = {}
+	for _, section in sections do
+		for _, row in section.rows do
+			table.insert(all, row)
+		end
+	end
+	local chosen: LogRow? = nil
+	for _, row in all do
+		if rowId(row) == selectedRow then
+			chosen = row
+		end
+	end
+	if not chosen then
+		chosen = all[1]
+		selectedRow = if chosen then rowId(chosen) else nil
+	end
 	if #sections == 0 then
-		UiKit.header(logPanel.list, "—", order)
+		UiKit.sectionTitle(list, order, "—")
+		showDetail(nil, Locale.t("quest.log.pick"))
 		return
 	end
 	for _, section in sections do
-		UiKit.header(logPanel.list, section.heading, order)
+		UiKit.sectionTitle(list, order, section.heading)
 		order += 1
 		for _, row in section.rows do
-			local key = row.key
-			local tracked = key ~= nil and isTracked(key, snap)
-			local trackText = if key == nil then nil elseif tracked then Locale.t("quest.untrack") else Locale.t("quest.track")
-			local onTrack = if key then function()
-				setTracked(key, not tracked)
-			end else nil
-			local pointKey = if row.point then key else nil
-			local onPoint = if pointKey then function()
-				pointAt(pointKey)
-			end else nil
-			UiKit.row(logPanel.list, order, row.title, row.sub, trackText, true, onTrack, if onPoint then Locale.t("quest.point") else nil, onPoint)
+			local id = rowId(row)
+			UiKit.listCard(list, order, { title = row.title, sub = row.sub, selected = id == selectedRow }, function()
+				selectedRow = id
+				renderLog()
+			end)
 			order += 1
 		end
 	end
+	showDetail(chosen, Locale.t("quest.log.pick"))
+end
+
+-- The Log is built once per open: the shell, its tabs, and a left list / right detail split.
+local function buildLog()
+	local shell = UiKit.shell("QuestLog", Locale.t("ui.quest"), "quest", closeLog)
+	logBar = UiKit.tabRow(shell.body, {
+		{ id = "main", text = Locale.t("quest.log.tab_main") },
+		{ id = "side", text = Locale.t("quest.log.tab_side") },
+		{ id = "harian", text = Locale.t("quest.log.tab_harian") },
+		{ id = "pesanan", text = Locale.t("quest.log.tab_pesanan") },
+	}, logTab, function(id: string)
+		logTab = id
+		selectedRow = nil
+		renderLog()
+	end)
+	local content = Instance.new("Frame")
+	content.Name = "Content"
+	content.BackgroundTransparency = 1
+	content.Position = UDim2.fromOffset(0, UiKit.TOUCH + 8)
+	content.Size = UDim2.new(1, 0, 1, -(UiKit.TOUCH + 8))
+	content.Parent = shell.body
+	local left, right = UiKit.split(content, 0.46)
+	logPanel = { gui = shell.gui, list = UiKit.scroll(left, "List"), detail = right }
 end
 
 local function openLog(tab: string)
 	logTab = tab
 	if not logPanel then
-		logPanel = UiKit.panel("QuestLog", Locale.t("ui.quest"), closeLog)
+		buildLog()
 		logPanel.gui.Enabled = true
 	end
 	renderLog()
