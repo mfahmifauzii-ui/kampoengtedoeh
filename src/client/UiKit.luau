@@ -3173,6 +3173,26 @@ function UiKit.split(parent: Instance, leftShare: number): (Frame, Frame)
 end
 
 -- A vertical scroll area for a grid or list inside a v2 column.
+-- A board picture (rattan, scroll, festival...) behind a list area, sliced at `scale` so its frame stays thin. The first
+-- list or content frame you place on `parent` draws over it.
+function UiKit.board(parent: Instance, def: UiAssets.Skin, scale: number?): ImageLabel?
+	if def.image == "" then
+		return nil
+	end
+	local copy: UiAssets.Skin = { image = def.image, slice = def.slice, sliceScale = scale or def.sliceScale, tint = def.tint }
+	local image = attachSkin(parent :: GuiObject, copy)
+	if image then
+		image.Name = "Board"
+	end
+	return image
+end
+
+-- Moves a list inside its parent by (left, top, right, bottom) pixels, so it sits on a board with room around it.
+function UiKit.inset(list: GuiObject, left: number, top: number, right: number, bottom: number)
+	list.Position = UDim2.fromOffset(left, top)
+	list.Size = UDim2.new(1, -(left + right), 1, -(top + bottom))
+end
+
 function UiKit.scroll(parent: Instance, name: string): ScrollingFrame
 	local list = Instance.new("ScrollingFrame")
 	list.Name = name
@@ -3197,7 +3217,7 @@ end
 
 -- Drop-in for UiKit.panel on the v2 shell (no bottom nav): the same {gui, title, list, footer, footerLabel} table, so a screen
 -- moves to the v2 look by changing one call. The footer line sits at the bottom of the shell body.
-function UiKit.v2Panel(name: string, titleText: string, onClose: () -> ()): Panel
+function UiKit.v2Panel(name: string, titleText: string, onClose: () -> (), board: UiAssets.Skin?): Panel
 	local sh = UiKit.shell(name, titleText, nil, onClose)
 	local footer = Instance.new("Frame")
 	footer.Name = "Footer"
@@ -3211,6 +3231,15 @@ function UiKit.v2Panel(name: string, titleText: string, onClose: () -> ()): Pane
 	footerLabel.TextWrapped = true
 	local list = UiKit.scroll(sh.body, "List")
 	list.Size = UDim2.new(1, 0, 1, -28)
+	if board and board.image ~= "" then
+		local holder = Instance.new("Frame")
+		holder.Name = "BoardHolder"
+		holder.BackgroundTransparency = 1
+		holder.Size = UDim2.new(1, 0, 1, -28)
+		holder.Parent = sh.body
+		UiKit.board(holder, board, 0.2)
+		UiKit.inset(list, 12, if board == UiAssets.V2.PANEL_FESTIVAL then 40 else 12, 12, 12)
+	end
 	return { gui = sh.gui, title = sh.title, list = list, footer = footer, footerLabel = footerLabel }
 end
 

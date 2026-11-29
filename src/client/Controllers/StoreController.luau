@@ -11,6 +11,7 @@ local Workspace = game:GetService("Workspace")
 
 local Monetization = require(ReplicatedStorage.Shared.Config.Monetization)
 local Locale = require(ReplicatedStorage.Shared.Locale)
+local UiAssets = require(ReplicatedStorage.Shared.Config.UiAssets)
 local Net = require(ReplicatedStorage.Shared.Modules.Net)
 local State = require(script.Parent.Parent.State)
 local UiKit = require(script.Parent.Parent.UiKit)
@@ -137,7 +138,9 @@ function StoreController.Init()
 	content.Position = UDim2.fromOffset(0, UiKit.TOUCH + 8)
 	content.Size = UDim2.new(1, 0, 1, -(UiKit.TOUCH + 8))
 	content.Parent = shell.body
+	UiKit.board(content, UiAssets.V2.PANEL_RATTAN, 0.2)
 	list = UiKit.scroll(content, "List")
+	UiKit.inset(list, 14, 14, 14, 14)
 end
 
 function StoreController.Start()

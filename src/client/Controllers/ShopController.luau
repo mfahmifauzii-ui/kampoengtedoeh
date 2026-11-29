@@ -26,6 +26,7 @@ local Net = require(ReplicatedStorage.Shared.Modules.Net)
 local State = require(script.Parent.Parent.State)
 local FeatureClient = require(script.Parent.Parent.FeatureClient)
 local UiKit = require(script.Parent.Parent.UiKit)
+local UiAssets = require(ReplicatedStorage.Shared.Config.UiAssets)
 
 local player = Players.LocalPlayer
 
@@ -42,6 +43,17 @@ local currentNpc: string? = nil
 local tab = "buy" -- "buy" | "sell"
 local qtyBuy: { [string]: number } = {} -- picked amounts, kept across rebuilds (reset when a shop opens)
 local qtySell: { [string]: number } = {}
+-- The basket: what the player put in before paying. Seeds and fish only (they have a number picker); a rod, a tool or an
+-- upgrade is a single purchase and still goes straight to its own confirm.
+type CartLine = { kind: string, id: string, name: string, unit: number, qty: number }
+local cart: { [string]: CartLine } = {}
+local cartOrder: { string } = {}
+local boardHolder: Frame
+local payButton: TextButton
+local clearButton: TextButton
+local basketIcon: ImageLabel? = nil
+local render: () -> ()
+local addToCart: (itemId: string, kind: string, id: string, name: string, unit: number, qty: number) -> ()
 
 local function level(): number
 	local value = player:GetAttribute("Level")
@@ -87,6 +99,10 @@ local UPGRADE_ICON = { pond = "kolam" }
 
 -- Asks "buy this?" with the total; Setuju sends the purchase. `amount` nil = a one-off purchase (rod, upgrade).
 local function confirmBuy(npcId: string, kind: string, id: string, itemName: string, unitPrice: number, amount: number?)
+	if amount then
+		addToCart(`{kind}:{id}`, kind, id, itemName, unitPrice, amount) -- a number picker row goes to the basket, paid in one go
+		return
+	end
 	local count = amount or 1
 	local total = unitPrice * count
 	UiKit.confirm({
@@ -142,6 +158,68 @@ local function sellableIds(npc: Npcs.Npc, snapshot: any): { string }
 	return Items.sortIds(ids)
 end
 
+local function cartTotals(): (number, number)
+	local count, total = 0, 0
+	for _, line in cart do
+		count += line.qty
+		total += line.qty * line.unit
+	end
+	return count, total
+end
+
+addToCart = function(itemId: string, kind: string, id: string, name: string, unit: number, qty: number)
+	local line = cart[itemId]
+	if line then
+		line.qty = math.min(line.qty + qty, Shop.MAX_AMOUNT)
+	else
+		cart[itemId] = { kind = kind, id = id, name = name, unit = unit, qty = qty }
+		table.insert(cartOrder, itemId)
+	end
+	render()
+end
+
+local function clearCart()
+	table.clear(cart)
+	table.clear(cartOrder)
+end
+
+local function payCart()
+	local npcId = currentNpc
+	if not npcId then
+		return
+	end
+	local count, total = cartTotals()
+	if count == 0 then
+		return
+	end
+	local lines = {}
+	local send = {}
+	for _, itemId in cartOrder do
+		local line = cart[itemId]
+		if line then
+			table.insert(lines, `{line.qty} x {line.name}`)
+			table.insert(send, line)
+		end
+	end
+	UiKit.confirm({
+		title = Locale.t("shop.cart_title"),
+		body = table.concat(lines, "\n"),
+		totalText = koin(total),
+		totalRed = total > money(),
+		canConfirm = total <= money(),
+		onConfirm = function()
+			clearCart()
+			render()
+			task.spawn(function()
+				for _, line in send do
+					Net.Send("ShopBuy", npcId, line.kind, line.id, line.qty)
+					task.wait(0.2) -- one request at a time: the server re-checks money after each
+				end
+			end)
+		end,
+	})
+end
+
 local function renderBuy(npc: Npcs.Npc, snapshot: any, nextOrder: () -> number)
 	local npcId = npc.id
 	local sells = npc.sells
@@ -173,7 +251,7 @@ local function renderBuy(npc: Npcs.Npc, snapshot: any, nextOrder: () -> number)
 					pickQty = true,
 					qty = qtyBuy[itemId],
 					money = money(),
-					actionText = Locale.t("ui.buy"),
+					actionText = Locale.t("shop.add"),
 					disabledText = Locale.t("ui.locked", { level = crop.unlockLevel }),
 					onQty = function(n)
 						qtyBuy[itemId] = n
@@ -208,7 +286,7 @@ local function renderBuy(npc: Npcs.Npc, snapshot: any, nextOrder: () -> number)
 					pickQty = true,
 					qty = qtyBuy[itemId],
 					money = money(),
-					actionText = Locale.t("ui.buy"),
+					actionText = Locale.t("shop.add"),
 					onQty = function(n)
 						qtyBuy[itemId] = n
 					end,
@@ -311,7 +389,7 @@ local function renderBuy(npc: Npcs.Npc, snapshot: any, nextOrder: () -> number)
 				pickQty = true,
 				qty = qtyBuy[baitId],
 				money = money(),
-				actionText = Locale.t("ui.buy"),
+				actionText = Locale.t("shop.add"),
 				disabledText = bait.unlockLevel and Locale.t("ui.locked", { level = bait.unlockLevel }) or nil,
 				onQty = function(n)
 					qtyBuy[baitId] = n
@@ -364,7 +442,7 @@ local function renderBuy(npc: Npcs.Npc, snapshot: any, nextOrder: () -> number)
 				pickQty = true,
 				qty = qtyBuy[supplyId],
 				money = money(),
-				actionText = Locale.t("ui.buy"),
+				actionText = Locale.t("shop.add"),
 				onQty = function(n)
 					qtyBuy[supplyId] = n
 				end,
@@ -460,7 +538,7 @@ local function renderSell(npc: Npcs.Npc, snapshot: any, nextOrder: () -> number)
 	end
 end
 
-local function render()
+render = function()
 	if not panel.gui.Enabled or not currentNpc then
 		return
 	end
@@ -493,7 +571,27 @@ local function render()
 	panel.list.Position = UDim2.fromOffset(0, top)
 	panel.list.Size = UDim2.new(1, 0, 1, -(top + FOOTER_H + 4))
 
-	panel.footerLabel.Text = Locale.t("shop.you_have", { price = koin(money()) })
+	-- The board (rattan) sits under the list; the list is inset on it.
+	boardHolder.Position = UDim2.fromOffset(0, top)
+	boardHolder.Size = UDim2.new(1, 0, 1, -(top + FOOTER_H + 4))
+	if boardHolder:FindFirstChild("Board") then
+		UiKit.inset(panel.list, 10, top + 10, 10, FOOTER_H + 4 + 10)
+	end
+
+	local cartCount, cartTotal = cartTotals()
+	local inCart = tab == "buy" and cartCount > 0
+	if inCart then
+		panel.footerLabel.Text = `{Locale.t("shop.cart", { n = cartCount })}  ·  {koin(cartTotal)}`
+	else
+		panel.footerLabel.Text = Locale.t("shop.you_have", { price = koin(money()) })
+	end
+	panel.footerLabel.Position = UDim2.fromOffset(if inCart and basketIcon then 36 else 0, 0)
+	if basketIcon then
+		basketIcon.Visible = inCart
+	end
+	payButton.Visible = inCart
+	clearButton.Visible = inCart
+	payButton.Active = cartTotal <= money()
 	sellAllButton.Visible = canSell and tab == "sell" and #sellableIds(npc, snapshot) > 0
 
 	if tab == "sell" then
@@ -555,6 +653,7 @@ function ShopController.Open(npcId: string, wantTab: string?)
 		return
 	end
 	currentNpc = npcId
+	clearCart()
 	table.clear(qtyBuy)
 	table.clear(qtySell)
 	-- Start where the player most likely wants to be: selling when there is something to sell here, else buying.
@@ -573,6 +672,7 @@ end
 
 function ShopController.Close()
 	currentNpc = nil
+	clearCart()
 	UiKit.closeConfirm()
 	panel.gui.Enabled = false
 end
@@ -597,6 +697,45 @@ function ShopController.Init()
 		render()
 	end)
 	tabs.frame.Visible = false
+
+	boardHolder = Instance.new("Frame")
+	boardHolder.Name = "BoardHolder"
+	boardHolder.BackgroundTransparency = 1
+	boardHolder.Parent = body
+	UiKit.board(boardHolder, UiAssets.V2.PANEL_RATTAN, 0.2)
+	panel.list.Parent = body
+	panel.list.ZIndex = 2
+
+	local basket = UiAssets.V2.BASKET_ICON :: UiAssets.Picture
+	if basket.image ~= "" then
+		local icon = Instance.new("ImageLabel")
+		icon.Name = "Basket"
+		icon.BackgroundTransparency = 1
+		icon.AnchorPoint = Vector2.new(0, 0.5)
+		icon.Position = UDim2.fromOffset(0, FOOTER_H / 2)
+		icon.Size = UDim2.fromOffset(30, 30 / basket.aspect)
+		icon.Image = basket.image
+		icon.Visible = false
+		icon.Parent = panel.footer
+		basketIcon = icon
+	end
+	local pay = UiKit.cta(panel.footer, "Pay", Locale.t("shop.pay"), "green")
+	payButton = pay.button
+	payButton.AnchorPoint = Vector2.new(1, 0.5)
+	payButton.Position = UDim2.fromScale(1, 0.5)
+	payButton.Size = UDim2.new(0.22, 0, 0, UiKit.TOUCH_CTA)
+	payButton.Visible = false
+	payButton.Activated:Connect(payCart)
+	local clear = UiKit.cta(panel.footer, "ClearCart", Locale.t("shop.cart_clear"), "cream")
+	clearButton = clear.button
+	clearButton.AnchorPoint = Vector2.new(1, 0.5)
+	clearButton.Position = UDim2.fromScale(0.76, 0.5)
+	clearButton.Size = UDim2.new(0.2, 0, 0, UiKit.TOUCH_CTA)
+	clearButton.Visible = false
+	clearButton.Activated:Connect(function()
+		clearCart()
+		render()
+	end)
 
 	local sellAll = UiKit.cta(panel.footer, "SellAll", Locale.t("ui.sell_all"), "terra")
 	sellAllButton = sellAll.button

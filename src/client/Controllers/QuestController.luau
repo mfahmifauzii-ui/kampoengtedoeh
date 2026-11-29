@@ -639,7 +639,16 @@ local function buildLog()
 	content.Position = UDim2.fromOffset(0, UiKit.TOUCH + 8)
 	content.Size = UDim2.new(1, 0, 1, -(UiKit.TOUCH + 8))
 	content.Parent = shell.body
-	local left, right = UiKit.split(content, 0.46)
+	-- The unrolled scroll behind the list and the detail; its rolled ends need room, so the split sits inside it.
+	local inner = content
+	if UiKit.board(content, UiAssets.V2.PANEL_SCROLL, 0.17) then
+		inner = Instance.new("Frame")
+		inner.Name = "Inner"
+		inner.BackgroundTransparency = 1
+		inner.Parent = content
+		UiKit.inset(inner, 36, 14, 36, 14)
+	end
+	local left, right = UiKit.split(inner, 0.46)
 	logPanel = { gui = shell.gui, list = UiKit.scroll(left, "List"), detail = right }
 end
 

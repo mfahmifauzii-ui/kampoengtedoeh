@@ -14,6 +14,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Progression = require(ReplicatedStorage.Shared.Config.Progression)
+local UiAssets = require(ReplicatedStorage.Shared.Config.UiAssets)
 local Rewards = require(ReplicatedStorage.Shared.Config.Rewards)
 local Locale = require(ReplicatedStorage.Shared.Locale)
 local Net = require(ReplicatedStorage.Shared.Modules.Net)
@@ -450,7 +451,9 @@ local function openPanel()
 	content.Position = UDim2.fromOffset(0, UiKit.TOUCH + 8)
 	content.Size = UDim2.new(1, 0, 1, -(UiKit.TOUCH + 8))
 	content.Parent = sh.body
+	UiKit.board(content, UiAssets.V2.PANEL_FESTIVAL, 0.2)
 	list = UiKit.scroll(content, "List")
+	UiKit.inset(list, 16, 44, 16, 14)
 	sh.gui.Enabled = true
 	render()
 end

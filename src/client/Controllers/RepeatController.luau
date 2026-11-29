@@ -14,6 +14,7 @@ local FishConfig = require(ReplicatedStorage.Shared.Config.Fish)
 local Ranch = require(ReplicatedStorage.Shared.Config.Ranch)
 local Repeat = require(ReplicatedStorage.Shared.Config.Repeat)
 local Locale = require(ReplicatedStorage.Shared.Locale)
+local UiAssets = require(ReplicatedStorage.Shared.Config.UiAssets)
 local Net = require(ReplicatedStorage.Shared.Modules.Net)
 local State = require(script.Parent.Parent.State)
 local FeatureClient = require(script.Parent.Parent.FeatureClient)
@@ -407,7 +408,7 @@ end
 function RepeatController.Init()
 	panel = UiKit.v2Panel("RepeatPanel", Locale.t("ui.acara"), function()
 		panel.gui.Enabled = false
-	end)
+	end, UiAssets.V2.PANEL_FESTIVAL)
 end
 
 -- R2.3 (Quest M1 step 3 "Lihat Gerobak Kaget"): the Gerobak tab shown while the panel is open is the event "gerobak_view".

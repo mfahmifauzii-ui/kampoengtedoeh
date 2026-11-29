@@ -155,6 +155,15 @@ local function buildUi()
 	reelFrame.Visible = false
 	reelFrame.Parent = gui
 	darkBox(reelFrame, 18)
+	-- The water board (teak frame, bamboo rim, teal water) replaces the dark box once its picture exists.
+	if UiKit.board(reelFrame, UiAssets.V2.PANEL_WATER, 0.05) then
+		reelFrame.BackgroundTransparency = 1
+		for _, child in reelFrame:GetChildren() do
+			if child:IsA("UIStroke") or child:IsA("UICorner") then
+				child:Destroy()
+			end
+		end
+	end
 
 	-- The bamboo frame's hollow is x 3.3 .. 96.8 %, y 13.7 .. 86.3 % of the picture: the water track sits exactly inside it,
 	-- so no blue shows outside the bamboo.
