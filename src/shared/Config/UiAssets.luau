@@ -141,6 +141,7 @@ return {
 		PENNANT = { image = "rbxassetid://112227496747214", aspect = 1024 / 348 } :: Picture, -- red pennant tab hanging from a bamboo rod
 		TAB_FOLDER = { image = "rbxassetid://90630620655591", slice = Rect.new(120, 120, 904, 280), sliceScale = 0.1 } :: Skin, -- 1024 x 400, inactive folder tab (not wired yet)
 		PANEL_FESTIVAL = { image = "rbxassetid://133936629475652", slice = Rect.new(150, 150, 874, 397), sliceScale = 0.25 } :: Skin, -- 1024 x 547, event panel (not wired yet)
+		BUNTING = { image = "", aspect = 618 / 154 } :: Picture, -- one repeat of the flag string, tiled along the festival board (not stretched)
 	},
 
 	ICONS = {

@@ -26,3 +26,7 @@ Terpasang: REEL_ICON di tombol Tarik, BITE_BUBBLE saat ikan menggigit (belum dil
 ### Putaran 2 (2026-11-29)
 
 Id baru di `UiAssets.V2`: TAB_FOLDER 90630620655591 (tab tidak aktif, belum dipasang), PENNANT 112227496747214, DIALOG_BOX 103896472526907, NAME_PLATE 115847689816758, PANEL_FESTIVAL 133936629475652 (belum dipasang), PANEL_WATER 83685276364737 (belum dipasang). Terpasang: DIALOG_BOX + NAME_PLATE di `T1Dialog` (papan nama kayu terpisah, jarak ke teks 9 px), PENNANT di tab Acara (`UiKit.pennantTabs`). Dicek di Studio Play 844x390 lewat tes langsung (Show dan pennantTabs); panel Acara asli belum dibuka karena tombol hanya muncul saat event aktif.
+
+### Bendera festival (2026-11-29, tertunda)
+
+`ready/layout_bunting.png` (satu ulangan untaian, 618x154) dan `ready/layout_panel_festival2.png` (papan tanpa bendera) sudah diunggah, tapi publikasi Roblox masih `publishing` setelah >15 menit (publication a2dc1f75..., c11cdaf7..., ulang ea7f37c8..., 867435ce...). Kode `UiKit.board` sudah menyiapkan strip bendera ber-tile; `UiAssets.V2.BUNTING` kosong, dan `PANEL_FESTIVAL` masih id lama sampai kedua publikasi `ready`.

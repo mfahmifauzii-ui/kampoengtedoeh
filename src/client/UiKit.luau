@@ -3212,6 +3212,20 @@ function UiKit.board(parent: Instance, def: UiAssets.Skin, scale: number?): Imag
 	local image = attachSkin(parent :: GuiObject, copy)
 	if image then
 		image.Name = "Board"
+		local bunting = UiAssets.V2.BUNTING :: UiAssets.Picture
+		if def.image == UiAssets.V2.PANEL_FESTIVAL.image and bunting.image ~= "" then
+			-- The flags are a tiled strip of their own: stretched with the board they went blurry and squashed.
+			local strip = Instance.new("ImageLabel")
+			strip.Name = "Bunting"
+			strip.BackgroundTransparency = 1
+			strip.Image = bunting.image
+			strip.ScaleType = Enum.ScaleType.Tile
+			strip.TileSize = UDim2.fromOffset(26 * bunting.aspect, 26)
+			strip.Position = UDim2.fromOffset(14, 9)
+			strip.Size = UDim2.new(1, -28, 0, 26)
+			strip.ZIndex = 1
+			strip.Parent = parent
+		end
 	end
 	return image
 end
