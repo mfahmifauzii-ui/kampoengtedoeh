@@ -1,7 +1,7 @@
 # KAMPOENG TEDOEH — GUI Spec v1.0
 
 > Keputusan final K-nn ada di `02_Keputusan.md`. Status tiap tugas GUI ada di `06_Roadmap`.
-> **Mobile-first.** Baseline **812 × 375 pt (HP landscape)**, lalu tablet / PC. Layar uji wajib: 844×390, 667×375, 390×844 (portrait), 1920×1080.
+> **Mobile-first.** Baseline **812 × 375 pt (HP landscape)**, lalu tablet / PC. Layar uji wajib: 844×390, 667×375, 1920×1080. Game hanya landscape (K-167); portrait tidak diuji.
 > Ikon, animasi UI, suara UI: `04_Asset_Bible.md`.
 
 ---
@@ -133,7 +133,7 @@ Tombol HUD lain tetap: dock 58, Tombol Aksi 84. Jarak antar target ≥ 6 px. (Ge
 
 - Landscape HP (device 844 × 390, viewport 843 × 370), semua 9 ubin tampil: kisi 5 + 4 di kanan atas, ujung bawah ≈ 107 px. Tidak menutupi slot Aksi (slot tidak tampil saat tes, tetapi kisi berakhir jauh di atas tempat Aksi) dan tidak menutupi dock atau kartu pemain. Tinggi aman: lebih kecil dari 370 px. **Lulus.**
 - Tablet landscape (device 1366 × 1024, viewport 1364 × 1004): kisi di kanan atas, tidak bertumpuk dengan apa pun. **Lulus.**
-- Portrait: **BELUM DIUKUR.** Device simulator tidak memutar viewport di Studio ini (tetap 843 × 370 walau orientasi diset Portrait), dan StarterGui.ScreenOrientation = Sensor. Kode portrait ada (`placeItems`: kisi 3 kolom di bawah toggle, dua baris terlihat, baris ketiga dengan gulir, tidak melewati `DOCK_PORTRAIT_TOP` 184). Harus diukur di HP portrait nyata atau di simulator yang bisa diputar.
+- Portrait: **TIDAK DIDUKUNG (K-167).** Game dikunci landscape lewat `StarterGui.ScreenOrientation = LandscapeSensor`. Kode portrait ada, tidak diuji (`placeItems`: kisi 3 kolom di bawah toggle, dua baris terlihat, baris ketiga dengan gulir, tidak melewati `DOCK_PORTRAIT_TOP` 184). Harus diukur di HP portrait nyata atau di simulator yang bisa diputar.
 
 **Catatan ukuran:** HUD memakai `UIScale` 0.75 (`KT_Scale`). Ubin 50 px di kode tampil 37,5 px di layar; masih di atas `UiKit.TOUCH` (32 px). Angka dalam dokumen ini adalah ukuran di layar, kecuali disebut lain.
 
