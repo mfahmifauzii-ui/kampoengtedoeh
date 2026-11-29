@@ -122,7 +122,7 @@ Setelah generate: trim → potong 9-slice → upload ke Roblox → id ke `Config
 | U0 | Owner setuju plan ini. Catat K-nn | K-nn tertulis |
 | U1 | Style ForgeGUI + 3 sampel (shell, CTA, sel item) | Owner setuju tampilannya |
 | U2 | Generate sisa aset A → B → C sampai kredit habis; upload; id ke `UiAssets` | Semua id terisi atau kredit habis (dilaporkan) |
-| U3 | Token + komponen §3 di `UiKit`, dengan fallback flat. Satu layar contoh (Tas) | Selene 0 error, baseline 75, rojo exit 0, cek Studio 844×390 |
+| U3 ✔ | Token + komponen §3 di `UiKit`, dengan fallback flat. Satu layar contoh (Tas). Komponen yang belum dipakai layar mana pun (`listCard`, `progressBar`, `slider`, `segmented`, `cycler`, `settingRow`, `categoryCard`, `rewardDay`) dibuat bersama layarnya di U4 | Selene 0 error, baseline 75, rojo exit 0, cek Studio 844×390 |
 | U4 | Pindah layar satu per satu: Quest Log → Atur → Hadiah/Acara → Album → Toko → Skill → sisanya | Tiap layar dicek Studio, screenshot |
 | U5 | Kulit HUD (posisi tetap) | Cek Studio, tutorial sorot masih benar |
 | U6 | GUI Spec §2/§3/§5/§7 dan Roadmap diperbarui | Dokumen cocok dengan kode |

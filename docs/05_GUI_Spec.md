@@ -366,6 +366,15 @@ Catatan: rak Toko (`UiKit.thumb`) tidak berubah dan tetap model dulu.
 
 Komponen (Bab 7) dipakai ulang; tidak ada `Instance.new("Frame")` manual di controller untuk elemen yang ada komponennya.
 
+### 5.1 Shell v2 (K-175, mulai U3) — menggantikan Sheet satu per satu
+
+Gaya cozy bambu di kerangka The Forge (`docs/dev/UIKit_v2_Plan.md`, gambar di `docs/references/gui_v2/`). Layar yang sudah pindah: **Tas**. Layar lain tetap Sheet lama sampai dipindah (U4).
+
+- `UiKit.shell(name, title, navId, onClose)`: scrim 50 %, bingkai bambu ±94 % lebar, tinggi = area **di bawah topbar Roblox** (tap di pita topbar diambil Roblox), maks 1000 × 560 sebelum `KT_Scale`. Header satu baris: judul kiri, meta kanan (mis. "15 jenis barang"), tombol X blok terakota di kanan. Muncul dengan slide dari bawah.
+- **Nav bawah** di setiap shell: Tas · Koleksi · Quest · Hadiah · Toko · Atur. Tap = tutup layar ini, jalankan aksi tombol HUD yang sama. Tombol yang tersembunyi di HUD (gate) juga tersembunyi di nav.
+- Isi: `tabRow` (tab krem, aktif terakota) di atas, lalu `split` 58/42: grid atau daftar kiri, `detailPane` kanan (gambar, judul, chip kategori, 3 `statBox`, teks, satu `cta`).
+- Tas: tap sel = detail di kanan (Drawer tidak dipakai lagi di Tas). Umpan dan joran: CTA **Pakai** (terakota) atau **Dipakai** (hijau, nonaktif). Barang lain: Jumlah, Harga satu, Total, dan "Dijual di pedagang desa."
+
 ---
 
 ## 6. Layout per Fitur
@@ -456,7 +465,7 @@ K-73: baris Bantu tidak tampil selama `Config/Features.BANTU_ENABLED = false`. K
 
 | Panel | Bentuk | Perubahan kecil |
 |-------|--------|-----------------|
-| Tas | Sheet Grid + tab | Tab ✔ K-33 (`Semua · Bibit · Panen · Ikan · Olahan · Bahan · Umpan · Alat`, baris tab bisa digeser). Tap item = Drawer (info, kualitas, `Makan` untuk olahan). |
+| Tas | **Shell v2 (5.1)** + tab | Tab ✔ K-33 (`Semua · Bibit · Panen · Ikan · Olahan · Bahan · Umpan · Alat`). Grid 4 kolom kiri, detail kanan (K-175). `Makan` untuk olahan belum ada. |
 | Album | Sheet Grid + tab | Tab Hadiah pindah ke Hadiah › Koleksi. Header + bar %. |
 | Toko NPC | Sheet List + tradeRow | Panel ukuran standar + gulir (K-38). Foto NPC di ribbon. Bahan yang kurang ditampilkan. |
 | Toko Robux | productCard + tab samping | Tab sisi 32 px, aktif = hijau + teks krem. |
@@ -497,6 +506,7 @@ Pancing, Tarik, Pasang (bubu), Ambil (bubu), dan Panen Semua memakai **satu komp
 | `filterChips` |
 | `actionButton(iconKey, onPress)` |
 | `attachTip` (tekan lama / hover) |
+| v2 (K-175): `shell`, `setNavAction`, `tabRow`, `split`, `scroll`, `itemCell`, `detailPane`, `statBox`, `cta`; token `PAPER`, `PAPER_DEEP`, `TERRA`, `LEAF`, `SKY`, `PLUM`. Gambar di `UiAssets.V2`. Belum dibuat (menunggu layarnya di U4): `listCard`, `progressBar`, `slider`, `segmented`, `cycler`, `settingRow`, `categoryCard`, `rewardDay` |
 
 ---
 

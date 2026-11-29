@@ -46,6 +46,8 @@ UiKit.LAYER = {
 
 -- Every ScreenGui made by UiKit.panel, so other UI can ask "is a panel open?" (B-2 like button).
 local panelGuis: { ScreenGui } = {}
+-- GUI v2 bottom nav (K-175): HUD button name -> what that button does. Filled by UiKit.hudButton and UiKit.setNavAction.
+local navActions: { [string]: () -> () } = {}
 function UiKit.anyPanelOpen(): boolean
 	for _, gui in panelGuis do
 		if gui.Enabled then
@@ -2118,6 +2120,7 @@ end
 
 -- Same, and binds the tap. (Existing designed buttons are bound too.)
 function UiKit.hudButton(name: string, text: string, slot: number, onClick: () -> ())
+	navActions[name] = onClick
 	local hud = Players.LocalPlayer:WaitForChild("PlayerGui"):WaitForChild("HUD", 5)
 	if not hud then
 		return
@@ -2402,6 +2405,577 @@ function UiKit.autoScale()
 	end
 	onViewportChanged(update)
 	GuiService:GetPropertyChangedSignal("MenuIsOpen"):Connect(update) -- cheap re-sync after Roblox menu / rotation
+end
+
+-- GUI v2 (K-175, docs/dev/UIKit_v2_Plan.md) ------------------------------------------------------------------------------
+-- Cozy bamboo look on The Forge layout: one wide shell (header + X block, body, bottom nav), list or grid on the left and a
+-- detail pane on the right. Every piece draws a flat look first and swaps to its ForgeGUI image once that image has loaded.
+
+UiKit.PAPER = Color3.fromRGB(250, 240, 214) -- shell fill
+UiKit.PAPER_DEEP = Color3.fromRGB(240, 226, 190) -- detail pane, stat boxes
+UiKit.TERRA = Color3.fromRGB(196, 100, 64) -- main action, active tab, X block
+UiKit.LEAF = Color3.fromRGB(112, 160, 70) -- claim, done, ON
+UiKit.SKY = Color3.fromRGB(74, 140, 196) -- fish, water
+UiKit.PLUM = Color3.fromRGB(140, 96, 180) -- rare
+UiKit.SCRIM_ALPHA = 0.5 -- backdrop behind the shell
+UiKit.SHELL_MAX = Vector2.new(1000, 560) -- px before KT_Scale (GUI 5, Sheet Lebar)
+UiKit.SHELL_HEADER = 44 -- header band of the shell image at its sliceScale
+UiKit.NAV_HEIGHT = 36
+
+local V2 = UiAssets.V2
+
+-- The bottom nav (K-175). `button` = the HUD button whose action opens that screen; hidden while that button is hidden
+-- (feature gates), so the nav never offers a screen the HUD does not.
+UiKit.NAV = {
+	{ id = "tas", button = "BagButton", text = "ui.bag", icon = "tas" },
+	{ id = "koleksi", button = "BookButton", text = "ui.book", icon = "koleksi" },
+	{ id = "quest", button = "QuestButton", text = "ui.quest", icon = "pesanan" },
+	{ id = "hadiah", button = "RewardButton", text = "ui.rewards", icon = "bintang" },
+	{ id = "toko", button = "StoreButton", text = "ui.robux_store", icon = "toko" },
+	{ id = "atur", button = "SettingsButton", text = "ui.settings", icon = "atur" },
+}
+
+-- For HUD buttons bound with menuItem (not hudButton): tell the nav what the button does.
+function UiKit.setNavAction(buttonName: string, action: () -> ())
+	navActions[buttonName] = action
+end
+
+local function v2Text(parent: Instance, name: string, text: string, size: number, color: Color3): TextLabel
+	local label = Instance.new("TextLabel")
+	label.Name = name
+	label.BackgroundTransparency = 1
+	label.Font = UiKit.FONT
+	label.TextSize = size
+	label.TextColor3 = color
+	label.TextXAlignment = Enum.TextXAlignment.Left
+	label.TextTruncate = Enum.TextTruncate.AtEnd
+	label.Text = text
+	label.ZIndex = 2
+	label.Parent = parent
+	return label
+end
+
+-- Flat look first (fill + optional edge), the v2 image on top; once the image has loaded the flat look goes away.
+local function v2Skin(target: GuiObject, def: UiAssets.Skin, flat: Color3, radius: number, edge: Color3?): ImageLabel?
+	target.BackgroundColor3 = flat
+	target.BorderSizePixel = 0
+	corner(target, radius)
+	local border = if edge then stroke(target, edge, 2) else nil
+	return attachSkin(target, def, function()
+		target.BackgroundTransparency = 1
+		if border then
+			border.Enabled = false
+		end
+	end)
+end
+
+local CTA_KIND = {
+	terra = { skin = V2.CTA_TERRA, flat = UiKit.TERRA, text = UiKit.CREAM },
+	green = { skin = V2.CTA_GREEN, flat = UiKit.LEAF, text = UiKit.CREAM },
+	cream = { skin = V2.CTA_CREAM, flat = UiKit.CREAM, text = UiKit.INK_DARK },
+}
+
+export type Cta = { button: TextButton, setEnabled: (enabled: boolean) -> () }
+
+-- A pill button: "terra" = the one main action, "green" = claim / done, "cream" = secondary.
+function UiKit.cta(parent: Instance, name: string, text: string, kind: string?): Cta
+	local look = CTA_KIND[kind or "terra"] or CTA_KIND.terra
+	local button = Instance.new("TextButton")
+	button.Name = name
+	button.Text = ""
+	button.AutoButtonColor = false
+	button.Selectable = false
+	button.Size = UDim2.new(1, 0, 0, UiKit.TOUCH_CTA)
+	button.Parent = parent
+	local skin = v2Skin(button, look.skin, look.flat, UiKit.R_MD)
+	local caption = v2Text(button, "Caption", text, UiKit.TEXT_BODY, look.text)
+	caption.Size = UDim2.fromScale(1, 1)
+	caption.TextXAlignment = Enum.TextXAlignment.Center
+	caption.TextStrokeColor3 = Color3.fromRGB(70, 40, 14)
+	caption.TextStrokeTransparency = if look.text == UiKit.CREAM then 0.4 else 1
+	local enabled = true
+	button.Activated:Connect(function()
+		if enabled then
+			Sfx.play("ui_click", nil, 0.05)
+		end
+	end)
+	local function setEnabled(on: boolean)
+		enabled = on
+		button.Active = on
+		local fade = if on then 0 else 0.45
+		if skin then
+			skin.ImageTransparency = fade
+		end
+		caption.TextTransparency = fade
+	end
+	return { button = button, setEnabled = setEnabled }
+end
+
+export type Shell = { gui: ScreenGui, frame: Frame, title: TextLabel, meta: TextLabel, body: Frame }
+
+-- The v2 panel: scrim, bamboo shell (≈94 % of the safe area, max SHELL_MAX), title + meta on the header band, X block,
+-- body, and the bottom nav when `navId` names one of UiKit.NAV (that entry shows as active). Built once, shown with Enabled.
+function UiKit.shell(name: string, titleText: string, navId: string?, onClose: () -> ()): Shell
+	local gui = Instance.new("ScreenGui")
+	table.insert(panelGuis, gui)
+	gui.Name = name
+	gui.ResetOnSpawn = false
+	gui.DisplayOrder = UiKit.LAYER.PANEL
+	gui.Enabled = false
+	gui.IgnoreGuiInset = true
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+
+	local backdrop = Instance.new("TextButton")
+	backdrop.Name = "Backdrop"
+	backdrop.Text = ""
+	backdrop.AutoButtonColor = false
+	backdrop.BackgroundColor3 = UiKit.SHADE
+	backdrop.BackgroundTransparency = UiKit.SCRIM_ALPHA
+	backdrop.BorderSizePixel = 0
+	backdrop.Size = UDim2.fromScale(1, 1)
+	backdrop.Parent = gui
+	backdrop.Activated:Connect(onClose)
+
+	local frame = Instance.new("Frame")
+	frame.Name = "Shell"
+	frame.AnchorPoint = Vector2.new(0.5, 0.5)
+	frame.Position = UDim2.fromScale(0.5, 0.5)
+	frame.Active = true
+	frame.Parent = gui
+	v2Skin(frame, V2.SHELL, UiKit.PAPER, UiKit.R_LG, UiKit.BAMBOO)
+
+	local title = v2Text(frame, "Title", titleText, UiKit.TEXT_TITLE, UiKit.INK_DARK)
+	title.Position = UDim2.fromOffset(28, 8)
+	title.Size = UDim2.new(0.5, -28, 0, 30)
+
+	local meta = v2Text(frame, "Meta", "", UiKit.TEXT_SMALL, UiKit.BAMBOO_DARK)
+	meta.AnchorPoint = Vector2.new(1, 0)
+	meta.Position = UDim2.new(1, -70, 0, 8)
+	meta.Size = UDim2.new(0.4, 0, 0, 30)
+	meta.TextXAlignment = Enum.TextXAlignment.Right
+
+	-- X block: the terracotta image (drawn Fit) once loaded; a flat terracotta square with an X until then.
+	local close = Instance.new("TextButton")
+	close.Name = "Close"
+	close.AnchorPoint = Vector2.new(1, 0)
+	close.Position = UDim2.new(1, -14, 0, 4)
+	close.Size = UDim2.fromOffset(UiKit.TOUCH + 4, UiKit.TOUCH + 4)
+	close.AutoButtonColor = false
+	close.Selectable = false
+	close.BackgroundColor3 = UiKit.TERRA
+	close.Font = UiKit.FONT
+	close.TextSize = UiKit.TEXT_HEADING
+	close.TextColor3 = UiKit.CREAM
+	close.Text = "X"
+	close.ZIndex = 3
+	close.Parent = frame
+	corner(close, UiKit.R_SM)
+	local closeImage = attachSkin(close, V2.CLOSE :: any, function()
+		close.BackgroundTransparency = 1
+		close.TextTransparency = 1
+	end, true)
+	if closeImage then
+		closeImage.ZIndex = 4
+	end
+	close.Activated:Connect(function()
+		Sfx.play("ui_click", nil, 0.05)
+		onClose()
+	end)
+
+	local navHeight = if navId then UiKit.NAV_HEIGHT + 10 else 0
+	local body = Instance.new("Frame")
+	body.Name = "Body"
+	body.BackgroundTransparency = 1
+	body.Position = UDim2.fromOffset(24, UiKit.SHELL_HEADER + 6)
+	body.Size = UDim2.new(1, -48, 1, -(UiKit.SHELL_HEADER + 6 + navHeight + 22))
+	body.Parent = frame
+
+	if navId then
+		local nav = Instance.new("Frame")
+		nav.Name = "Nav"
+		nav.BackgroundTransparency = 1
+		nav.AnchorPoint = Vector2.new(0, 1)
+		nav.Position = UDim2.new(0, 24, 1, -18)
+		nav.Size = UDim2.new(1, -48, 0, UiKit.NAV_HEIGHT)
+		nav.Parent = frame
+		local layout = Instance.new("UIListLayout")
+		layout.FillDirection = Enum.FillDirection.Horizontal
+		layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+		layout.Padding = UDim.new(0, 6)
+		layout.SortOrder = Enum.SortOrder.LayoutOrder
+		layout.Parent = nav
+		local items: { [string]: TextButton } = {}
+		for order, def in UiKit.NAV do
+			local on = def.id == navId
+			local item = Instance.new("TextButton")
+			item.Name = `Nav_{def.id}`
+			item.LayoutOrder = order
+			item.Text = ""
+			item.AutoButtonColor = false
+			item.Selectable = false
+			item.Size = UDim2.new(1 / #UiKit.NAV, -6, 1, 0)
+			item.Parent = nav
+			v2Skin(item, if on then V2.TAB_ACTIVE else V2.NAV, if on then UiKit.TERRA else UiKit.BAMBOO, UiKit.R_MD)
+			local icon = UiKit.icon(item, def.icon, 22)
+			if icon then
+				icon.AnchorPoint = Vector2.new(0, 0.5)
+				icon.Position = UDim2.new(0, 8, 0.5, 0)
+				icon.ZIndex = 2
+			end
+			local label = v2Text(item, "Label", Locale.t(def.text), UiKit.TEXT_SMALL, UiKit.CREAM)
+			label.Position = UDim2.fromOffset(if icon then 32 else 8, 0)
+			label.Size = UDim2.new(1, if icon then -38 else -16, 1, 0)
+			label.TextXAlignment = if icon then Enum.TextXAlignment.Left else Enum.TextXAlignment.Center
+			label.TextStrokeColor3 = Color3.fromRGB(70, 40, 14)
+			label.TextStrokeTransparency = 0.3
+			items[def.id] = item
+			item.Activated:Connect(function()
+				local action = navActions[def.button]
+				if on or not action then
+					return
+				end
+				Sfx.play("ui_click", nil, 0.05)
+				onClose()
+				task.defer(action)
+			end)
+		end
+		-- Show only the screens the HUD offers right now (gates). Checked each time the shell opens.
+		gui:GetPropertyChangedSignal("Enabled"):Connect(function()
+			if not gui.Enabled then
+				return
+			end
+			local playerGui = Players.LocalPlayer:FindFirstChildOfClass("PlayerGui")
+			local hud = playerGui and playerGui:FindFirstChild("HUD")
+			for _, def in UiKit.NAV do
+				local source = hud and hud:FindFirstChild(def.button, true)
+				items[def.id].Visible = def.id == navId or (navActions[def.button] ~= nil and source ~= nil and (source :: GuiObject).Visible)
+			end
+		end)
+	end
+
+	-- Size from the safe area below the Roblox top bar (taps there go to Roblox, so nothing of ours may sit in that band),
+	-- divided by KT_Scale so the shell fills the same share of the screen at any UI scale.
+	local restY = 0.5
+	local function layout()
+		local scale = gui:FindFirstChild("KT_Scale")
+		local s = if scale and scale:IsA("UIScale") then scale.Scale else 1
+		local area = gui.AbsoluteSize
+		local top = GuiService:GetGuiInset().Y
+		local free = math.max(area.Y - top - 6, area.Y * 0.6)
+		frame.Size = UDim2.fromOffset(math.min(UiKit.SHELL_MAX.X, area.X * 0.94 / s), math.min(UiKit.SHELL_MAX.Y, free / s))
+		restY = if area.Y > 0 then (area.Y - free / 2 - 6) / area.Y else 0.5
+		if frame.Position.Y.Scale < 1 then
+			frame.Position = UDim2.fromScale(0.5, restY)
+		end
+	end
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
+	gui.ChildAdded:Connect(function(child)
+		if child:IsA("UIScale") then
+			child:GetPropertyChangedSignal("Scale"):Connect(layout)
+			layout()
+		end
+	end)
+
+	gui:GetPropertyChangedSignal("Enabled"):Connect(function()
+		if gui.Enabled then
+			layout()
+			frame.Position = UDim2.fromScale(0.5, 1.4)
+			TweenService:Create(frame, TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Position = UDim2.fromScale(0.5, restY) }):Play()
+		end
+	end)
+
+	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+	layout()
+	return { gui = gui, frame = frame, title = title, meta = meta, body = body }
+end
+
+export type TabRow = { frame: Frame, select: (id: string) -> () }
+
+-- Tabs for v2 screens: cream pills, the chosen one terracotta with cream words. Equal widths across the row.
+-- (paint, not select: a local named select shadows the builtin and trips selene's must_use.)
+function UiKit.tabRow(parent: Instance, defs: { { id: string, text: string } }, selected: string, onSelect: (id: string) -> ()): TabRow
+	local frame = Instance.new("Frame")
+	frame.Name = "TabRow"
+	frame.BackgroundTransparency = 1
+	frame.Size = UDim2.new(1, 0, 0, UiKit.TOUCH)
+	frame.Parent = parent
+	local layout = Instance.new("UIListLayout")
+	layout.FillDirection = Enum.FillDirection.Horizontal
+	layout.Padding = UDim.new(0, 6)
+	layout.SortOrder = Enum.SortOrder.LayoutOrder
+	layout.Parent = frame
+	local parts: { [string]: { button: TextButton, skin: ImageLabel?, label: TextLabel } } = {}
+	local function paint(id: string)
+		for tabId, part in parts do
+			local on = tabId == id
+			local def = if on then V2.TAB_ACTIVE else V2.TAB
+			if part.skin then
+				part.skin.Image = def.image
+				part.skin.SliceCenter = def.slice
+				part.skin.SliceScale = def.sliceScale
+			end
+			part.button.BackgroundColor3 = if on then UiKit.TERRA else UiKit.CREAM
+			part.label.TextColor3 = if on then UiKit.CREAM else UiKit.INK_DARK
+			part.label.TextStrokeTransparency = if on then 0.4 else 1
+		end
+	end
+	for order, def in defs do
+		local button = Instance.new("TextButton")
+		button.Name = `Tab_{def.id}`
+		button.LayoutOrder = order
+		button.Text = ""
+		button.AutoButtonColor = false
+		button.Selectable = false
+		button.Size = UDim2.new(1 / #defs, -6 * (#defs - 1) / #defs, 1, 0)
+		button.Parent = frame
+		local skin = v2Skin(button, V2.TAB, UiKit.CREAM, UiKit.R_MD, UiKit.BAMBOO)
+		local label = v2Text(button, "Label", def.text, UiKit.TEXT_SMALL, UiKit.INK_DARK)
+		label.Size = UDim2.fromScale(1, 1)
+		label.TextXAlignment = Enum.TextXAlignment.Center
+		label.TextStrokeColor3 = Color3.fromRGB(70, 40, 14)
+		parts[def.id] = { button = button, skin = skin, label = label }
+		button.Activated:Connect(function()
+			Sfx.play("ui_click", nil, 0.05)
+			paint(def.id)
+			onSelect(def.id)
+		end)
+	end
+	paint(selected)
+	return { frame = frame, select = paint }
+end
+
+-- Two columns (The Forge layout): list or grid on the left, detail on the right.
+function UiKit.split(parent: Instance, leftShare: number): (Frame, Frame)
+	local left = Instance.new("Frame")
+	left.Name = "Left"
+	left.BackgroundTransparency = 1
+	left.Size = UDim2.new(leftShare, -6, 1, 0)
+	left.Parent = parent
+	local right = Instance.new("Frame")
+	right.Name = "Right"
+	right.BackgroundTransparency = 1
+	right.AnchorPoint = Vector2.new(1, 0)
+	right.Position = UDim2.fromScale(1, 0)
+	right.Size = UDim2.new(1 - leftShare, -6, 1, 0)
+	right.Parent = parent
+	return left, right
+end
+
+-- A vertical scroll area for a grid or list inside a v2 column.
+function UiKit.scroll(parent: Instance, name: string): ScrollingFrame
+	local list = Instance.new("ScrollingFrame")
+	list.Name = name
+	list.BackgroundTransparency = 1
+	list.BorderSizePixel = 0
+	list.Size = UDim2.fromScale(1, 1)
+	list.CanvasSize = UDim2.new()
+	list.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	list.ScrollBarThickness = 4
+	list.ScrollBarImageColor3 = UiKit.BAMBOO_DARK
+	list.ScrollingDirection = Enum.ScrollingDirection.Y
+	list.Parent = parent
+	local pad = Instance.new("UIPadding")
+	pad.PaddingTop, pad.PaddingBottom, pad.PaddingRight = UDim.new(0, 2), UDim.new(0, 8), UDim.new(0, 8)
+	pad.Parent = list
+	local layout = Instance.new("UIListLayout")
+	layout.Padding = UDim.new(0, 6)
+	layout.SortOrder = Enum.SortOrder.LayoutOrder
+	layout.Parent = list
+	return list
+end
+
+export type ItemCellDef = {
+	name: string,
+	badge: string?, -- "×3" bottom-right
+	accent: Color3?, -- category / rarity: the badge colour
+	thumbKey: string?,
+	icon: string?,
+	cropId: string?,
+	selected: boolean?,
+}
+
+-- One bag-style cell (The Forge stash): name on top, picture in the middle, count badge bottom-right, terracotta ring when
+-- selected.
+function UiKit.itemCell(grid: Instance, order: number, def: ItemCellDef): TextButton
+	local cell = Instance.new("TextButton")
+	cell.Name = "ItemCell"
+	cell.LayoutOrder = order
+	cell.Text = ""
+	cell.AutoButtonColor = false
+	cell.Selectable = false
+	cell.Parent = grid
+	v2Skin(cell, V2.ITEM_CELL, UiKit.ROW, UiKit.R_MD, Color3.fromRGB(222, 200, 154))
+	if def.selected then
+		-- Its own frame: the cell already has a UIStroke (the flat edge), and an object shows only one.
+		local ring = Instance.new("Frame")
+		ring.Name = "Selected"
+		ring.BackgroundTransparency = 1
+		ring.Size = UDim2.fromScale(1, 1)
+		ring.ZIndex = 3
+		ring.Parent = cell
+		corner(ring, UiKit.R_MD)
+		stroke(ring, UiKit.TERRA, 3)
+	end
+	local name = v2Text(cell, "Name", def.name, UiKit.TEXT_CAPTION, UiKit.INK_DARK)
+	name.Position = UDim2.fromOffset(8, 6)
+	name.Size = UDim2.new(1, -16, 0, 14)
+	name.TextXAlignment = Enum.TextXAlignment.Center
+	local picture = Instance.new("Frame")
+	picture.Name = "Picture"
+	picture.BackgroundTransparency = 1
+	picture.AnchorPoint = Vector2.new(0.5, 0.5)
+	picture.Position = UDim2.new(0.5, 0, 0.5, 4)
+	picture.Size = UDim2.fromScale(0.5, 0.5)
+	picture.ZIndex = 2
+	picture.Parent = cell
+	local ratio = Instance.new("UIAspectRatioConstraint")
+	ratio.Parent = picture
+	UiKit.itemPicture(picture, def.thumbKey or def.name, def.icon, def.cropId, def.name, 36)
+	if def.badge then
+		local badge = v2Text(cell, "Badge", def.badge, UiKit.TEXT_CAPTION, UiKit.CREAM)
+		badge.AnchorPoint = Vector2.new(1, 1)
+		badge.Position = UDim2.new(1, -6, 1, -6)
+		badge.Size = UDim2.fromOffset(0, 18)
+		badge.AutomaticSize = Enum.AutomaticSize.X
+		badge.BackgroundTransparency = 0
+		badge.BackgroundColor3 = def.accent or UiKit.BAMBOO_DARK
+		badge.ZIndex = 3
+		corner(badge, 9)
+		local pad = Instance.new("UIPadding")
+		pad.PaddingLeft, pad.PaddingRight = UDim.new(0, 6), UDim.new(0, 6)
+		pad.Parent = badge
+	end
+	return cell
+end
+
+-- A small labelled value (PROGRESS / FROM / TYPE boxes in The Forge): coloured stripe on the left, label above, value below.
+function UiKit.statBox(parent: Instance, label: string, value: string, color: Color3?): Frame
+	local box = Instance.new("Frame")
+	box.Name = "StatBox"
+	box.Parent = parent
+	v2Skin(box, V2.STAT_BOX, UiKit.PAPER_DEEP, UiKit.R_SM)
+	local stripe = Instance.new("Frame")
+	stripe.Name = "Stripe"
+	stripe.BorderSizePixel = 0
+	stripe.BackgroundColor3 = color or UiKit.BAMBOO
+	stripe.Position = UDim2.fromOffset(6, 6)
+	stripe.Size = UDim2.new(0, 4, 1, -12)
+	stripe.ZIndex = 2
+	stripe.Parent = box
+	corner(stripe, 2)
+	local top = v2Text(box, "Label", label, UiKit.TEXT_CAPTION, UiKit.BAMBOO_DARK)
+	top.Position = UDim2.fromOffset(16, 3)
+	top.Size = UDim2.new(1, -20, 0.5, -2)
+	local bottom = v2Text(box, "Value", value, UiKit.TEXT_SMALL, UiKit.INK_DARK)
+	bottom.Position = UDim2.new(0, 16, 0.5, -1)
+	bottom.Size = UDim2.new(1, -20, 0.5, -2)
+	return box
+end
+
+export type DetailDef = {
+	title: string,
+	chip: string?, -- small tag under the title (category, rarity)
+	chipColor: Color3?,
+	thumbKey: string?,
+	icon: string?,
+	cropId: string?,
+	stats: { { label: string, value: string, color: Color3? } }?, -- up to 3 boxes in one row
+	text: string?, -- description / hint
+	cta: { text: string, kind: string?, enabled: boolean?, onClick: () -> () }?,
+}
+
+-- The right-hand detail pane: picture + title + chip, a row of stat boxes, a description, and one action at the bottom.
+-- `def == nil` shows `emptyText` in the middle instead.
+function UiKit.detailPane(parent: Instance, def: DetailDef?, emptyText: string?): Frame
+	local pane = Instance.new("Frame")
+	pane.Name = "Detail"
+	pane.Size = UDim2.fromScale(1, 1)
+	pane.Parent = parent
+	v2Skin(pane, V2.DETAIL, UiKit.PAPER_DEEP, UiKit.R_MD, UiKit.BAMBOO)
+	local inner = Instance.new("Frame")
+	inner.Name = "Inner"
+	inner.BackgroundTransparency = 1
+	inner.Position = UDim2.fromOffset(18, 16)
+	inner.Size = UDim2.new(1, -36, 1, -32)
+	inner.ZIndex = 2
+	inner.Parent = pane
+	if not def then
+		local hint = v2Text(inner, "Empty", emptyText or "", UiKit.TEXT_SMALL, UiKit.BAMBOO_DARK)
+		hint.Size = UDim2.fromScale(1, 1)
+		hint.TextWrapped = true
+		hint.TextXAlignment = Enum.TextXAlignment.Center
+		return pane
+	end
+	local picture = Instance.new("Frame")
+	picture.Name = "Picture"
+	picture.BackgroundColor3 = UiKit.CREAM
+	picture.Size = UDim2.fromOffset(64, 64)
+	picture.ZIndex = 2
+	picture.Parent = inner
+	corner(picture, UiKit.R_MD)
+	stroke(picture, Color3.fromRGB(222, 200, 154), 1.5)
+	UiKit.itemPicture(picture, def.thumbKey or def.title, def.icon, def.cropId, def.title, 48)
+	local title = v2Text(inner, "Title", def.title, UiKit.TEXT_HEADING, UiKit.INK_DARK)
+	title.Position = UDim2.fromOffset(76, 4)
+	title.Size = UDim2.new(1, -76, 0, 24)
+	if def.chip then
+		local chip = v2Text(inner, "Chip", def.chip, UiKit.TEXT_CAPTION, UiKit.CREAM)
+		chip.Position = UDim2.fromOffset(76, 34)
+		chip.Size = UDim2.fromOffset(0, 20)
+		chip.AutomaticSize = Enum.AutomaticSize.X
+		chip.BackgroundTransparency = 0
+		chip.BackgroundColor3 = def.chipColor or UiKit.BAMBOO_DARK
+		corner(chip, UiKit.R_SM)
+		local pad = Instance.new("UIPadding")
+		pad.PaddingLeft, pad.PaddingRight = UDim.new(0, 8), UDim.new(0, 8)
+		pad.Parent = chip
+	end
+	local y = 74
+	if def.stats and #def.stats > 0 then
+		local row = Instance.new("Frame")
+		row.Name = "Stats"
+		row.BackgroundTransparency = 1
+		row.Position = UDim2.fromOffset(0, y)
+		row.Size = UDim2.new(1, 0, 0, 40)
+		row.ZIndex = 2
+		row.Parent = inner
+		local layout = Instance.new("UIListLayout")
+		layout.FillDirection = Enum.FillDirection.Horizontal
+		layout.Padding = UDim.new(0, 6)
+		layout.Parent = row
+		local count = math.min(#def.stats, 3)
+		for index = 1, count do
+			local stat = def.stats[index]
+			local box = UiKit.statBox(row, stat.label, stat.value, stat.color)
+			box.LayoutOrder = index
+			box.Size = UDim2.new(1 / count, -6 * (count - 1) / count, 1, 0)
+		end
+		y += 48
+	end
+	local ctaHeight = if def.cta then UiKit.TOUCH_CTA + 8 else 0
+	if def.text then
+		local text = v2Text(inner, "Text", def.text, UiKit.TEXT_SMALL, UiKit.TEXT)
+		text.Position = UDim2.fromOffset(0, y)
+		text.Size = UDim2.new(1, 0, 1, -(y + ctaHeight))
+		text.TextWrapped = true
+		text.TextTruncate = Enum.TextTruncate.None
+		text.TextYAlignment = Enum.TextYAlignment.Top
+	end
+	if def.cta then
+		local action = UiKit.cta(inner, "Action", def.cta.text, def.cta.kind)
+		action.button.AnchorPoint = Vector2.new(0, 1)
+		action.button.Position = UDim2.fromScale(0, 1)
+		action.button.ZIndex = 2
+		local enabled = def.cta.enabled ~= false
+		action.setEnabled(enabled)
+		local onClick = def.cta.onClick
+		action.button.Activated:Connect(function()
+			if enabled then
+				onClick()
+			end
+		end)
+	end
+	return pane
 end
 
 return UiKit

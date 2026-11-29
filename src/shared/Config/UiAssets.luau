@@ -95,15 +95,15 @@ return {
 	-- sliceScale = on-screen border px / source inset px. Neutral pieces (ITEM_CELL, LIST_CARD stripe, STAT_BOX stripe)
 	-- are meant to be tinted by ImageColor3.
 	V2 = {
-		SHELL = { image = "rbxassetid://110269788014059", slice = Rect.new(130, 146, 894, 456), sliceScale = 0.22 } :: Skin, -- 1024 x 586, header band in the top row
-		DETAIL = { image = "rbxassetid://123396829549795", slice = Rect.new(111, 111, 640, 913), sliceScale = 0.16 } :: Skin, -- 751 x 1024
+		SHELL = { image = "rbxassetid://110269788014059", slice = Rect.new(130, 146, 894, 456), sliceScale = 0.3 } :: Skin, -- 1024 x 586, header band in the top row (44 px on screen)
+		DETAIL = { image = "rbxassetid://123396829549795", slice = Rect.new(111, 151, 640, 913), sliceScale = 0.16 } :: Skin, -- 751 x 1024
 		CTA_TERRA = { image = "rbxassetid://117422105007644", slice = Rect.new(66, 66, 958, 209), sliceScale = 0.18 } :: Skin, -- 1024 x 275, main action
 		CTA_GREEN = { image = "rbxassetid://110727524141880", slice = Rect.new(59, 59, 965, 236), sliceScale = 0.2 } :: Skin, -- 1024 x 295, claim / done
 		CTA_CREAM = { image = "rbxassetid://112413573017641", slice = Rect.new(74, 74, 950, 264), sliceScale = 0.16 } :: Skin, -- 1024 x 338, secondary
 		TAB = { image = "rbxassetid://135750312078977", slice = Rect.new(53, 53, 971, 223), sliceScale = 0.15 } :: Skin, -- 1024 x 276
 		TAB_ACTIVE = { image = "rbxassetid://122202778420425", slice = Rect.new(61, 61, 963, 253), sliceScale = 0.13 } :: Skin, -- 1024 x 314
 		NAV = { image = "rbxassetid://77566758733189", slice = Rect.new(72, 72, 952, 214), sliceScale = 0.17 } :: Skin, -- 1024 x 286, bottom nav plank
-		ITEM_CELL = { image = "rbxassetid://113932115793133", slice = Rect.new(55, 55, 904, 921), sliceScale = 0.18 } :: Skin, -- 959 x 976, border tinted by rarity
+		ITEM_CELL = { image = "rbxassetid://113932115793133", slice = Rect.new(130, 130, 829, 846), sliceScale = 0.09 } :: Skin, -- 959 x 976, border tinted by rarity
 		LIST_CARD = { image = "rbxassetid://138167147600294", slice = Rect.new(53, 53, 971, 241), sliceScale = 0.19 } :: Skin, -- 1024 x 294, left stripe tinted
 		STAT_BOX = { image = "rbxassetid://90420981232815", slice = Rect.new(179, 179, 845, 217), sliceScale = 0.09 } :: Skin, -- 1024 x 396, left stripe tinted
 		DAY_CARD = { image = "rbxassetid://114589093327231", slice = Rect.new(191, 191, 547, 833), sliceScale = 0.16 } :: Skin, -- 738 x 1024, header strip on top

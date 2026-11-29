@@ -17,7 +17,12 @@ ROOT = Path(__file__).resolve().parent.parent / "assets" / "gui" / "v2"
 FIT = {"close_x", "slider_knob"}  # drawn whole (ScaleType Fit), no slice
 MARGIN = 4
 TOL = 28
-EXTRA = {"shell_panel": (0, 16, 0, 0)}  # header band's lower bamboo pole sits on the measured line; keep it in the top row
+# Pieces whose decoration sits past the measured border (it would stretch across the centre), checked in Studio:
+EXTRA = {
+    "shell_panel": (0, 16, 0, 0),  # header band's lower bamboo pole sits on the measured line; keep it in the top row
+    "item_cell": (75, 75, 75, 75),  # corner knots sit inside the white rim
+    "detail_pane": (0, 40, 0, 0),  # the leaf at the top-right corner hangs below the top border
+}
 
 
 def near(a, b):

@@ -17,7 +17,11 @@ local player = Players.LocalPlayer
 
 local InventoryController = {}
 
-local panel: UiKit.Panel
+-- GUI v2 (K-175): shell with category tabs on top, item grid on the left, detail of the selected item on the right.
+local shell: UiKit.Shell
+local gridHost: ScrollingFrame
+local detailHost: Frame
+local selectedKey: string? = nil -- item id, "rod:<id>" or "skin:<id>" shown in the detail pane
 
 local TABS = {
 	{ id = "all", text = "Semua" },
@@ -29,9 +33,7 @@ local TABS = {
 	{ id = "bait", text = "Umpan" }, -- F-1: bait (Pelet, Cacing, Jangkrik, Udang Kecil) has its own tab
 	{ id = "tool", text = "Alat" },
 }
-local TAB_HEIGHT = UiKit.TOUCH -- a tab is a standard touch target (32 px, GUI doc 4.4)
 local selectedTab = "all"
-local drawerItem: string? = nil -- C1 (K-55): the rod ("rod:<id>") or the bait whose drawer is open
 
 -- Category of an item: seeds (bibit), crops (panen), fish, bait (umpan), everything else (tools).
 local function categoryOf(itemId: string, info: any): string
@@ -80,136 +82,184 @@ local function ownedRodIds(snapshot: any): { string }
 	return list
 end
 
--- C1 (K-55): the drawer of a rod or bait, one row at the top of the Tas: its name, whether it is in use, and the Pakai button.
-local function drawerRow(snapshot: any)
-	if not drawerItem then
-		return
+local function tabText(id: string): string
+	for _, tab in TABS do
+		if tab.id == id then
+			return tab.text
+		end
 	end
-	local isRod = string.sub(drawerItem, 1, 4) == "rod:"
-	local id = if isRod then string.sub(drawerItem, 5) else drawerItem
-	local stillHas = if isRod then snapshot.ownedRods ~= nil and snapshot.ownedRods[id] == true else (snapshot.items ~= nil and (snapshot.items[id] or 0) > 0)
-	if not stillHas then
-		drawerItem = nil
-		return
-	end
-	local using = if isRod then snapshot.rod == id else snapshot.equippedBait == id
-	UiKit.row(panel.list, 1, Locale.t(if isRod then `rod.{id}` else `item.{id}`),
-		if using then Locale.t("tas.dipakai_now") else Locale.t("tas.pakai_hint"),
-		if using then nil else Locale.t("tas.pakai"), true,
-		if using then nil else function()
-			if isRod then
-				Net.Send("ShopEquipRod", id)
-			else
-				Net.Send("EquipBait", id)
-			end
-			drawerItem = nil
-		end)
+	return ""
 end
 
-local function render()
-	if not panel.gui.Enabled then
-		return
-	end
-	local snapshot = State.current
-	UiKit.clear(panel.list)
-	if not snapshot then
-		return
-	end
+-- One entry of the grid. key = item id, "rod:<id>" or "skin:<id>".
+type Entry = { key: string, name: string, badge: string?, accent: Color3, icon: string, cropId: string?, thumbKey: string? }
 
+local function entriesOf(snapshot: any): { Entry }
 	local ids = {}
 	for itemId in snapshot.items do
 		table.insert(ids, itemId)
 	end
 	Items.sortIds(ids)
-
-	-- Category tabs (6 in one row: Semua, Bibit, Panen, Ikan, Alat, Umpan). UiKit.tabs shares the row width between the tabs,
-	-- so each tab gets the same share and its label is not cut at the edge (F-1).
-	local tabs = UiKit.tabs(panel.list, TABS, selectedTab, function(id)
-		selectedTab = id
-		render()
-	end)
-	tabs.frame.LayoutOrder = 0
-	tabs.frame.Size = UDim2.new(1, 0, 0, TAB_HEIGHT)
-	local shown = {}
+	local list: { Entry } = {}
 	for _, itemId in ids do
 		local info = Items.info(itemId)
 		if info and (selectedTab == "all" or categoryOf(itemId, info) == selectedTab) then
-			table.insert(shown, itemId)
-		end
-	end
-	ids = shown
-	local rodIds: { string } = if selectedTab == "all" or selectedTab == "tool" then ownedRodIds(snapshot) else {}
-	if #ids == 0 and #rodIds == 0 then
-		UiKit.header(panel.list, Locale.t("ui.empty"), 1)
-		return
-	end
-
-	-- A grid, 5 per row: the picture says what it is (crops show their own 3D model), the badge says how many, the gold chip what
-	-- the stack is worth. Category colour on the cell's top edge: green plants, blue fish, terracotta tools and bait.
-	drawerRow(snapshot)
-	local grid = UiKit.grid(panel.list, 2, 5, 96)
-	for order, itemId in ids do
-		local info = Items.info(itemId)
-		local count = snapshot.items[itemId]
-		if info then
 			-- Icon by category, never a specific icon for another category. A harvest (Kualitas) uses its crop's model
 			-- and the harvest icon; bait and anything without its own icon uses the generic bag icon (Tas).
 			local isCrop = info.kind == "crop"
 			local isFish = info.kind == "fish"
 			local isSeed = info.kind == "seed"
 			local variant = if isCrop then Items.cropVariant(itemId) else nil
-			local cropId: string? = if isCrop then (if variant then variant.crop.id else itemId) elseif isSeed then itemId:gsub("^seed_", "") else nil
-			local icon = if isFish then "ikan" elseif isSeed then "bibit" elseif isCrop then "panen" else "tas"
-			local cellButton = UiKit.cell(grid, order, {
+			table.insert(list, {
+				key = itemId,
 				name = Items.displayName(info),
-				badge = if info.kind == "bait" and snapshot.equippedBait == itemId then Locale.t("tas.dipakai") else `×{count}`,
+				badge = if info.kind == "bait" and snapshot.equippedBait == itemId then Locale.t("tas.dipakai") else `×{snapshot.items[itemId]}`,
 				accent = if isFish then UiKit.CAT.fish elseif isCrop or isSeed then UiKit.CAT.crop else UiKit.CAT.tool,
-				cropId = cropId,
+				cropId = if isCrop then (if variant then variant.crop.id else itemId) elseif isSeed then (itemId:gsub("^seed_", "")) else nil,
 				thumbKey = itemId, -- K-122: THUMBS by item id first (GUI 4.12)
-				icon = icon,
-				price = if info.sellPrice then Locale.formatNumber(info.sellPrice * count) else nil,
+				icon = if isFish then "ikan" elseif isSeed then "bibit" elseif isCrop then "panen" else "tas",
 			})
-			if info.kind == "bait" then
-				cellButton.Activated:Connect(function()
-					drawerItem = itemId
-					render()
-				end)
-			end
 		end
 	end
-	-- K-62: kosmetik milik pemain, hanya baris (tanpa Pakai).
-	local skinIds: { string } = if selectedTab == "all" or selectedTab == "tool" then ownedSkinIds(snapshot) else {}
-	for index, skinId in skinIds do
-		UiKit.cell(grid, #ids + index, {
-			name = Locale.t(`skin.{skinId}`),
-			badge = Locale.t("skin.badge"),
-			accent = UiKit.CAT.tool,
-			icon = "bintang",
-		})
+	if selectedTab == "all" or selectedTab == "tool" then
+		-- K-62: kosmetik milik pemain (tanpa Pakai).
+		for _, skinId in ownedSkinIds(snapshot) do
+			table.insert(list, { key = `skin:{skinId}`, name = Locale.t(`skin.{skinId}`), badge = Locale.t("skin.badge"), accent = UiKit.CAT.tool, icon = "bintang" })
+		end
+		-- C1 (K-55): every owned rod is in Alat (and Semua); the equipped one shows "Dipakai".
+		for _, rodId in ownedRodIds(snapshot) do
+			table.insert(list, {
+				key = `rod:{rodId}`,
+				name = Locale.t(`rod.{rodId}`),
+				badge = if snapshot.rod == rodId then Locale.t("tas.dipakai") else nil,
+				accent = UiKit.CAT.tool,
+				icon = "pancing",
+			})
+		end
 	end
-	-- C1 (K-55): every owned rod is in Alat (and Semua). The equipped one shows "Dipakai"; a tap opens the drawer with Pakai.
-	for index, rodId in rodIds do
+	return list
+end
+
+-- The right-hand detail of the selected entry (GUI v2, K-175). Rods and bait get Pakai (C1, K-55); the rest says where it sells.
+local function detailOf(snapshot: any, entry: Entry): UiKit.DetailDef
+	local def: UiKit.DetailDef = {
+		title = entry.name,
+		chipColor = entry.accent,
+		icon = entry.icon,
+		cropId = entry.cropId,
+		thumbKey = entry.thumbKey,
+	}
+	if string.sub(entry.key, 1, 4) == "rod:" then
+		local rodId = string.sub(entry.key, 5)
 		local using = snapshot.rod == rodId
-		local cellButton = UiKit.cell(grid, #ids + #skinIds + index, {
-			name = Locale.t(`rod.{rodId}`),
-			badge = if using then Locale.t("tas.dipakai") else nil,
-			accent = UiKit.CAT.tool,
-			icon = "pancing",
+		def.chip = tabText("tool")
+		def.text = if using then Locale.t("tas.dipakai_now") else Locale.t("tas.pakai_hint")
+		def.cta = {
+			text = if using then Locale.t("tas.dipakai") else Locale.t("tas.pakai"),
+			kind = if using then "green" else "terra",
+			enabled = not using,
+			onClick = function()
+				Net.Send("ShopEquipRod", rodId)
+			end,
+		}
+		return def
+	end
+	if string.sub(entry.key, 1, 5) == "skin:" then
+		def.chip = tabText("tool")
+		def.text = Locale.t("skin.badge")
+		return def
+	end
+	local info = Items.info(entry.key)
+	local count = snapshot.items[entry.key] or 0
+	def.chip = tabText(categoryOf(entry.key, info))
+	local price = info.sellPrice
+	def.stats = {
+		{ label = Locale.t("tas.jumlah"), value = `×{count}`, color = entry.accent },
+		{ label = Locale.t("tas.harga"), value = if price then Locale.t("farm.buy_price", { n = Locale.formatNumber(price) }) else "-", color = UiKit.CAT.gold },
+		{ label = Locale.t("tas.total"), value = if price then Locale.t("farm.buy_price", { n = Locale.formatNumber(price * count) }) else "-", color = UiKit.CAT.gold },
+	}
+	if info.kind == "bait" then
+		local using = snapshot.equippedBait == entry.key
+		def.text = if using then Locale.t("tas.dipakai_now") else Locale.t("tas.pakai_hint")
+		def.cta = {
+			text = if using then Locale.t("tas.dipakai") else Locale.t("tas.pakai"),
+			kind = if using then "green" else "terra",
+			enabled = not using,
+			onClick = function()
+				Net.Send("EquipBait", entry.key)
+			end,
+		}
+	else
+		def.text = Locale.t("tas.sell_hint")
+	end
+	return def
+end
+
+local function render()
+	if not shell.gui.Enabled then
+		return
+	end
+	local snapshot = State.current
+	for _, child in gridHost:GetChildren() do
+		if child:IsA("GuiObject") then
+			child:Destroy()
+		end
+	end
+	for _, child in detailHost:GetChildren() do
+		child:Destroy()
+	end
+	if not snapshot then
+		return
+	end
+	local kinds = 0
+	for _ in snapshot.items do
+		kinds += 1
+	end
+	shell.meta.Text = Locale.t("tas.kinds", { n = kinds })
+
+	local entries = entriesOf(snapshot)
+	local selected: Entry? = nil
+	for _, entry in entries do
+		if entry.key == selectedKey then
+			selected = entry
+		end
+	end
+	if not selected then
+		selected = entries[1]
+		selectedKey = if selected then selected.key else nil
+	end
+	if #entries == 0 then
+		UiKit.detailPane(detailHost, nil, Locale.t("ui.empty"))
+		return
+	end
+
+	-- A grid, 4 per row (The Forge stash): name, picture (crops show their own 3D model), count badge in the category colour.
+	local grid = UiKit.grid(gridHost, 1, 4, 96)
+	for order, entry in entries do
+		local cell = UiKit.itemCell(grid, order, {
+			name = entry.name,
+			badge = entry.badge,
+			accent = entry.accent,
+			thumbKey = entry.thumbKey,
+			icon = entry.icon,
+			cropId = entry.cropId,
+			selected = entry.key == selectedKey,
 		})
-		cellButton.Activated:Connect(function()
-			drawerItem = `rod:{rodId}`
+		cell.Activated:Connect(function()
+			selectedKey = entry.key
 			render()
 		end)
 	end
+	UiKit.detailPane(detailHost, if selected then detailOf(snapshot, selected) else nil, Locale.t("tas.pick"))
 end
 
 function InventoryController.Open()
-	panel.gui.Enabled = true
+	shell.gui.Enabled = true
 	render()
 end
 
 function InventoryController.Close()
-	panel.gui.Enabled = false
+	shell.gui.Enabled = false
 end
 
 local function hookBagButton()
@@ -218,20 +268,37 @@ local function hookBagButton()
 	if not hud then
 		return
 	end
+	local function toggle()
+		if shell.gui.Enabled then
+			InventoryController.Close()
+		else
+			InventoryController.Open()
+		end
+	end
+	UiKit.setNavAction("BagButton", toggle)
 	local button = UiKit.menuItem(hud, "BagButton", Locale.t("ui.bag"), 1)
 	if button then
-		button.Activated:Connect(function()
-			if panel.gui.Enabled then
-				InventoryController.Close()
-			else
-				InventoryController.Open()
-			end
-		end)
+		button.Activated:Connect(toggle)
 	end
 end
 
 function InventoryController.Init()
-	panel = UiKit.panel("InventoryPanel", Locale.t("ui.bag"), InventoryController.Close)
+	shell = UiKit.shell("InventoryPanel", Locale.t("ui.bag"), "tas", InventoryController.Close)
+	local tabs = UiKit.tabRow(shell.body, TABS, selectedTab, function(id)
+		selectedTab = id
+		selectedKey = nil
+		render()
+	end)
+	tabs.frame.Position = UDim2.fromOffset(0, 0)
+	local content = Instance.new("Frame")
+	content.Name = "Content"
+	content.BackgroundTransparency = 1
+	content.Position = UDim2.fromOffset(0, UiKit.TOUCH + 8)
+	content.Size = UDim2.new(1, 0, 1, -(UiKit.TOUCH + 8))
+	content.Parent = shell.body
+	local left, right = UiKit.split(content, 0.58)
+	gridHost = UiKit.scroll(left, "Grid")
+	detailHost = right
 end
 
 function InventoryController.Start()

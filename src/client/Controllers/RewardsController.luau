@@ -507,6 +507,7 @@ function RewardsController.Start()
 		if not hud then
 			return
 		end
+		UiKit.setNavAction("RewardButton", openPanel) -- GUI v2 bottom nav (K-175)
 		local item = UiKit.menuItem(hud, "RewardButton", Locale.t("ui.rewards"), 8)
 		if item then
 			button = item
