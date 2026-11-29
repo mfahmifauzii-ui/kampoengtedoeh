@@ -231,7 +231,7 @@ render = function()
 				sendSlot = slot
 				render()
 			end)
-			UiKit.row(list, nextOrder(), "", nil, Locale.t("blueprint.share"), true, function()
+			UiKit.row(list, nextOrder(), Locale.t("blueprint.more"), nil, Locale.t("blueprint.share"), true, function()
 				runAction(function()
 					return Net.Invoke("BlueprintShare", slot)
 				end)

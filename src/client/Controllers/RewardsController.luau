@@ -36,10 +36,10 @@ local tab: string = "login" -- "login" | "chests" | "season" | "collection" (K-1
 
 -- Season track layout (GUI doc 6.1): node 64 x 64; a milestone day (a reward with Bunga) is larger.
 -- The doc does not give the milestone size; NODE_MILESTONE is a layout choice (Lampiran D #34).
-local NODE = 64
-local NODE_MILESTONE = 80
+local NODE = 84
+local NODE_MILESTONE = 96
 local NODE_GAP = 8 -- GUI doc 4.3 spacing step
-local TRACK_HEIGHT = NODE_MILESTONE + 8
+local TRACK_HEIGHT = NODE_MILESTONE + 22
 
 -- Scroll position of each track, so a re-render keeps where the player scrolled.
 local scrollMemory: { [string]: number } = {}
@@ -222,44 +222,30 @@ end
 local function seasonNode(parent: Instance, track: Rewards.Track, day: number, today: number, claimed: boolean, locked: boolean)
 	local reward = Rewards.seasonReward(track, day)
 	local size = if reward.bunga ~= nil then NODE_MILESTONE else NODE
-	local ready = not locked and not claimed and day <= today
+	local empty = rewardText(reward) == "" -- a day with no reward is a quiet card, not a claim
+	local ready = not locked and not claimed and day <= today and not empty
 
+	-- The same bamboo day card as Login Harian (state colour on the title strip), with an invisible tap on top.
+	local state = if claimed then "claimed" elseif ready then "today" else "wait"
+	local status = if claimed then Locale.t("rewards.claimed") elseif ready then Locale.t("rewards.claim") elseif empty then "-" else Locale.t("rewards.login_wait")
+	local card = UiKit.rewardDay(parent, day, {
+		title = Locale.t("rewards.season_day", { n = day }),
+		body = rewardText(reward),
+		icon = rewardIcon(reward),
+		state = state,
+		status = status,
+	})
+	card.Name = `{track}_{day}`
+	card.Size = UDim2.fromOffset(size, TRACK_HEIGHT - 8)
 	local node = Instance.new("TextButton")
-	node.Name = `{track}_{day}`
-	node.LayoutOrder = day
-	node.Size = UDim2.fromOffset(size, size)
+	node.Name = "Tap"
+	node.BackgroundTransparency = 1
 	node.Text = ""
 	node.AutoButtonColor = false
 	node.Active = ready
-	node.BackgroundColor3 = if claimed then UiKit.HEADER elseif ready then UiKit.GOLD elseif locked then UiKit.LOCKED else UiKit.ROW
-	node.Parent = parent
-	local round = Instance.new("UICorner")
-	round.CornerRadius = UDim.new(0, UiKit.R_MD)
-	round.Parent = node
-
-	local dayLabel = Instance.new("TextLabel")
-	dayLabel.Name = "Day"
-	dayLabel.BackgroundTransparency = 1
-	dayLabel.Position = UDim2.fromScale(0, 0.06)
-	dayLabel.Size = UDim2.fromScale(1, 0.4)
-	dayLabel.Font = UiKit.FONT
-	dayLabel.TextSize = UiKit.TEXT_BODY
-	dayLabel.TextColor3 = if claimed then UiKit.CREAM else UiKit.TEXT
-	dayLabel.Text = Locale.t("rewards.season_day", { n = day })
-	dayLabel.Parent = node
-
-	local rewardLabel = Instance.new("TextLabel")
-	rewardLabel.Name = "Reward"
-	rewardLabel.BackgroundTransparency = 1
-	rewardLabel.Size = UDim2.new(1, -4, 0.52, -4)
-	rewardLabel.Position = UDim2.new(0, 2, 0.45, 0)
-	rewardLabel.Font = UiKit.FONT
-	rewardLabel.TextSize = UiKit.TEXT_CAPTION
-	rewardLabel.TextWrapped = true
-	rewardLabel.TextColor3 = if claimed then UiKit.CREAM else UiKit.TEXT
-	rewardLabel.Text = if claimed then Locale.t("rewards.claimed") else rewardText(reward)
-	rewardLabel.Parent = node
-
+	node.Size = UDim2.fromScale(1, 1)
+	node.ZIndex = 10
+	node.Parent = card
 	if ready then
 		node.Activated:Connect(function()
 			Net.Send("SeasonClaim", track, day)

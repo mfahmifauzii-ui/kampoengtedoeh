@@ -12,6 +12,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Skills = require(ReplicatedStorage.Shared.Config.Skills)
 local Locale = require(ReplicatedStorage.Shared.Locale)
+local UiAssets = require(ReplicatedStorage.Shared.Config.UiAssets)
 local Net = require(ReplicatedStorage.Shared.Modules.Net)
 local State = require(script.Parent.Parent.State)
 local UiKit = require(script.Parent.Parent.UiKit)
@@ -185,17 +186,6 @@ local function connectTiers(parent: Instance, slots: { Slot }, lower: number, le
 	line(parent, minX, mid, maxX, mid, lit)
 end
 
-local function nodeColour(state: string): Color3
-	if state == "maxed" then
-		return UiKit.HEADER
-	elseif state == "locked" then
-		return UiKit.LOCKED
-	elseif state == "buyable" then
-		return UiKit.BUTTON
-	end
-	return UiKit.BUTTON_MUTED -- noSP / noKoin: affordable later, not now
-end
-
 local function buildNode(column: Frame, slot: Slot, levels: { [string]: number })
 	local def = Skills.byId[slot.id]
 	if not def then
@@ -208,23 +198,36 @@ local function buildNode(column: Frame, slot: Slot, levels: { [string]: number }
 	node.Text = `{levels[slot.id] or 0}/{def.maxLevel}`
 	node.Font = UiKit.FONT
 	node.TextSize = UiKit.TEXT_CAPTION
-	node.TextColor3 = if state == "locked" then UiKit.TEXT else UiKit.CREAM
+	node.TextColor3 = if state == "maxed" then UiKit.CREAM else UiKit.INK_DARK
 	node.AutoButtonColor = false
-	node.BackgroundColor3 = nodeColour(state)
+	node.BackgroundTransparency = 1 -- the round bamboo plate picture is the node
 	node.AnchorPoint = Vector2.new(0.5, 0)
 	node.Position = UDim2.fromOffset(x, y)
 	node.Size = UDim2.fromOffset(NODE, NODE)
 	node.ZIndex = 3
 	node.Parent = column
-	local round = Instance.new("UICorner")
-	round.CornerRadius = UDim.new(0, UiKit.R_ROUND)
-	round.Parent = node
-	if state == "maxed" then
-		local gold = Instance.new("UIStroke")
-		gold.Color = UiKit.GOLD
-		gold.Thickness = 3
-		gold.Parent = node
-	end
+	local plate = Instance.new("ImageLabel")
+	plate.Name = "Plate"
+	plate.BackgroundTransparency = 1
+	plate.Size = UDim2.fromScale(1, 1)
+	plate.ScaleType = Enum.ScaleType.Fit
+	plate.Image = (if state == "maxed" then UiAssets.V2.HUD_ROUND_ACTIVE else UiAssets.V2.HUD_ROUND).image
+	plate.ImageTransparency = if state == "locked" then 0.55 elseif state == "buyable" or state == "maxed" then 0 else 0.25
+	plate.ImageColor3 = if state == "locked" then Color3.fromRGB(170, 160, 150) else Color3.new(1, 1, 1)
+	plate.ZIndex = 2
+	plate.Parent = node
+	-- A child draws over its parent's own text, so the level text is a label above the plate.
+	local caption = Instance.new("TextLabel")
+	caption.Name = "Level"
+	caption.BackgroundTransparency = 1
+	caption.Size = UDim2.fromScale(1, 1)
+	caption.Font = node.Font
+	caption.TextSize = node.TextSize
+	caption.TextColor3 = node.TextColor3
+	caption.Text = node.Text
+	caption.ZIndex = 5
+	caption.Parent = node
+	node.Text = ""
 	node.Activated:Connect(function()
 		selected = slot.id
 		message = nil
@@ -431,7 +434,14 @@ local function openPanel()
 	end
 	-- GUI v2 (K-175): the v2 shell (no bottom nav: Skill is not one of the six); the tree keeps its own layout inside the body.
 	local sh = UiKit.shell("SkillPanel", Locale.t("skill.title"), nil, closePanel)
+	local boardHost = Instance.new("Frame")
+	boardHost.Name = "BoardHost"
+	boardHost.BackgroundTransparency = 1
+	boardHost.Size = UDim2.fromScale(1, 1)
+	boardHost.Parent = sh.body
+	UiKit.board(boardHost, UiAssets.V2.PANEL_SCROLL, 0.17) -- the scroll behind the tree
 	panel = { gui = sh.gui, body = sh.body, list = UiKit.scroll(sh.body, "List") }
+	UiKit.inset(panel.list, 36, 12, 36, 12)
 	sh.gui.Enabled = true
 	SkillController.Render()
 end

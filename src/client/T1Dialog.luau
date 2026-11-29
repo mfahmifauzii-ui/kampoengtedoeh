@@ -164,7 +164,7 @@ local function ensure()
 	frame.BorderSizePixel = 0
 	frame.Parent = screen
 	local round = Instance.new("UICorner")
-	round.CornerRadius = UDim.new(0, 18)
+	round.CornerRadius = UDim.new(0, 12)
 	round.Parent = frame
 	local limit = Instance.new("UISizeConstraint")
 	limit.MaxSize = Vector2.new(METRICS.conversation.maxWidth, METRICS.conversation.minH)
@@ -194,8 +194,7 @@ local function ensure()
 			ContentProvider:PreloadAsync({ skin })
 		end)
 		if skin.IsLoaded then
-			frame.BackgroundTransparency = 1
-			round:Destroy()
+			frame.BackgroundTransparency = 1 -- the soft corner stays: the box clips to it
 		end
 	end)
 

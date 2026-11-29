@@ -614,6 +614,7 @@ return {
 	["shop.total"] = "Total: {price}",
 	["shop.you_have"] = "Uangmu: {price}",
 	["shop.add"] = "Tambah",
+	["blueprint.more"] = "Bagikan atau hapus",
 	["shop.in_cart"] = "di keranjang {n}",
 	["shop.cart"] = "Keranjang: {n} barang",
 	["shop.pay"] = "Bayar",
