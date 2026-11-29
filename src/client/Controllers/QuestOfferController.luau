@@ -19,6 +19,7 @@ local Quests = require(ReplicatedStorage.Shared.Config.Quests)
 local Net = require(ReplicatedStorage.Shared.Modules.Net)
 local State = require(script.Parent.Parent.State)
 local T1Dialog = require(script.Parent.Parent.T1Dialog)
+local UiKit = require(script.Parent.Parent.UiKit)
 
 local player = Players.LocalPlayer
 local MARKER_TEXT_COLOR = Color3.fromRGB(214, 164, 64)
@@ -83,6 +84,7 @@ local function makeMarker(head: BasePart): BillboardGui
 	label.Size = UDim2.fromScale(1, 1)
 	label.BackgroundColor3 = Color3.fromRGB(250, 240, 214)
 	label.Text = "!"
+	UiKit.markPicture(label)
 	label.TextColor3 = MARKER_TEXT_COLOR
 	label.Font = Enum.Font.FredokaOne
 	label.TextScaled = true

@@ -154,6 +154,23 @@ end
 -- A few sheet-cut icons carry a sliver of the neighbouring sprite on their right edge: show only the first N pixels.
 local ICON_CROP: { [string]: number } = { tas = 230, hias = 230 }
 
+-- The quest "!" badge picture (K-175): drawn over a text label that already holds the flat "!" pill. Empty id = the pill stays.
+function UiKit.markPicture(label: GuiObject)
+	local id = UiKit.iconId("seru")
+	if id == "" then
+		return
+	end
+	label.BackgroundTransparency = 1
+	label.Text = ""
+	local image = Instance.new("ImageLabel")
+	image.Name = "Picture"
+	image.BackgroundTransparency = 1
+	image.Size = UDim2.fromScale(1, 1)
+	image.ScaleType = Enum.ScaleType.Fit
+	image.Image = id
+	image.Parent = label
+end
+
 function UiKit.icon(parent: Instance, key: string, size: number): ImageLabel?
 	local id = UiKit.iconId(key)
 	if id == "" then
@@ -1775,7 +1792,7 @@ local MENU_ICON = {
 	GarapButton = "garap",
 	KolamButton = "kolam",
 	RewardButton = "bintang", -- Hadiah (kalender + peti main)
-	-- D-39 placeholders: no asset id exists yet. Add UiAssets.ICONS.acara / .skill later and the icon appears; until then the pill is text.
+	-- D-39 placeholders: the icon appears once UiAssets.ICONS.acara / .skill has an id (K-175: from ForgeGUI); until then the pill is text.
 	AcaraButton = "acara",
 	SkillButton = "skill",
 }

@@ -390,6 +390,7 @@ local function ping(name: string)
 	label.Size = UDim2.fromScale(1, 1)
 	label.BackgroundColor3 = Color3.fromRGB(250, 240, 214)
 	label.Text = "!"
+	UiKit.markPicture(label)
 	label.TextColor3 = Color3.fromRGB(214, 164, 64)
 	label.Font = UiKit.FONT
 	label.TextScaled = true
@@ -1067,6 +1068,7 @@ local function makeTrackMarker(head: BasePart): BillboardGui
 	label.Size = UDim2.fromScale(1, 1)
 	label.BackgroundColor3 = Color3.fromRGB(250, 240, 214)
 	label.Text = "!"
+	UiKit.markPicture(label)
 	label.TextColor3 = Color3.fromRGB(214, 164, 64)
 	label.Font = UiKit.FONT
 	label.TextScaled = true
