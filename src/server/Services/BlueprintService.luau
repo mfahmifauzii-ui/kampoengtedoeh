@@ -113,6 +113,20 @@ local function onSave(player: Player, slot: any, name: any)
 	return "ok"
 end
 
+-- Isi slot untuk ghost di klien. Klien mencocokkan dengan dekor yang sudah ada, lalu memasang sisanya lewat DecorPlace.
+local function onGet(player: Player, slot: any)
+	local data = DataService.Get(player)
+	local s = if data then validSlot(data, slot) else nil
+	if not data or not s then
+		return "slot"
+	end
+	local bp = data.blueprints.slots[s]
+	if not bp then
+		return "empty"
+	end
+	return copyItems(bp.items)
+end
+
 local function onDelete(player: Player, slot: any)
 	local data = DataService.Get(player)
 	local s = if data then validSlot(data, slot) else nil
@@ -197,6 +211,7 @@ end
 function BlueprintService.Start()
 	Net.On("BlueprintList", onList, RATE)
 	Net.On("BlueprintSave", onSave, RATE)
+	Net.On("BlueprintGet", onGet, RATE)
 	Net.On("BlueprintDelete", onDelete, RATE)
 	Net.On("BlueprintShare", onShare, RATE)
 	Net.On("BlueprintImport", onImport, RATE)

@@ -49,6 +49,7 @@ local DEFINITIONS: { [string]: RemoteKind } = {
 	DecorMove = "Event", -- C->S (uid: number, x: number, z: number, r: number)
 	DecorStore = "Event", -- C->S (uid: number)
 	BlueprintList = "Function", -- C->S () -> { { slot, name, n } } semua slot (BlueprintService)
+	BlueprintGet = "Function", -- C->S (slot: number) -> { { id, x, z, r } } isi slot untuk ghost | "slot" | "empty"
 	BlueprintSave = "Function", -- C->S (slot: number, name: string) -> "ok" | "slot" | "empty"
 	BlueprintDelete = "Function", -- C->S (slot: number) -> "ok" | "slot"
 	BlueprintShare = "Function", -- C->S (slot: number) -> code: string | "slot" | "empty"

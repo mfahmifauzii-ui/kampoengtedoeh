@@ -589,4 +589,8 @@ function DecorController.Start()
 	end)
 end
 
+-- Dipakai BlueprintController (ghost): lahan sendiri dan dekor yang sudah terpasang.
+DecorController.MyPlot = myPlot
+DecorController.PlacedEntries = placedEntries
+
 return DecorController
