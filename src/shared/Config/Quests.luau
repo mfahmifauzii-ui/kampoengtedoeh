@@ -70,7 +70,7 @@ local list: { Quest } = {
 		unlockLevel = 4,
 		after = "m1_kampung",
 		steps = {
-			{ event = "mine", count = 1, reveals = "hutan" }, -- pergi ke Hutan Nambang = pukul 1 node
+			{ event = "mine", count = 1, reveals = "hutan", target = "hutan" }, -- pergi ke Hutan Nambang = pukul 1 node
 			{ count = 1, items = { batu = 10, kayu = 9 } }, -- kumpulkan 10 Batu + 9 Kayu (tidak diambil di sini)
 			{ event = "craft_papan", count = 2, reveals = "craft", target = "Meja Crafting" }, -- 2 Papan = 4 Kayu (Config/Mining resep papan). R5.8c: panah ke meja
 		},
@@ -85,7 +85,7 @@ local list: { Quest } = {
 		steps = {
 			-- Setor 10 Batu + 5 Kayu + 3 ikan Early. Sisa kayu M2 = 5 (9 - 4 untuk papan), pas.
 			{ event = "kakek_setor", count = 1, items = { batu = 10, kayu = 5, ["early:any"] = 3 }, consume = true, reveals = "kolam" },
-			{ event = "catch_pond", count = 1 },
+			{ event = "catch_pond", count = 1, target = "kolam" },
 		},
 		reward = { koin = 300, xp = 60 },
 		unlockKakek = true,
@@ -110,8 +110,8 @@ local list: { Quest } = {
 		after = "m4_pagar",
 		giveHewan = "ayam",
 		steps = {
-			{ event = "feed_animal", count = 1, reveals = "kandang_ayam" },
-			{ event = "collect_egg", count = 1 },
+			{ event = "feed_animal", count = 1, reveals = "kandang_ayam", target = "kandang" },
+			{ event = "collect_egg", count = 1, target = "kandang" },
 		},
 		reward = {},
 	},
@@ -138,8 +138,8 @@ local list: { Quest } = {
 		unlockLevel = 7,
 		after = "m6_dapur",
 		steps = {
-			{ event = "warung_place", count = 1, reveals = "warung" },
-			{ event = "warung_sale", count = 1 },
+			{ event = "warung_place", count = 1, reveals = "warung", target = "lahan" },
+			{ event = "warung_sale", count = 1, target = "warung" },
 		},
 		reward = { koin = 200 },
 	},
@@ -150,7 +150,7 @@ local list: { Quest } = {
 		unlockLevel = 8,
 		after = "m7_warung",
 		steps = {
-			{ event = "bubu_place", count = 1, reveals = "bubu" }, -- selesai saat bubu terpasang (bubu 6 jam tidak ditunggu)
+			{ event = "bubu_place", count = 1, reveals = "bubu", target = "sungai" }, -- selesai saat bubu terpasang (bubu 6 jam tidak ditunggu)
 		},
 		reward = {},
 	},
@@ -161,7 +161,7 @@ local list: { Quest } = {
 		unlockLevel = 8,
 		after = "m8_bubu",
 		steps = {
-			{ event = "bundel_sumur_tua", count = 1, reveals = "bundel" }, -- Bundel Sumur Tua (Config/Bundel)
+			{ event = "bundel_sumur_tua", count = 1, reveals = "bundel", target = "sumur" }, -- Bundel Sumur Tua (Config/Bundel)
 		},
 		reward = { koin = 300 }, -- K-31: 5 Bunga diganti 10 Bunga dari Bundel (Config/Bundel)
 	},
@@ -200,7 +200,7 @@ local list: { Quest } = {
 		unlockLevel = 1,
 		steps = {
 			{ event = "buy_seed", count = 2, target = "pak_udin" }, -- R5.8c: panah ke Pak Udin (bibit)
-			{ event = "plant_bayam", count = 2 },
+			{ event = "plant_bayam", count = 2, target = "petak" },
 		},
 		reward = { koin = 50 },
 	},
@@ -240,7 +240,7 @@ local list: { Quest } = {
 		giver = "kak_fajar",
 		unlockLevel = 5,
 		steps = {
-			{ event = "catch_mid_kanal", count = 1, reveals = "kanal_barat" },
+			{ event = "catch_mid_kanal", count = 1, reveals = "kanal_barat", target = "sungai" },
 		},
 		reward = { koin = 100 },
 	},
@@ -272,7 +272,7 @@ local list: { Quest } = {
 		giver = "pak_udin",
 		unlockLevel = 10,
 		steps = {
-			{ event = "kandang_bebek", count = 1, reveals = "kandang_bebek" },
+			{ event = "kandang_bebek", count = 1, reveals = "kandang_bebek", target = "kandang" },
 			{ event = "beli_bebek", count = 1 },
 		},
 		reward = { koin = 200 },
@@ -283,7 +283,7 @@ local list: { Quest } = {
 		giver = "kak_fajar",
 		unlockLevel = 10,
 		steps = {
-			{ event = "catch_empang", count = 1, reveals = "empang" },
+			{ event = "catch_empang", count = 1, reveals = "empang", target = "empang" },
 		},
 		reward = { koin = 200 },
 	},
@@ -367,7 +367,7 @@ local list: { Quest } = {
 		giver = "mak_sari",
 		unlockLevel = 7,
 		steps = {
-			{ event = "warung_sale", count = 10 }, -- Jual 10 olahan di Warung sendiri
+			{ event = "warung_sale", count = 10, target = "warung" }, -- Jual 10 olahan di Warung sendiri
 		},
 		reward = { koin = 300 },
 	},

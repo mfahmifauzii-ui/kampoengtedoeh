@@ -118,8 +118,115 @@ local function targetOfQuest(questId: string, snap: any): (() -> Vector3?)?
 end
 
 
+-- R5.8d: tempat dunia untuk langkah tanpa objek. Objek pemain ada di lahannya (folder di Plot); objek Map dicari dari nama.
+local function positionOfNode(node: Instance?): Vector3?
+	if not node then
+		return nil
+	end
+	if node:IsA("BasePart") then
+		return node.Position
+	end
+	if node:IsA("Model") then
+		return node:GetPivot().Position
+	end
+	return nil
+end
+
+local function myRootPosition(): Vector3?
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	return if root and root:IsA("BasePart") then root.Position else nil
+end
+
+-- Child of `folder` named `childName` that is closest to the player (nil if none).
+local function nearestChild(folder: Instance?, childName: string): Vector3?
+	if not folder then
+		return nil
+	end
+	local here = myRootPosition()
+	local best: Vector3? = nil
+	local bestDistance = math.huge
+	for _, child in folder:GetChildren() do
+		if child.Name == childName then
+			local at = positionOfNode(child)
+			if at then
+				local d = if here then (at - here).Magnitude else 0
+				if d < bestDistance then
+					best, bestDistance = at, d
+				end
+			end
+		end
+	end
+	return best
+end
+
+local function firstChildPosition(folder: Instance?): Vector3?
+	if not folder then
+		return nil
+	end
+	for _, child in folder:GetChildren() do
+		local at = positionOfNode(child)
+		if at then
+			return at
+		end
+	end
+	return nil
+end
+
+local function ownPlot(): Model?
+	local plotName = player:GetAttribute("PlotName")
+	local plots = Workspace:FindFirstChild("Plots")
+	local plot = if typeof(plotName) == "string" and plots then plots:FindFirstChild(plotName) else nil
+	return if plot and plot:IsA("Model") then plot else nil
+end
+
+-- Dekor (Config/Decor id) yang sudah dipasang di lahan pemain.
+local function ownDecor(itemId: string): Vector3?
+	local plot = ownPlot()
+	local folder = if plot then plot:FindFirstChild("Decor") else nil
+	if not folder then
+		return nil
+	end
+	for _, model in folder:GetChildren() do
+		if model:GetAttribute("ItemId") == itemId then
+			return positionOfNode(model)
+		end
+	end
+	return nil
+end
+
+-- Tempat dunia tanpa objek (R5.8d). nil = bukan nama tempat ini.
+local function placePosition(name: string): Vector3?
+	local plot = ownPlot()
+	if name == "hutan" then
+		local map = Workspace:FindFirstChild("Map")
+		return nearestChild(map and map:FindFirstChild("Nature"), "Pohon")
+	elseif name == "sungai" or name == "empang" then
+		-- Kanal Barat = Spot_sungai, Kanal Timur = Spot_empang (K-22, K-23)
+		local fishing = Workspace:FindFirstChild("Fishing")
+		return if fishing then positionOfNode(fishing:FindFirstChild("Spot_" .. name, true)) else nil
+	elseif name == "kolam" then
+		return firstChildPosition(if plot then plot:FindFirstChild("Ponds") else nil)
+	elseif name == "kandang" then
+		return firstChildPosition(if plot then plot:FindFirstChild("Ranch") else nil)
+	elseif name == "petak" then
+		return firstChildPosition(if plot then plot:FindFirstChild("Farm") else nil)
+	elseif name == "warung" then
+		return firstChildPosition(if plot then plot:FindFirstChild("Warung") else nil)
+	elseif name == "sumur" then
+		return ownDecor("sumur_tua")
+	elseif name == "bubu" then
+		return firstChildPosition(Workspace:FindFirstChild("BubuMarkers"))
+	end
+	return nil
+end
+
 -- The position of an NPC (its Head) or a named world object, nil while it is not in the world.
 function QuestController.PositionOf(name: string): Vector3?
+	local place = placePosition(name)
+	if place then
+		return place
+	end
 	local folder = Workspace:FindFirstChild("Npcs")
 	if folder then
 		for _, model in folder:GetChildren() do
