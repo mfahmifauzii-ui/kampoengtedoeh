@@ -323,12 +323,15 @@ local function buildUi()
 	nodeLabel = name
 end
 
--- The Meja Crafting table: a Workspace part or model named Mining.CRAFT_TABLE. Searched once a second.
+-- The Meja Crafting table: a model named Mining.CRAFT_TABLE in the player's OWN plot (K-166). Searched once a second.
 local function craftTablePosition(): Vector3?
 	local now = os.clock()
 	if now >= craftLookAt then
 		craftLookAt = now + 1
-		craftTable = Workspace:FindFirstChild(Mining.CRAFT_TABLE, true)
+		local plotName = player:GetAttribute("PlotName")
+		local plots = Workspace:FindFirstChild("Plots")
+		local plot = if typeof(plotName) == "string" and plots then plots:FindFirstChild(plotName) else nil
+		craftTable = if plot then plot:FindFirstChild(Mining.CRAFT_TABLE) else nil
 	end
 	local found = craftTable
 	if found == nil or found.Parent == nil then

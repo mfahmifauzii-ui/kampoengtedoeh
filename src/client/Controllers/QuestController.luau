@@ -211,6 +211,9 @@ local function placePosition(name: string): Vector3?
 		-- Kanal Barat = Spot_sungai, Kanal Timur = Spot_empang (K-22, K-23)
 		local fishing = Workspace:FindFirstChild("Fishing")
 		return if fishing then positionOfNode(fishing:FindFirstChild("Spot_" .. name, true)) else nil
+	elseif name == "Meja Crafting" then
+		-- K-166: meja craft ada di lahan pemain sendiri (MiningService)
+		return positionOfNode(if plot then plot:FindFirstChild(name) else nil)
 	elseif name == "kolam" then
 		return firstChildPosition(if plot then plot:FindFirstChild("Ponds") else nil)
 	elseif name == "kandang" then

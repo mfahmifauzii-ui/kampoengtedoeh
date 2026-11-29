@@ -510,7 +510,7 @@ Akses (K-104): kolam dibuka dari tombol Aksi "Kolam" dekat kolam sendiri, dan da
 |------------|-----------------------------------------------|
 | Kayu, Bambu, Batu, Tanah Liat, Pasir, Jerami, Ijuk | Papan (2 Kayu), Bata (2 Tanah Liat), Semen (2 Pasir + 1 Batu), Anyaman (3 Bambu), Atap Ijuk (3 Ijuk), Genteng (3 Tanah Liat), Kaca (3 Pasir, Lv 25) |
 
-Tombol Craft muncul hanya ≤ 10 stud dari objek Workspace bernama **"Meja Crafting"** (wajib ada di Studio) dan setelah M2.
+Tombol Craft muncul hanya ≤ 10 stud dari objek bernama **"Meja Crafting"** di lahan pemain sendiri, dan setelah M2. Meja dibuat otomatis di lahan tiap pemain (K-166).
 
 ### 8.3 Hias — Loop
 
