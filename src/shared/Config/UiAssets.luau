@@ -10,7 +10,8 @@
 
 export type Skin = { image: string, slice: Rect, sliceScale: number, tint: Color3? } -- tint multiplies the picture (warms the near-white paper)
 local PAPER_TINT = Color3.fromRGB(250, 237, 214)
-export type Picture = { image: string, aspect: number } -- a plain picture (not 9-sliced), aspect = width / height
+local HUD_TINT = Color3.fromRGB(242, 226, 194) -- the HUD plates sit on the bright world: warmer than the shell
+export type Picture = { image: string, aspect: number, tint: Color3? } -- a plain picture (not 9-sliced), aspect = width / height
 
 return {
 	-- Coachmark hole corner (assets/gui/coach_corner.png, 256 x 256: a black corner with a quarter-circle cut-out). Empty = the
@@ -115,14 +116,14 @@ return {
 		PROGRESS_TRACK = { image = "rbxassetid://132169960797231", slice = Rect.new(54, 54, 970, 124), sliceScale = 0.11 } :: Skin, -- 1024 x 178, fill drawn in code
 		CLOSE = { image = "rbxassetid://114846649864769", aspect = 784 / 815 } :: Picture, -- terracotta X block, drawn Fit
 		KNOB = { image = "rbxassetid://113013981160246", aspect = 594 / 614 } :: Picture, -- slider knob, drawn Fit
-		HUD_PLAYER_CARD = { image = "rbxassetid://73128105392150", slice = Rect.new(107, 107, 917, 301), sliceScale = 0.18, tint = PAPER_TINT } :: Skin, -- 1024 x 408, player card plank
-		HUD_CHIP = { image = "rbxassetid://86700592619523", slice = Rect.new(180, 134, 844, 203), sliceScale = 0.14, tint = PAPER_TINT } :: Skin, -- 1024 x 337, Koin/Bunga pill and toast
-		HUD_ROUND = { image = "rbxassetid://137183168172957", aspect = 1024 / 1010 } :: Picture, -- empty round button plate, drawn Fit
+		HUD_PLAYER_CARD = { image = "rbxassetid://73128105392150", slice = Rect.new(107, 107, 917, 301), sliceScale = 0.18, tint = HUD_TINT } :: Skin, -- 1024 x 408, player card plank
+		HUD_CHIP = { image = "rbxassetid://86700592619523", slice = Rect.new(180, 134, 844, 203), sliceScale = 0.14, tint = HUD_TINT } :: Skin, -- 1024 x 337, Koin/Bunga pill and toast
+		HUD_ROUND = { image = "rbxassetid://137183168172957", aspect = 1024 / 1010, tint = HUD_TINT } :: Picture, -- empty round button plate, drawn Fit
 		HUD_ROUND_ACTIVE = { image = "rbxassetid://76588961510440", aspect = 1024 / 1009 } :: Picture, -- same plate, terracotta disc (pressed / chosen)
 		HUD_XP_TRACK = { image = "rbxassetid://104135098568146", slice = Rect.new(60, 40, 964, 61), sliceScale = 0.12 } :: Skin, -- 1024 x 101, empty groove; the fill is drawn in code
 		HUD_BADGE_DOT = { image = "rbxassetid://80384564628406", aspect = 697 / 700 } :: Picture, -- red notification dot
-		HUD_QUEST_CARD = { image = "rbxassetid://77398404008113", slice = Rect.new(125, 125, 899, 309), sliceScale = 0.12, tint = PAPER_TINT } :: Skin, -- 1024 x 434, quest row; left strip stays in the left slice
-		HUD_QUEST_HEADER = { image = "rbxassetid://112769115112418", slice = Rect.new(130, 55, 974, 123), sliceScale = 0.14, tint = PAPER_TINT } :: Skin, -- 1024 x 178, tracker header, bamboo bundle on the left end
+		HUD_QUEST_CARD = { image = "rbxassetid://77398404008113", slice = Rect.new(125, 125, 899, 309), sliceScale = 0.12, tint = HUD_TINT } :: Skin, -- 1024 x 434, quest row; left strip stays in the left slice
+		HUD_QUEST_HEADER = { image = "rbxassetid://112769115112418", slice = Rect.new(130, 55, 974, 123), sliceScale = 0.14, tint = HUD_TINT } :: Skin, -- 1024 x 178, tracker header, bamboo bundle on the left end
 	},
 
 	ICONS = {

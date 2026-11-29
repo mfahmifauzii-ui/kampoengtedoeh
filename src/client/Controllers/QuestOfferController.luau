@@ -82,7 +82,7 @@ local function makeMarker(head: BasePart): BillboardGui
 	local label = Instance.new("TextLabel")
 	label.Name = "Bang"
 	label.Size = UDim2.fromScale(1, 1)
-	label.BackgroundColor3 = Color3.fromRGB(250, 240, 214)
+	label.BackgroundColor3 = Color3.fromRGB(240, 218, 172)
 	label.Text = "!"
 	UiKit.markPicture(label)
 	label.TextColor3 = MARKER_TEXT_COLOR

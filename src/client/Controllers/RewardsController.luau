@@ -84,7 +84,7 @@ end
 
 -- Only the next chest in order can be opened (server: PlaytimeClaim decides).
 local CHEST_COLUMNS = 5 -- one card per chest in Config/Progression
-local CHEST_CELL_HEIGHT = 124
+local CHEST_CELL_HEIGHT = 136
 
 local function renderChests(order: () -> number, snapshot: any)
 	local playtime = snapshot.playtime or { seconds = 0, claimed = 0 }
@@ -140,7 +140,7 @@ end
 -- 7 day cards (4 per row), the newest reached day highlighted, and one large Klaim button. The button claims the
 -- earliest reached day that is not claimed yet (LoginClaim; the server decides).
 local LOGIN_COLUMNS = 4
-local LOGIN_CELL_HEIGHT = 116
+local LOGIN_CELL_HEIGHT = 128
 
 local function renderLogin(order: () -> number, rewards: any)
 	local days = rewards.login.days or 0

@@ -3104,12 +3104,13 @@ function UiKit.itemCell(grid: Instance, order: number, def: ItemCellDef): TextBu
 		local ring = Instance.new("Frame")
 		ring.Name = "Selected"
 		ring.BackgroundColor3 = UiKit.GOLD
-		ring.BackgroundTransparency = 0.6
-		ring.Size = UDim2.fromScale(1, 1)
-		ring.ZIndex = 3
+		ring.BackgroundTransparency = 0.75
+		ring.Position = UDim2.fromOffset(3, 3)
+		ring.Size = UDim2.new(1, -6, 1, -6)
+		ring.ZIndex = 1 -- under the name and picture: the wash tints the cell, it never covers the item
 		ring.Parent = cell
-		corner(ring, UiKit.R_MD)
-		stroke(ring, UiKit.TERRA, 4)
+		corner(ring, 10)
+		stroke(ring, UiKit.TERRA, 3)
 	end
 	local name = v2Text(cell, "Name", def.name, UiKit.TEXT_CAPTION, UiKit.INK_DARK)
 	name.Position = UDim2.fromOffset(8, 6)
@@ -3199,34 +3200,27 @@ function UiKit.rewardDay(parent: Instance, order: number, def: DayDef): Frame
 	local card = Instance.new("Frame")
 	card.Name = "RewardDay"
 	card.LayoutOrder = order
-	card.BackgroundColor3 = look.fill
-	card.BorderSizePixel = 0
 	card.ClipsDescendants = true
 	card.Parent = parent
-	corner(card, UiKit.R_MD)
-	local edge = stroke(card, look.edge, if def.state == "today" then 3 else 2)
-	if def.state == "today" then
-		-- A slow glow on the card to claim today: the eye lands on it first.
-		TweenService:Create(edge, TweenInfo.new(0.8, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Transparency = 0.7 }):Play()
+	-- The bamboo day card (gold header strip with leaves); a state ring shows only on the card to claim.
+	v2Skin(card, V2.DAY_CARD, look.fill, UiKit.R_MD)
+	if def.state == "today" or def.state == "reached" then
+		local edge = stroke(card, look.edge, 3)
+		if def.state == "today" then
+			-- A slow glow on the card to claim today: the eye lands on it first.
+			TweenService:Create(edge, TweenInfo.new(0.8, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Transparency = 0.7 }):Play()
+		end
 	end
-	local band = Instance.new("Frame")
-	band.Name = "Band"
-	band.BorderSizePixel = 0
-	band.BackgroundColor3 = look.band
-	band.Size = UDim2.new(1, 0, 0, 26)
-	band.Parent = card
-	local title = v2Text(band, "Title", def.title, UiKit.TEXT_BODY, UiKit.CREAM)
-	title.Size = UDim2.fromScale(1, 1)
+	local title = v2Text(card, "Title", def.title, UiKit.TEXT_BODY, UiKit.INK_DARK)
+	title.Size = UDim2.new(1, 0, 0, 28)
 	title.TextXAlignment = Enum.TextXAlignment.Center
-	title.TextStrokeColor3 = Color3.fromRGB(70, 40, 14)
-	title.TextStrokeTransparency = 0.4
-	local top = 30
-	local icon = if def.icon then UiKit.icon(card, def.icon, 34) else nil
+	local top = 34
+	local icon = if def.icon then UiKit.icon(card, def.icon, 30) else nil
 	if icon then
 		icon.AnchorPoint = Vector2.new(0.5, 0)
 		icon.Position = UDim2.new(0.5, 0, 0, top)
 		icon.ImageTransparency = if def.state == "claimed" then 0.35 else 0
-		top += 36
+		top += 32
 	end
 	local body = v2Text(card, "Reward", def.body, UiKit.TEXT_CAPTION, UiKit.INK_DARK)
 	body.Position = UDim2.fromOffset(6, top)
@@ -3240,8 +3234,8 @@ function UiKit.rewardDay(parent: Instance, order: number, def: DayDef): Frame
 		track.BorderSizePixel = 0
 		track.BackgroundColor3 = Color3.fromRGB(230, 214, 178)
 		track.AnchorPoint = Vector2.new(0, 1)
-		track.Position = UDim2.new(0, 10, 1, -30)
-		track.Size = UDim2.new(1, -20, 0, 8)
+		track.Position = UDim2.new(0, 16, 1, -38)
+		track.Size = UDim2.new(1, -32, 0, 8)
 		track.Parent = card
 		corner(track, 4)
 		local fill = Instance.new("Frame")
@@ -3254,8 +3248,8 @@ function UiKit.rewardDay(parent: Instance, order: number, def: DayDef): Frame
 	end
 	local pill = v2Text(card, "Status", def.status, UiKit.TEXT_CAPTION, look.pillText)
 	pill.AnchorPoint = Vector2.new(0.5, 1)
-	pill.Position = UDim2.new(0.5, 0, 1, -6)
-	pill.Size = UDim2.new(1, -16, 0, 20)
+	pill.Position = UDim2.new(0.5, 0, 1, -12)
+	pill.Size = UDim2.new(1, -28, 0, 20)
 	pill.BackgroundTransparency = 0
 	pill.BackgroundColor3 = look.pill
 	pill.TextXAlignment = Enum.TextXAlignment.Center

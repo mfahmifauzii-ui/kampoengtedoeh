@@ -394,7 +394,7 @@ local function ping(name: string)
 	billboard.Parent = anchor
 	local label = Instance.new("TextLabel")
 	label.Size = UDim2.fromScale(1, 1)
-	label.BackgroundColor3 = Color3.fromRGB(250, 240, 214)
+	label.BackgroundColor3 = Color3.fromRGB(240, 218, 172)
 	label.Text = "!"
 	UiKit.markPicture(label)
 	label.TextColor3 = Color3.fromRGB(214, 164, 64)
@@ -1087,7 +1087,7 @@ local function makeTrackMarker(head: BasePart): BillboardGui
 	billboard.Parent = head
 	local label = Instance.new("TextLabel")
 	label.Size = UDim2.fromScale(1, 1)
-	label.BackgroundColor3 = Color3.fromRGB(250, 240, 214)
+	label.BackgroundColor3 = Color3.fromRGB(240, 218, 172)
 	label.Text = "!"
 	UiKit.markPicture(label)
 	label.TextColor3 = Color3.fromRGB(214, 164, 64)
