@@ -103,12 +103,36 @@ function BookService.Claim(player: Player, key: string): boolean
 	return true
 end
 
+-- Akuarium (R2.7, K-171): pilih sampai 8 ikan yang sudah tercatat di Album Sungai. Ketuk lagi = lepas.
+local AQUARIUM_MAX = 8
+
+local function onAquariumToggle(player: Player, entryId: any): string
+	local data = DataService.Get(player)
+	if not data or typeof(entryId) ~= "string" or data.book.sungai[entryId] == nil then
+		Net.Fire("Notify", player, "aquarium.unknown")
+		return "unknown"
+	end
+	for index, id in data.aquarium do
+		if id == entryId then
+			table.remove(data.aquarium, index)
+			return "removed"
+		end
+	end
+	if #data.aquarium >= AQUARIUM_MAX then
+		Net.Fire("Notify", player, "aquarium.full")
+		return "full"
+	end
+	table.insert(data.aquarium, entryId)
+	return "added"
+end
+
 function BookService.Start()
 	Net.On("BookClaim", function(player: Player, key: any)
 		if typeof(key) == "string" then
 			BookService.Claim(player, key)
 		end
 	end, { rate = 3, burst = 6 })
+	Net.On("AquariumToggle", onAquariumToggle, { rate = 4, burst = 8 })
 end
 
 local function record(player: Player, category: string, id: string, value: any, nameKey: string)

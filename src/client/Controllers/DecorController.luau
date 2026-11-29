@@ -25,6 +25,7 @@ local State = require(script.Parent.Parent.State)
 local FeatureClient = require(script.Parent.Parent.FeatureClient)
 local UiKit = require(script.Parent.Parent.UiKit)
 local HudController = require(script.Parent.HudController)
+local BookController = require(script.Parent.BookController)
 
 type Item = Decor.Item
 
@@ -548,11 +549,39 @@ function DecorController.Init()
 	buildUi()
 end
 
+-- Label Akuarium (isi n/8) dan Bingkai Album (% Album) di dekor milik sendiri (R2.7, K-171).
+local function refreshStatus()
+	local plot = myPlot()
+	local folder = plot and plot:FindFirstChild("Decor")
+	if not folder then
+		return
+	end
+	local snap = State.current :: any
+	local aquarium = if snap and snap.aquarium then snap.aquarium else {}
+	local percent = if snap and snap.book then BookController.AlbumPercent(snap.book) else 0
+	for _, model in folder:GetChildren() do
+		local status = model:FindFirstChild("Status")
+		if status and status:IsA("BillboardGui") and model:GetAttribute("Owner") == player.UserId then
+			local label = status:FindFirstChild("Text") :: TextLabel?
+			local id = model:GetAttribute("ItemId")
+			status.Enabled = true
+			if label then
+				if id == "akuarium" then
+					label.Text = `Akuarium {#aquarium}/8`
+				elseif id == "bingkai_album" then
+					label.Text = `Album {percent}%`
+				end
+			end
+		end
+	end
+end
+
 function DecorController.Start()
 	FeatureClient.GateHud("DecorButton", "hias") -- Q-2: hidden until the hias feature is open
 	FeatureClient.RingHud("DecorButton", "hias") -- K-164: cincin emas selama langkah M4 aktif
 	task.spawn(hookDecorButton)
 	State.Changed:Connect(function()
+		refreshStatus()
 		if active then
 			renderCatalog()
 		end

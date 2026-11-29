@@ -55,6 +55,31 @@ local function setEntryAttributes(model: Model, entry: Types.DecorEntry)
 	model:SetAttribute("R", entry.r)
 end
 
+-- Label status di Akuarium (isi n/8) dan Bingkai Album (% Album). Teksnya diisi klien pemilik (DecorController.refreshStatus),
+-- jadi tidak perlu remote. Mati untuk pemain lain.
+local function addStatusLabel(model: Model)
+	local part = model:FindFirstChildWhichIsA("BasePart", true)
+	if not part then
+		return
+	end
+	local gui = Instance.new("BillboardGui")
+	gui.Name = "Status"
+	gui.Size = UDim2.fromOffset(150, 36)
+	gui.StudsOffset = Vector3.new(0, 2.2, 0)
+	gui.Enabled = false
+	local text = Instance.new("TextLabel")
+	text.Name = "Text"
+	text.Size = UDim2.fromScale(1, 1)
+	text.BackgroundTransparency = 0.25
+	text.BackgroundColor3 = Color3.fromRGB(40, 30, 20)
+	text.TextColor3 = Color3.fromRGB(255, 244, 214)
+	text.TextScaled = true
+	text.Text = ""
+	text.Parent = gui
+	gui.Adornee = part
+	gui.Parent = model
+end
+
 local function spawnModel(player: Player, plot: Model, entry: Types.DecorEntry)
 	local item = Decor.byId[entry.id]
 	if not item then
@@ -69,6 +94,9 @@ local function spawnModel(player: Player, plot: Model, entry: Types.DecorEntry)
 	setEntryAttributes(model, entry)
 	if entry.id == "saung_kakek" then
 		BundelService.AddSaungPrompt(model, player)
+	end
+	if entry.id == "akuarium" or entry.id == "bingkai_album" then
+		addStatusLabel(model)
 	end
 	model:PivotTo(pivotFor(plot, item, entry))
 	model.Parent = getFolder(plot)

@@ -142,6 +142,7 @@ local template: Types.PlayerData = {
 		season = { id = "", premium = false, f2p = {}, premiumClaimed = {} },
 	},
 
+	aquarium = {}, -- K-171: ikan di Akuarium (maks 8), isi = entri sungai "{fish}@{size}"
 	book = {
 		ladang = {}, -- ["{crop}:{biasa|bagus|prima}"] = true
 		sungai = {}, -- ["{fish}@{S|M|L|Jumbo}"] = true

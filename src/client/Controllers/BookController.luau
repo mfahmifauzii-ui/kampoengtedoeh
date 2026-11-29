@@ -69,6 +69,11 @@ local function tile(grid: Frame, order: number, category: string, id: string, va
 	else
 		name = Locale.t("book.unknown")
 	end
+	-- Ikan yang sudah dipajang di Akuarium (R2.7, K-171): ketuk ikan untuk pasang / lepas.
+	local pinned = found and category == "sungai" and table.find(State.current and (State.current :: any).aquarium or {}, id) ~= nil
+	if pinned then
+		sub = `{sub or ""} · Akuarium`
+	end
 	local cell = UiKit.cell(grid, order, {
 		name = name,
 		sub = sub,
@@ -76,6 +81,11 @@ local function tile(grid: Frame, order: number, category: string, id: string, va
 		cropId = if found and category == "ladang" then (id:match("^(.+):") or id) else nil,
 		icon = ICON_OF[category] or "bintang",
 	})
+	if found and category == "sungai" then
+		cell.Activated:Connect(function()
+			task.spawn(Net.Invoke, "AquariumToggle", id)
+		end)
+	end
 	if not found then
 		for _, child in cell:GetDescendants() do
 			if child:IsA("ImageLabel") then
@@ -107,6 +117,15 @@ local function guiFound(book: any): (number, number)
 		total += #Book.ENTRIES[category]
 	end
 	return found, total
+end
+
+-- % Album untuk Bingkai Album di dekor (DecorController.refreshStatus). Sama dengan milestone server (214 entri GUI).
+function BookController.AlbumPercent(book: any): number
+	local found, total = guiFound(book)
+	if total == 0 then
+		return 0
+	end
+	return math.floor(found / total * 100 + 0.5)
 end
 
 local function reached(book: any, key: string): boolean

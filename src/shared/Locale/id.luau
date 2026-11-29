@@ -1287,6 +1287,8 @@ return {
 	["decor.sumur_tua"] = "Sumur Tua",
 	["decor.saung_kakek"] = "Saung Kakek",
 	["decor.akuarium"] = "Akuarium",
+	["aquarium.full"] = "Akuarium penuh (8 ikan). Lepas satu dulu.", -- K-171
+	["aquarium.unknown"] = "Ikan ini belum tercatat di Album.", -- K-171
 	["decor.bingkai_album"] = "Bingkai Album",
 	["decor.lumbung"] = "Lumbung",
 

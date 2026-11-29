@@ -126,6 +126,7 @@ local DEFINITIONS: { [string]: RemoteKind } = {
 	SeasonClaim = "Event", -- C->S (track: "f2p"|"premium", day: number) claim one Season day (RewardsService)
 	SeasonPremium = "Event", -- C->S () buy Season Premium for the current season (150 Bunga)
 	BookClaim = "Event", -- C->S (key: string) claim a Book reward: "cat:<category>" or a milestone id (Config/Book)
+	AquariumToggle = "Function", -- C->S (entryId: string "{fish}@{size}") pasang / lepas ikan di Akuarium (BookService, K-171) -> "added" | "removed" | "full" | "unknown"
 
 	GuideEvent = "Event", -- C->S (action: "start"|"step"|"skip"|"replay", tutorialId: string, n: number?) tutorial engine, see TutorialService
 	HasMet = "Function", -- C->S (npcId: string) -> alreadyMet: boolean. Records the first talk with that NPC (TutorialService)
