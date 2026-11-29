@@ -3396,13 +3396,13 @@ function UiKit.rewardDay(parent: Instance, order: number, def: DayDef): Frame
 	local title = v2Text(card, "Title", def.title, UiKit.TEXT_BODY, UiKit.INK_DARK)
 	title.Size = UDim2.new(1, 0, 0, 28)
 	title.TextXAlignment = Enum.TextXAlignment.Center
-	local top = 34
-	local icon = if def.icon then UiKit.icon(card, def.icon, 30) else nil
+	local top = 31
+	local icon = if def.icon then UiKit.icon(card, def.icon, if def.icon == "peti" then 44 else 30) else nil
 	if icon then
 		icon.AnchorPoint = Vector2.new(0.5, 0)
 		icon.Position = UDim2.new(0.5, 0, 0, top)
 		icon.ImageTransparency = if def.state == "claimed" then 0.35 else 0
-		top += 32
+		top += if def.icon == "peti" then 38 else 32
 	end
 	local body = v2Text(card, "Reward", def.body, UiKit.TEXT_CAPTION, UiKit.INK_DARK)
 	body.Position = UDim2.fromOffset(6, top)

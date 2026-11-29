@@ -166,5 +166,15 @@ return {
 		acara = "rbxassetid://111102261951295", -- village event calendar (menu AcaraButton)
 		skill = "rbxassetid://97630381088152", -- skill tree (menu SkillButton)
 		seru = "rbxassetid://83666510447647", -- quest "!" badge (QuestOfferController, QuestController via UiKit.markPicture)
+		peti = "rbxassetid://122071754690486", -- Meta round 3 (2026-11-29)
+		bingkisan = "rbxassetid://111014193682139", -- Meta round 3 (2026-11-29)
+		gembok = "rbxassetid://140523849157377", -- Meta round 3 (2026-11-29)
+		pin = "rbxassetid://134109720853596", -- Meta round 3 (2026-11-29)
+		olahan = "rbxassetid://127492860297309", -- Meta round 3 (2026-11-29)
+		bahan = "rbxassetid://114699600823068", -- Meta round 3 (2026-11-29)
+		alat = "rbxassetid://127813228812082", -- Meta round 3 (2026-11-29)
+		umpan = "rbxassetid://113432700356316",
+		jam_pasir = "rbxassetid://76480780237348",
+		keranjang_ok = "rbxassetid://79079718353332", -- basket with a check: purchase done
 	} :: { [string]: string },
 }

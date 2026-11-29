@@ -117,7 +117,7 @@ local function entriesOf(snapshot: any): { Entry }
 				accent = if isFish then UiKit.CAT.fish elseif isCrop or isSeed then UiKit.CAT.crop else UiKit.CAT.tool,
 				cropId = if isCrop then (if variant then variant.crop.id else itemId) elseif isSeed then (itemId:gsub("^seed_", "")) else nil,
 				thumbKey = itemId, -- K-122: THUMBS by item id first (GUI 4.12)
-				icon = if isFish then "ikan" elseif isSeed then "bibit" elseif isCrop then "panen" else "tas",
+				icon = if isFish then "ikan" elseif isSeed then "bibit" elseif isCrop then "panen" elseif info.kind == "olahan" then "olahan" elseif info.kind == "bahan" then "bahan" elseif info.kind == "bait" and UiKit.iconId("umpan") ~= "" then "umpan" else "tas",
 			})
 		end
 	end

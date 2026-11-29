@@ -104,7 +104,7 @@ local function renderChests(order: () -> number, snapshot: any)
 		UiKit.rewardDay(grid, index, {
 			title = Locale.t("rewards.chest", { n = index }),
 			body = rewardText(chest.reward),
-			icon = rewardIcon(chest.reward),
+			icon = "peti", -- the chest picture; what is inside is the reward line under it
 			status = status,
 			state = state,
 			progress = if index <= claimed then 1 else math.clamp(played / need, 0, 1),
