@@ -370,6 +370,8 @@ Komponen (Bab 7) dipakai ulang; tidak ada `Instance.new("Frame")` manual di cont
 
 Panel lama, tombol plank, kartu, dan tombol X di `UiAssets` sekarang memakai gambar v2 (shell, plank nav, list card, X blok). Warna tombol masih mengikuti tint lama (hijau, terakota, tan), jadi bentuknya v2 tapi palet tombol belum diubah. Pilihan palet (terakota untuk aksi utama dan hijau untuk klaim) menunggu keputusan owner dari playtest. Pita judul (ribbon) dan kartu hari masih v1.
 
+**Tanpa animasi pindah tab (K-175):** tab v2 membangun dua gambar sekali (normal dan aktif) lalu hanya mengganti `Visible`. Gambar v2 dan ikon acara, skill, serta "!" ikut dimuat sejak awal, jadi layar baru tidak berkedip. Shell hanya meluncur saat dibuka.
+
 ### 5.1 Shell v2 (K-175, mulai U3) — menggantikan Sheet satu per satu
 
 Gaya cozy bambu di kerangka The Forge (`docs/dev/UIKit_v2_Plan.md`, gambar di `docs/references/gui_v2/`). Layar yang sudah pindah: **Tas**. Layar lain tetap Sheet lama sampai dipindah (U4).

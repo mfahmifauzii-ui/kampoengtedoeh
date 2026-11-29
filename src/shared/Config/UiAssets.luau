@@ -135,5 +135,9 @@ return {
 		kolam = "rbxassetid://123008103858779", -- pond with a drop
 		siram = "rbxassetid://128270474264694", -- watering can (ForgeGUI, 15 Nov 2026): the "Siram" pill over a dry bed
 		panen = "rbxassetid://72510453002470", -- harvest basket (ForgeGUI, 15 Nov 2026): the "Panen!" pill over a ripe bed
+		-- K-175 (Meta prompts, docs/dev/GUI_Prompts_Meta.md; ForgeGUI publish 2026-11-29). Shown on the matching HUD pill.
+		acara = "rbxassetid://111102261951295", -- village event calendar (menu AcaraButton)
+		skill = "rbxassetid://97630381088152", -- skill tree (menu SkillButton)
+		seru = "rbxassetid://83666510447647", -- quest "!" badge (QuestOfferController, QuestController via UiKit.markPicture)
 	} :: { [string]: string },
 }

@@ -219,7 +219,12 @@ end
 -- Warm the cache so the skins are ready the moment a panel opens.
 task.spawn(function()
 	local warm = {}
-	for _, id in { PANEL.image, BUTTON.image, RIBBON.image, CARD.image, CHIP.image, PLATE.image, CLOSE.image } do
+	-- The v2 pictures too (K-175): a screen built from them shows at once instead of flashing its flat look first.
+	local v2 = UiAssets.V2
+	for _, id in { PANEL.image, BUTTON.image, RIBBON.image, CARD.image, CHIP.image, PLATE.image, CLOSE.image,
+		v2.SHELL.image, v2.DETAIL.image, v2.CTA_TERRA.image, v2.CTA_GREEN.image, v2.CTA_CREAM.image, v2.TAB.image,
+		v2.TAB_ACTIVE.image, v2.NAV.image, v2.ITEM_CELL.image, v2.LIST_CARD.image, v2.STAT_BOX.image, v2.CLOSE.image,
+		UiAssets.ICONS.acara, UiAssets.ICONS.skill, UiAssets.ICONS.seru } do
 		if id ~= "" then
 			local image = Instance.new("ImageLabel")
 			image.Image = id
@@ -2721,15 +2726,16 @@ function UiKit.tabRow(parent: Instance, defs: { { id: string, text: string } }, 
 	layout.Padding = UDim.new(0, 6)
 	layout.SortOrder = Enum.SortOrder.LayoutOrder
 	layout.Parent = frame
-	local parts: { [string]: { button: TextButton, skin: ImageLabel?, label: TextLabel } } = {}
+	-- Both tab pictures are built once; a tap only flips Visible. Swapping Image would wait for the new asset to load (a flicker).
+	local parts: { [string]: { button: TextButton, skinOff: ImageLabel?, skinOn: ImageLabel?, label: TextLabel } } = {}
 	local function paint(id: string)
 		for tabId, part in parts do
 			local on = tabId == id
-			local def = if on then V2.TAB_ACTIVE else V2.TAB
-			if part.skin then
-				part.skin.Image = def.image
-				part.skin.SliceCenter = def.slice
-				part.skin.SliceScale = def.sliceScale
+			if part.skinOn then
+				part.skinOn.Visible = on
+			end
+			if part.skinOff then
+				part.skinOff.Visible = not on
 			end
 			part.button.BackgroundColor3 = if on then UiKit.TERRA else UiKit.CREAM
 			part.label.TextColor3 = if on then UiKit.CREAM else UiKit.INK_DARK
@@ -2745,12 +2751,15 @@ function UiKit.tabRow(parent: Instance, defs: { { id: string, text: string } }, 
 		button.Selectable = false
 		button.Size = UDim2.new(1 / #defs, -6 * (#defs - 1) / #defs, 1, 0)
 		button.Parent = frame
-		local skin = v2Skin(button, V2.TAB, UiKit.CREAM, UiKit.R_MD, UiKit.BAMBOO)
+		button.BackgroundColor3 = UiKit.CREAM
+		corner(button, UiKit.R_MD)
+		local skinOff = attachSkin(button, V2.TAB, nil)
+		local skinOn = attachSkin(button, V2.TAB_ACTIVE, nil)
 		local label = v2Text(button, "Label", def.text, UiKit.TEXT_SMALL, UiKit.INK_DARK)
 		label.Size = UDim2.fromScale(1, 1)
 		label.TextXAlignment = Enum.TextXAlignment.Center
 		label.TextStrokeColor3 = Color3.fromRGB(70, 40, 14)
-		parts[def.id] = { button = button, skin = skin, label = label }
+		parts[def.id] = { button = button, skinOff = skinOff, skinOn = skinOn, label = label }
 		button.Activated:Connect(function()
 			Sfx.play("ui_click", nil, 0.05)
 			paint(def.id)
