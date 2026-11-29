@@ -70,6 +70,7 @@ local function buildPlaceholder(): ScreenGui
 	bar.Size = UDim2.fromOffset(0, 0)
 	bar.AutomaticSize = Enum.AutomaticSize.XY
 	bar.Parent = gui
+	UiKit.alignTop(gui) -- on the same line as the Roblox top bar icons
 	local barLayout = Instance.new("UIListLayout")
 	barLayout.FillDirection = Enum.FillDirection.Horizontal
 	barLayout.Padding = UDim.new(0, 6)

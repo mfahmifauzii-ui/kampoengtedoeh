@@ -1731,6 +1731,26 @@ UiKit.HUD = {
 	STRIP_H = 54, -- context strip height (fishing status panel, bait chip)
 }
 
+-- Top row aligned with Roblox's own top bar: the Koin/Bunga chips and the menu button are centred on the same line as the
+-- Roblox icons (the middle of GuiService's top inset), converted to HUD design px.
+function UiKit.alignTop(hud: Instance)
+	local inset = GuiService:GetGuiInset().Y
+	local screenGui = hud:FindFirstAncestorOfClass("ScreenGui") or hud
+	local scaler = screenGui:FindFirstChild("KT_Scale")
+	local scale = if scaler and scaler:IsA("UIScale") and scaler.Scale > 0 then scaler.Scale else 1
+	local centre = inset / 2 / scale
+	UiKit.HUD.CURRENCY_TOP = math.max(2, centre - 23)
+	UiKit.HUD.MENU_TOP = math.max(2, centre - UiKit.HUD.MENU_W / 2)
+	local bar = hud:FindFirstChild("CurrencyBar")
+	if bar and bar:IsA("GuiObject") then
+		bar.Position = UDim2.new(0.5, 0, 0, UiKit.HUD.CURRENCY_TOP)
+	end
+	local menu = hud:FindFirstChild("MenuBar")
+	if menu and menu:IsA("GuiObject") then
+		menu.Position = UDim2.new(1, -8, 0, UiKit.HUD.MENU_TOP)
+	end
+end
+
 -- K-116 (owner 2026-11-24): the ONE Aksi slot. Every Aksi-owning control (Pancing, Tarik, Bubu, Pukul, Kelola, Kolam, Masak /
 -- Pasang Tungku) is placed here, so AksiSlot's winner appears exactly where the last one did: 84 px, bottom right, 200 px above
 -- the bottom edge (above the Jump button; the spot Pukul and Masak already used). The bait chip and the fishing status stay above the dock.
@@ -2357,6 +2377,7 @@ local function menuItemsOf(hud: Instance): Frame
 
 	local function placeItems()
 		-- Landscape only (K-167): top, left of the toggle, clear of the Aksi slot (84 px, 200 px from the bottom)
+		UiKit.alignTop(hud)
 		items.Position = UDim2.new(1, -(UiKit.HUD.GAP + MENU_SIZE + UiKit.HUD.GAP), 0, UiKit.HUD.MENU_TOP)
 		itemsLayout.FillDirectionMaxCells = 5
 		items.Size = UDim2.fromOffset(5 * MENU_SIZE + 4 * UiKit.HUD.GAP, 2 * MENU_SIZE + UiKit.HUD.GAP)
