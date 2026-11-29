@@ -105,7 +105,8 @@ local function render()
 		end
 	end
 	if order == 0 then
-		UiKit.sectionTitle(list, 1, Locale.t("store.hint_unavailable")) -- an empty tab says so
+		-- An empty tab says so, on a warm card (plain text would sink into the rattan).
+		UiKit.listCard(list, 1, { title = Locale.t("store.hint_unavailable") }, function() end)
 	end
 end
 

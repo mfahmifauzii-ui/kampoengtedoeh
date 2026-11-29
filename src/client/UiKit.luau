@@ -3459,11 +3459,25 @@ function UiKit.storeRow(parent: Instance, order: number, def: StoreRowDef): Fram
 	card.BorderSizePixel = 0
 	card.Parent = parent
 	corner(card, UiKit.R_MD)
-	stroke(card, Color3.fromRGB(222, 200, 154), 2)
+	local cardEdge = stroke(card, Color3.fromRGB(222, 200, 154), 2)
+	attachSkin(card, UiAssets.V2.LIST_CARD, function()
+		card.BackgroundTransparency = 1
+		cardEdge.Enabled = false
+	end)
+	local cardStripe = Instance.new("Frame")
+	cardStripe.Name = "Stripe"
+	cardStripe.BackgroundColor3 = UiKit.BAMBOO
+	cardStripe.BorderSizePixel = 0
+	cardStripe.Position = UDim2.fromOffset(6, 5)
+	cardStripe.Size = UDim2.new(0, 11, 1, -10)
+	cardStripe.ZIndex = 2
+	cardStripe.Parent = card
+	corner(cardStripe, 5)
 	local tile = Instance.new("Frame")
 	tile.Name = "Tile"
 	tile.AnchorPoint = Vector2.new(0, 0.5)
-	tile.Position = UDim2.new(0, 10, 0.5, 0)
+	tile.ZIndex = 2
+	tile.Position = UDim2.new(0, 28, 0.5, 0)
 	tile.Size = UDim2.fromOffset(52, 52)
 	tile.BackgroundColor3 = UiKit.PAPER_DEEP
 	tile.BorderSizePixel = 0
@@ -3476,12 +3490,13 @@ function UiKit.storeRow(parent: Instance, order: number, def: StoreRowDef): Fram
 	end
 	local right = 8 + 96 + 8 + 78
 	local title = v2Text(card, "Title", def.title, UiKit.TEXT_BODY, UiKit.INK_DARK)
-	title.Position = UDim2.fromOffset(72, 8)
-	title.Size = UDim2.new(1, -72 - right, 0, 22)
+	title.Position = UDim2.fromOffset(90, 8)
+	title.Size = UDim2.new(1, -90 - right, 0, 22)
 	if def.sub and def.sub ~= "" then
 		local sub = v2Text(card, "Sub", def.sub, UiKit.TEXT_CAPTION, UiKit.TEXT)
-		sub.Position = UDim2.fromOffset(72, 30)
-		sub.Size = UDim2.new(1, -72 - right, 0, 34)
+		sub.Font = UiKit.FONT_REGULAR
+		sub.Position = UDim2.fromOffset(90, 30)
+		sub.Size = UDim2.new(1, -90 - right, 0, 34)
 		sub.TextWrapped = true
 		sub.TextTruncate = Enum.TextTruncate.AtEnd
 		sub.TextYAlignment = Enum.TextYAlignment.Top
