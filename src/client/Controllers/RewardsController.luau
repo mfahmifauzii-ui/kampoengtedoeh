@@ -85,7 +85,7 @@ end
 
 -- Only the next chest in order can be opened (server: PlaytimeClaim decides).
 local CHEST_COLUMNS = 5 -- one card per chest in Config/Progression
-local CHEST_CELL_HEIGHT = 136
+local CHEST_CELL_HEIGHT = 122
 
 local function renderChests(order: () -> number, snapshot: any)
 	local playtime = snapshot.playtime or { seconds = 0, claimed = 0 }
@@ -108,7 +108,6 @@ local function renderChests(order: () -> number, snapshot: any)
 			status = status,
 			state = state,
 			countdown = index == nextIndex and played < need,
-			progress = if index <= claimed then 1 else math.clamp(played / need, 0, 1),
 		})
 	end
 

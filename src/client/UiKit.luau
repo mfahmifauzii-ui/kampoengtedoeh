@@ -671,15 +671,27 @@ function UiKit.row(list: ScrollingFrame, order: number, text: string, subText: s
 	row.Size = UDim2.new(1, 0, 0, UiKit.ROW_HEIGHT)
 	row.Parent = list
 	corner(row, UiKit.R_MD)
-	stroke(row, Color3.fromRGB(222, 200, 154), 2)
-	UiKit.accentStripe(row, accent or UiKit.BAMBOO)
+	local rowEdge = stroke(row, Color3.fromRGB(222, 200, 154), 2)
+	attachSkin(row, UiAssets.V2.LIST_CARD, function()
+		row.BackgroundTransparency = 1
+		rowEdge.Enabled = false
+	end)
+	local rowStripe = Instance.new("Frame")
+	rowStripe.Name = "Stripe"
+	rowStripe.BackgroundColor3 = accent or UiKit.BAMBOO
+	rowStripe.BorderSizePixel = 0
+	rowStripe.Position = UDim2.fromOffset(6, 5)
+	rowStripe.Size = UDim2.new(0, 11, 1, -10)
+	rowStripe.ZIndex = 2
+	rowStripe.Parent = row
+	corner(rowStripe, 5)
 
 	local hasButton = buttonText ~= nil
 	local textInset = (if hasButton then 108 else 24) + (if extraText then 84 else 0)
 	local label = Instance.new("TextLabel")
 	label.BackgroundTransparency = 1
-	label.Position = UDim2.fromOffset(16, if subText then 7 else 0)
-	label.Size = UDim2.new(1, -textInset, 0, if subText then 22 else UiKit.ROW_HEIGHT)
+	label.Position = UDim2.fromOffset(32, if subText then 7 else 0)
+	label.Size = UDim2.new(1, -textInset - 16, 0, if subText then 22 else UiKit.ROW_HEIGHT)
 	label.TextXAlignment = Enum.TextXAlignment.Left
 	label.TextYAlignment = if subText then Enum.TextYAlignment.Top else Enum.TextYAlignment.Center
 	label.TextColor3 = UiKit.TEXT
@@ -692,8 +704,8 @@ function UiKit.row(list: ScrollingFrame, order: number, text: string, subText: s
 
 	if subText then
 		local sub = label:Clone()
-		sub.Position = UDim2.fromOffset(16, 30)
-		sub.Size = UDim2.new(1, -textInset, 0, 18)
+		sub.Position = UDim2.fromOffset(32, 30)
+		sub.Size = UDim2.new(1, -textInset - 16, 0, 18)
 		sub.Font = UiKit.FONT_BODY
 		sub.TextSize = 12
 		sub.TextColor3 = Color3.fromRGB(128, 100, 66)
@@ -2817,8 +2829,8 @@ function UiKit.shell(name: string, titleText: string, navId: string?, onClose: (
 	v2Skin(frame, V2.SHELL, UiKit.PAPER, UiKit.R_LG, UiKit.BAMBOO)
 
 	local title = v2Text(frame, "Title", titleText, UiKit.TEXT_TITLE, UiKit.INK_DARK)
-	title.Position = UDim2.fromOffset(28, 8)
-	title.Size = UDim2.new(0.5, -28, 0, 30)
+	title.Position = UDim2.fromOffset(38, 8)
+	title.Size = UDim2.new(0.5, -38, 0, 30)
 
 	local meta = v2Text(frame, "Meta", "", UiKit.TEXT_SMALL, UiKit.BAMBOO_DARK)
 	meta.AnchorPoint = Vector2.new(1, 0)
@@ -3295,7 +3307,7 @@ function UiKit.itemCell(grid: Instance, order: number, def: ItemCellDef): TextBu
 		stroke(ring, UiKit.TERRA, 3)
 	end
 	local name = v2Text(cell, "Name", def.name, UiKit.TEXT_CAPTION, UiKit.INK_DARK)
-	name.Position = UDim2.fromOffset(8, 6)
+	name.Position = UDim2.fromOffset(8, 9)
 	name.Size = UDim2.new(1, -16, 0, 14)
 	name.TextXAlignment = Enum.TextXAlignment.Center
 	local picture = Instance.new("Frame")
@@ -3408,6 +3420,7 @@ function UiKit.rewardDay(parent: Instance, order: number, def: DayDef): Frame
 	local body = v2Text(card, "Reward", def.body, UiKit.TEXT_CAPTION, UiKit.INK_DARK)
 	body.Position = UDim2.fromOffset(6, top)
 	body.Size = UDim2.new(1, -12, 0, 30)
+	body.TextSize = 11
 	body.TextWrapped = true
 	body.TextXAlignment = Enum.TextXAlignment.Center
 	body.TextYAlignment = Enum.TextYAlignment.Top
@@ -3507,6 +3520,10 @@ function UiKit.storeRow(parent: Instance, order: number, def: StoreRowDef): Fram
 	local title = v2Text(card, "Title", def.title, UiKit.TEXT_BODY, UiKit.INK_DARK)
 	title.Position = UDim2.fromOffset(90, 8)
 	title.Size = UDim2.new(1, -90 - right, 0, 22)
+	if not def.sub or def.sub == "" then
+		title.Position = UDim2.fromOffset(90, 0)
+		title.Size = UDim2.new(1, -90 - right, 1, 0)
+	end
 	if def.sub and def.sub ~= "" then
 		local sub = v2Text(card, "Sub", def.sub, UiKit.TEXT_CAPTION, UiKit.TEXT)
 		sub.Font = UiKit.FONT_REGULAR
@@ -3522,6 +3539,12 @@ function UiKit.storeRow(parent: Instance, order: number, def: StoreRowDef): Fram
 	action.button.Position = UDim2.new(1, -8, 0.5, 0)
 	action.button.Size = UDim2.fromOffset(96, 36)
 	action.setEnabled(enabled)
+	if #def.buttonText > 8 then
+		local caption = action.button:FindFirstChild("Caption") :: TextLabel?
+		if caption then
+			caption.TextSize = 12 -- "Belum tersedia" must fit the 96 px button
+		end
+	end
 	if def.price and def.price ~= "" then
 		local price = v2Text(card, "Price", def.price, UiKit.TEXT_BODY, UiKit.BAMBOO_DARK)
 		price.AnchorPoint = Vector2.new(1, 0.5)
@@ -3567,6 +3590,11 @@ function UiKit.listCard(parent: Instance, order: number, def: ListCardDef, onTap
 	local title = v2Text(card, "Title", def.title, UiKit.TEXT_BODY, UiKit.INK_DARK)
 	title.Position = UDim2.fromOffset(32, 6)
 	title.Size = UDim2.new(1, -40, 0, 22)
+	if not def.sub or def.sub == "" then
+		-- No second line: the title sits in the middle of the card, not stuck to the top.
+		title.Position = UDim2.fromOffset(32, 0)
+		title.Size = UDim2.new(1, -40, 1, 0)
+	end
 	if def.sub and def.sub ~= "" then
 		local sub = v2Text(card, "Sub", def.sub, UiKit.TEXT_CAPTION, UiKit.TEXT)
 		sub.Font = UiKit.FONT_REGULAR
