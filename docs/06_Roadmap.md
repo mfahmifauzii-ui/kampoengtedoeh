@@ -11,6 +11,7 @@
 Sesi baru mulai dari sini. Update bagian ini setiap selesai tugas.
 
 **Terakhir selesai**
+- R3.8 DONE-CODE (2026-11-30): Lempar Gelang dengan bar, zona 60/30/10, server menghitung zona dari posisi berhenti (K-174). Selene 0 error, 75 warning, rojo exit 0. Belum dicek di Studio.
 - RP2.G DONE-CODE (2026-11-30): Gembor Emas sebagai kosmetik dari side_prima, baris di tab Alat (K-173). Selene 0 error, 75 warning, rojo exit 0. Belum dicek di Studio.
 - RP1.E2 DONE-CODE (2026-11-30): bubble Pak Kumis (saat dia pedagang malam) punya Jual 1 / Jual Semua (K-172). Selene 0 error, 75 warning, rojo exit 0. Belum dicek di Studio. Lapak fisik menunggu R4.10.
 - RP1.D2 DONE-CODE (2026-11-30): audit event langkah quest (lihat baris RP1.D2). Tidak ada kode baru, karena tidak ada quest aktif yang sistemnya belum ada. Catatan: RP1.D1 (pool dengan syarat) sebenarnya sudah ada di `AgendaService` (K-56), statusnya masih TODO dan perlu dicek ulang.
@@ -157,7 +158,7 @@ Sesi baru mulai dari sini. Update bagian ini setiap selesai tugas.
 | R3.5 | Ikon per skill di Pohon Skill (K-35) | ★ | TODO |
 | R3.6 | Tas (8 tab, Drawer, Makan), Album, Atur lengkap, menu awal dan loading | ★ | TODO |
 | R3.7 | Pass layar 4 resolusi, toast vs bubble (K-40), kualitas pakai bentuk dan warna, teks ≥ 12 | ★ | TODO |
-| R3.8 | Lempar Gelang: bar bergerak, zona 60/30/10%, 3 lemparan per malam (K-57, RP1.E3) | | TODO |
+| R3.8 | Lempar Gelang: bar bergerak, zona 60/30/10%, 3 lemparan per malam (K-57, RP1.E3). Sudah (K-174): bar di tab Pasar Malam panel Acara, siklus 0,8 dtk (USULAN), tap atau Spasi berhenti, zona dihitung server dari posisi berhenti, lingkaran placeholder 0,5 dtk. Belum: model botol dan gelang (R4.10), animasi Toss (R5.3), cek Studio | | DONE-CODE |
 | R3.9 | Hias: 12 warna dinding + Dinding Spesial (K-61) | | TODO |
 | R3.10 | Ikon dari R4.2 dipasang ke `Config/UiAssets`, hapus fallback teks | ★ | TODO |
 | R3.11 | `UiKit.sheet` menggantikan `panel` di semua controller (GUI 5, 7) | | TODO |

@@ -324,7 +324,20 @@ local function onPasarJual(player: Player, amount: any)
 	Net.Fire("Notify", player, "pasar.sold", { n = got, koin = price * got })
 end
 
-local function onGelangThrow(player: Player)
+-- Zona dari posisi berhenti bar (0..1, kiri ke kanan). Batas di Config/Repeat (K-174).
+local function gelangZone(pos: number): string
+	if pos < Repeat.PASAR.GELANG_EDGE_KOIN then
+		return "koin"
+	elseif pos < Repeat.PASAR.GELANG_EDGE_BAHAN then
+		return "bahan"
+	end
+	return "bunga"
+end
+
+local function onGelangThrow(player: Player, pos: any)
+	if typeof(pos) ~= "number" or pos ~= pos or pos < 0 or pos > 1 then
+		return -- posisi berhenti harus angka 0..1 (K-174)
+	end
 	if TutorialService.NpcBlocked(player, nil) then
 		Net.Fire("Notify", player, "npc.tut_block") -- Bab 16.3: no order/event/social while Tutorial 1 runs
 		return
@@ -339,12 +352,12 @@ local function onGelangThrow(player: Player)
 		return
 	end
 	data.pasar.throws = state.throws + 1
-	local roll = random:NextNumber()
-	if roll < 0.6 then
+	local zone = gelangZone(pos)
+	if zone == "koin" then
 		local koin = random:NextInteger(Repeat.PASAR.GELANG_KOIN[1], Repeat.PASAR.GELANG_KOIN[2])
 		EconomyService.Add(player, "koin", koin, "gelang:koin")
 		Net.Fire("Notify", player, "gelang.koin", { n = koin })
-	elseif roll < 0.9 then
+	elseif zone == "bahan" then
 		local bahanId = Repeat.GEROBAK.BAHAN_POOL[random:NextInteger(1, #Repeat.GEROBAK.BAHAN_POOL)]
 		local count = random:NextInteger(Repeat.PASAR.GELANG_BAHAN_COUNT[1], Repeat.PASAR.GELANG_BAHAN_COUNT[2])
 		InventoryService.Add(player, bahanId, count)

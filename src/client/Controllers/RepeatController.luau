@@ -118,6 +118,144 @@ local function pasarItemName(itemId: string): string
 	return Locale.t(`crop.{itemId}`)
 end
 
+-- Lempar Gelang (K-174, R3.8): bar bolak-balik dengan zona Koin 0–0.6 | Bahan 0.6–0.9 | Bunga 0.9–1.
+-- Tap atau Spasi/tombol A berhenti. Posisi berhenti dikirim ke server; server yang menghitung zona dan hadiah.
+-- Bar dibangun ulang saat panel render, tapi posisi (t) disimpan di gelang supaya tidak lompat.
+local gelang: any = { t = 0, locked = 0, reset = false, enabled = false, bar = nil, marker = nil, zones = {} }
+
+local ZONE_LOOK = {
+	{ name = "koin", from = 0, to = Repeat.PASAR.GELANG_EDGE_KOIN, color = Color3.fromRGB(220, 180, 80) },
+	{ name = "bahan", from = Repeat.PASAR.GELANG_EDGE_KOIN, to = Repeat.PASAR.GELANG_EDGE_BAHAN, color = Color3.fromRGB(120, 180, 90) },
+	{ name = "bunga", from = Repeat.PASAR.GELANG_EDGE_BAHAN, to = 1, color = Color3.fromRGB(220, 120, 160) },
+}
+
+-- Posisi penanda 0..1 dari waktu: satu siklus = kiri ke kanan lalu balik.
+local function barPos(t: number): number
+	local frac = (t / Repeat.PASAR.GELANG_CYCLE) % 1
+	return if frac < 0.5 then frac * 2 else (1 - frac) * 2
+end
+
+local function gelangStop()
+	if not gelang.enabled or not gelang.bar or not gelang.bar.Parent or os.clock() < gelang.locked then
+		return
+	end
+	local pos = barPos(gelang.t)
+	gelang.locked = os.clock() + Repeat.PASAR.GELANG_ANIM
+	gelang.reset = true
+	gelang.enabled = false
+	Net.Send("GelangThrow", pos)
+	-- Zona yang kena menyala, dan lingkaran terbang dari penanda ke tengah zona (0,5 dtk).
+	local hit: any = nil
+	for _, look in ZONE_LOOK do
+		if pos >= look.from and (pos < look.to or look.to == 1) then
+			hit = look
+		end
+	end
+	if hit and gelang.zones[hit.name] then
+		local zone = gelang.zones[hit.name]
+		zone.BackgroundTransparency = 0
+		task.delay(Repeat.PASAR.GELANG_ANIM, function()
+			if zone.Parent then
+				zone.BackgroundTransparency = 0.55
+			end
+		end)
+	end
+	local bar = gelang.bar
+	local circle = Instance.new("Frame")
+	circle.AnchorPoint = Vector2.new(0.5, 0.5)
+	circle.Size = UDim2.fromOffset(14, 14)
+	circle.Position = UDim2.fromScale(pos, 0.5)
+	circle.BackgroundColor3 = Color3.fromRGB(255, 214, 92)
+	circle.ZIndex = 5
+	circle.Parent = bar
+	local round = Instance.new("UICorner")
+	round.CornerRadius = UDim.new(1, 0)
+	round.Parent = circle
+	local centre = if hit then (hit.from + hit.to) / 2 else pos
+	if hit and hit.to == 1 then
+		centre = (hit.from + 1) / 2
+	end
+	game:GetService("TweenService"):Create(circle, TweenInfo.new(Repeat.PASAR.GELANG_ANIM), {
+		Position = UDim2.fromScale(centre, 0.5),
+		BackgroundTransparency = 1,
+	}):Play()
+	task.delay(Repeat.PASAR.GELANG_ANIM, function()
+		circle:Destroy()
+	end)
+end
+
+-- Bar satu baris di daftar Pasar Malam. enabled = masih ada lemparan.
+local function gelangBar(list: ScrollingFrame, order: number, enabled: boolean)
+	local bar = Instance.new("Frame")
+	bar.Name = "GelangBar"
+	bar.LayoutOrder = order
+	bar.Size = UDim2.new(1, -28, 0, 44)
+	bar.BackgroundColor3 = Color3.fromRGB(70, 50, 30)
+	bar.ClipsDescendants = true
+	bar.Parent = list
+	local round = Instance.new("UICorner")
+	round.CornerRadius = UDim.new(0, 8)
+	round.Parent = bar
+	gelang.zones = {}
+	for _, look in ZONE_LOOK do
+		local zone = Instance.new("Frame")
+		zone.Name = look.name
+		zone.Position = UDim2.fromScale(look.from, 0)
+		zone.Size = UDim2.fromScale(look.to - look.from, 1)
+		zone.BackgroundColor3 = look.color
+		zone.BackgroundTransparency = 0.55
+		zone.BorderSizePixel = 0
+		zone.Parent = bar
+		local label = Instance.new("TextLabel")
+		label.BackgroundTransparency = 1
+		label.Size = UDim2.fromScale(1, 1)
+		label.Font = UiKit.FONT
+		label.TextSize = 12
+		label.TextColor3 = UiKit.TEXT
+		label.Text = Locale.t(`pasar.zona.{look.name}`)
+		label.Parent = zone
+		gelang.zones[look.name] = zone
+	end
+	local marker = Instance.new("Frame")
+	marker.Name = "Penanda"
+	marker.AnchorPoint = Vector2.new(0.5, 0.5)
+	marker.Size = UDim2.new(0, 4, 1, 6)
+	marker.Position = UDim2.fromScale(barPos(gelang.t), 0.5)
+	marker.BackgroundColor3 = Color3.new(1, 1, 1)
+	marker.ZIndex = 3
+	marker.Parent = bar
+	local tap = Instance.new("TextButton")
+	tap.Text = ""
+	tap.BackgroundTransparency = 1
+	tap.Size = UDim2.fromScale(1, 1)
+	tap.ZIndex = 4
+	tap.Active = enabled
+	tap.Visible = enabled
+	tap.Parent = bar
+	tap.Activated:Connect(gelangStop)
+	gelang.bar = bar
+	gelang.marker = marker
+	gelang.canThrow = enabled
+	gelang.enabled = enabled and not gelang.reset and os.clock() >= gelang.locked
+end
+
+-- Jalan tiap frame: bar bergerak kalau boleh lempar, lalu reset setelah animasi lemparan selesai (Q13).
+local function gelangTick(dt: number)
+	local bar, marker = gelang.bar, gelang.marker
+	if not bar or not marker or not bar.Parent then
+		return
+	end
+	if os.clock() >= gelang.locked and gelang.reset then
+		gelang.reset = false
+		gelang.t = 0
+		gelang.enabled = gelang.canThrow == true
+	end
+	if gelang.enabled then
+		gelang.t += dt
+	end
+	marker.Position = UDim2.fromScale(barPos(gelang.t), 0.5)
+end
+
 local function renderPasar(list: ScrollingFrame, order: number, snapshot: any): number
 	UiKit.header(list, Locale.t("pasar.title"), order)
 	order += 1
@@ -145,12 +283,10 @@ local function renderPasar(list: ScrollingFrame, order: number, snapshot: any): 
 	end)
 	order += 1
 	local throwsLeft = Repeat.PASAR.GELANG_PER_NIGHT - (info.throws or 0)
-	-- A7 (K-53): the title and the button used to show the same text, which overlapped. Title + "sisa" + short button.
-	UiKit.row(list, order, Locale.t("pasar.lempar_title"), Locale.t("pasar.lempar_left", { n = math.max(throwsLeft, 0) }), Locale.t("pasar.lempar_btn"), throwsLeft > 0, function()
-		Net.Send("GelangThrow")
-	-- Lempar Gelang tidak mengubah snapshot barang: hadiah masuk tas, toast yang bicara.
-	end)
-	return order + 1
+	-- A7 (K-53): judul + sisa di baris atas, bar di bawahnya. Hadiah masuk tas, toast yang bicara.
+	UiKit.row(list, order, Locale.t("pasar.lempar_title"), Locale.t("pasar.lempar_left", { n = math.max(throwsLeft, 0) }), nil, false)
+	gelangBar(list, order + 1, throwsLeft > 0)
+	return order + 2
 end
 
 local function renderTamu(list: ScrollingFrame, order: number, snapshot: any): number
@@ -338,6 +474,15 @@ end
 
 function RepeatController.Start()
 	setupCart()
+	-- Lempar Gelang: bar jalan tiap frame; Spasi / tombol A juga berhenti bar (K-174).
+	game:GetService("RunService").RenderStepped:Connect(gelangTick)
+	game:GetService("ContextActionService"):BindAction("GelangTap", function(_, inputState)
+		if inputState ~= Enum.UserInputState.Begin or not gelang.enabled or not gelang.bar or not gelang.bar.Parent then
+			return Enum.ContextActionResult.Pass
+		end
+		gelangStop()
+		return Enum.ContextActionResult.Sink
+	end, false, Enum.KeyCode.Space, Enum.KeyCode.ButtonA)
 	State.Changed:Connect(function()
 		render()
 		updateDot()

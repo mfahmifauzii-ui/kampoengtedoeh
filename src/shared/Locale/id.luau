@@ -1086,6 +1086,9 @@ return {
 	["pasar.lempar_title"] = "Lempar Gelang",
 	["pasar.lempar_left"] = "Sisa {n}/3",
 	["pasar.lempar_btn"] = "Lempar",
+	["pasar.zona.koin"] = "Koin", -- K-174: zona bar Lempar Gelang, kiri ke kanan
+	["pasar.zona.bahan"] = "Bahan",
+	["pasar.zona.bunga"] = "Bunga",
 	["gelang.max"] = "Jatah Lempar Gelang habis",
 	["gelang.koin"] = "Gelang: +{n} Koin!",
 	["gelang.bahan"] = "Gelang: +{n} {item}!",

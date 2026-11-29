@@ -28,6 +28,12 @@ local PASAR = {
 	BUY_MULT = 1.5, -- +50% dari harga base
 	MAX_PER_NIGHT = 10, -- max 10 per player per malam
 	GELANG_PER_NIGHT = 3, -- Lempar Gelang 3x gratis per malam
+	-- Bar Lempar Gelang (K-174): satu siklus bolak-balik, zona kiri ke kanan Koin 0–0.6, Bahan 0.6–0.9, Bunga 0.9–1.
+	-- Angka waktu USULAN (owner belum mengunci).
+	GELANG_CYCLE = 0.8, -- detik per siklus bolak-balik
+	GELANG_ANIM = 0.5, -- detik animasi lingkaran setelah berhenti
+	GELANG_EDGE_KOIN = 0.6,
+	GELANG_EDGE_BAHAN = 0.9,
 	-- Pedagang Tamu rotasi 6 (Bab 13.2: cuma contoh "Pak Kumis Jamu"; 5 nama lain USULAN).
 	TRADERS = { "pak_kumis", "nek_esih", "bang_dodo", "mpok_riah", "kang_asep", "yu_tum" },
 	GELANG_KOIN = { 50, 150 }, -- Koin kecil
