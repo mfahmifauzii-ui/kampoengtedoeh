@@ -148,3 +148,32 @@ Rujukan aturan 60-30-10: [UX Planet](https://uxplanet.org/the-60-30-10-rule-a-si
 - Cek: PNG alpha (bukan latar putih), tengah polos, tidak ada teks.
 - Kalau Meta memberi latar, minta ulang dengan "transparent PNG background".
 - Urutan yang saya sarankan dibuat dulu: **D1, C1–C3, E1–E3, B1–B2** (memperbaiki keluhanmu langsung), lalu A1–A4, F, B3.
+
+## 6. Generate ulang (hasil Meta putaran 1: yang salah)
+
+Latar magenta `#FF00FF` dari Meta tidak masalah, saya hapus sendiri. Pakai kalimat awal bagian 5.
+
+**B1 (ulang). Tab tidak aktif** — hasil lama berbentuk sandaran kursi.
+```
+[kalimat awal] One single flat index tab for a UI tab bar: a plain rounded-rectangle bamboo plank, wide, about 3:1, with only the TOP two corners rounded and the BOTTOM edge perfectly straight and flat. Slim golden bamboo rim all around, warm tan paper inside, slightly darker than a normal panel so it looks "behind". The shape is a simple rectangle: no shoulders, no bumps, no extra parts, no notch, no handle. Plain empty center so it can be stretched (9-slice). Flat front view, centered, on a flat solid magenta (#FF00FF) background.
+```
+
+**B3 (ulang). Tab bendera** — hasil lama terlalu besar dan potret.
+```
+[kalimat awal] One small horizontal pennant tab for a UI tab bar, WIDE and LOW, about 3:1 landscape (not portrait). A short red (#C8472D) cloth rectangle with a swallowtail V-cut on the right end only, a thin gold stitched border, hanging from a thin bamboo rod along the whole top edge with two tiny rope loops. Plain empty center so it can be stretched (9-slice). Flat front view, centered, on a flat solid magenta (#FF00FF) background.
+```
+
+**D1a (ulang). Kotak dialog, polos** — papan nama dipisah.
+```
+[kalimat awal] A wide empty dialog box, about 5:1 landscape. Cream paper (#FAF0D6) inside a slim golden bamboo frame with small knots at the four corners. Completely plain inside: no name plate, no portrait, no objects, no text. All four corners must be clean and visible. Flat straight front view, not tilted, centered, on a flat solid magenta (#FF00FF) background.
+```
+
+**D1b (baru). Papan nama dialog, terpisah**
+```
+[kalimat awal] One small wooden name plate for a dialog box: a horizontal brown wood plank (#6B4226) with a thin cream edge and slightly rounded corners, about 3.5:1 landscape, plain empty surface with faint wood grain, no text, no rope, no nails. Flat straight front view, NOT tilted, centered, on a flat solid magenta (#FF00FF) background.
+```
+
+**A3 (ulang, opsional). Panel festival** — hasil lama terlalu pink.
+```
+[kalimat awal] Same as before, but the inside paper is a warm cream-yellow (#F3DFA8), NOT pink, and the small bunting flags hang OUTSIDE ABOVE the top bamboo rail instead of inside the paper area, so the whole inside stays plain. Wide panel about 16:9, golden bamboo frame, flat solid magenta (#FF00FF) background.
+```
