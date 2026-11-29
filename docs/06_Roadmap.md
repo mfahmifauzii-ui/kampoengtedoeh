@@ -288,10 +288,10 @@ Setiap butir owner dipecah jadi tugas. Dikerjakan dan dites Claude Code. Angka d
 | RP1.B2 | Tutorial mancing: 3 tangkapan, cutscene hanya di ke-3 (K-54) | DONE-CODE |
 | RP1.C1 | Pakai di Tas, badge Dipakai, auto-ganti umpan, `equippedRod`/`equippedBait` (K-55) | DONE-CODE |
 | RP1.C2 | Tombol Tarik di slot Aksi, terpisah dari Pancing (K-55) | DONE-CODE |
-| RP1.D1 | Pool Harian/Mingguan dengan syarat; Bantu hanya di Season (K-56) | TODO |
+| RP1.D1 | Pool Harian/Mingguan dengan syarat; Bantu hanya di Season (K-56). Audit 2026-11-30: `AgendaService` memilih templat dengan syarat level dan fitur. "Bantu" hidden (K-73). Season Bantu belum (RP2.S) | DONE-CODE |
 | RP1.D2 | Blokir quest yang sistemnya belum ada; baris langkah pemain (K-56). Audit 2026-11-30: semua event langkah di `Config/Quests` punya pelapor di src (langsung atau lewat prefiks: `plant_{crop}`, `craft_{resep}`, `kandang_{hewan}`, `beli_{hewan}`, `sell_{npc}`, `talk_{npc}`, `bundel_{id}`). Satu-satunya yang diblokir: S6 dan side_tetangga (Bantu, K-73). Kucing Alun-alun dan Joran Hilang belum ada di daftar (R12.4). Baris langkah sudah ada di tracker dan Quest Log. Belum dicek di Studio | DONE-CODE |
 | RP1.D3 | Pohon Skill: bar bawah dengan Beli; tanpa scroll di 844×390 (K-56) | TODO |
-| RP1.D4 | Quest Log: tab Main/Side/Harian/Pesanan, tracker maks 3 (K-56) | TODO |
+| RP1.D4 | Quest Log: tab Main/Side/Harian/Pesanan, tracker maks 3 (K-56). Audit 2026-11-30: `QuestController` punya tab Main · Side · Harian · Pesanan dan Track / Lepas dengan maks 3 | DONE-CODE |
 | RP1.E1 | Tombol Event hanya saat event aktif (K-57) | DONE-CODE |
 | RP1.E2 | Pasar Malam tempat di dunia, Pak Kumis, jual lewat bubble (K-57). Sudah: pedagang malam tampil di slot toko 6 (`NpcService.Show`), bubble punya Jual 1 / Jual Semua (`DialogueController`, K-172). Belum: lapak fisik Pasar Malam (R4.10, butuh aset) dan cek Studio | DONE-CODE |
 | RP2.V | Cek Studio untuk RP1 (lihat `dev/QA_Claude_Code.md`) | TODO |
