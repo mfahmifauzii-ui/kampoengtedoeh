@@ -3017,6 +3017,68 @@ function UiKit.tabRow(parent: Instance, defs: { { id: string, text: string } }, 
 	return { frame = frame, select = paint }
 end
 
+-- Text tabs (not buttons): words on the paper, a terracotta underline under the chosen one, a thin bamboo rule below the row.
+function UiKit.textTabs(parent: Instance, defs: { { id: string, text: string } }, selected: string, onSelect: (id: string) -> ()): TabRow
+	local frame = Instance.new("Frame")
+	frame.Name = "TextTabs"
+	frame.BackgroundTransparency = 1
+	frame.Size = UDim2.new(1, 0, 0, UiKit.TOUCH + 4)
+	frame.Parent = parent
+	local rule = Instance.new("Frame")
+	rule.Name = "Rule"
+	rule.BackgroundColor3 = UiKit.BAMBOO
+	rule.BorderSizePixel = 0
+	rule.AnchorPoint = Vector2.new(0, 1)
+	rule.Position = UDim2.fromScale(0, 1)
+	rule.Size = UDim2.new(1, 0, 0, 2)
+	rule.Parent = frame
+	local layout = Instance.new("UIListLayout")
+	layout.FillDirection = Enum.FillDirection.Horizontal
+	layout.SortOrder = Enum.SortOrder.LayoutOrder
+	layout.Parent = frame
+	local parts: { [string]: { label: TextLabel, mark: Frame } } = {}
+	local function paint(id: string)
+		for tabId, part in parts do
+			local on = tabId == id
+			part.mark.Visible = on
+			part.label.TextColor3 = if on then UiKit.INK_DARK else UiKit.BAMBOO_DARK
+		end
+	end
+	for order, def in defs do
+		local button = Instance.new("TextButton")
+		button.Name = `Tab_{def.id}`
+		button.LayoutOrder = order
+		button.Text = ""
+		button.AutoButtonColor = false
+		button.Selectable = false
+		button.BackgroundTransparency = 1
+		button.Size = UDim2.new(1 / #defs, 0, 1, 0)
+		button.Parent = frame
+		pressable(button, 0.96)
+		local label = v2Text(button, "Label", def.text, UiKit.TEXT_BODY, UiKit.BAMBOO_DARK)
+		label.Size = UDim2.new(1, 0, 1, -6)
+		label.TextXAlignment = Enum.TextXAlignment.Center
+		local mark = Instance.new("Frame")
+		mark.Name = "Underline"
+		mark.BackgroundColor3 = UiKit.TERRA
+		mark.BorderSizePixel = 0
+		mark.AnchorPoint = Vector2.new(0.5, 1)
+		mark.Position = UDim2.fromScale(0.5, 1)
+		mark.Size = UDim2.new(1, -16, 0, 4)
+		mark.ZIndex = 3
+		mark.Parent = button
+		corner(mark, 2)
+		parts[def.id] = { label = label, mark = mark }
+		button.Activated:Connect(function()
+			Sfx.play("ui_click", nil, 0.05)
+			paint(def.id)
+			onSelect(def.id)
+		end)
+	end
+	paint(selected)
+	return { frame = frame, select = paint }
+end
+
 -- Two columns (The Forge layout): list or grid on the left, detail on the right.
 function UiKit.split(parent: Instance, leftShare: number): (Frame, Frame)
 	local left = Instance.new("Frame")
