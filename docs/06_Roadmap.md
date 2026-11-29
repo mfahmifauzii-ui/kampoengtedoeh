@@ -303,7 +303,7 @@ Setiap butir owner dipecah jadi tugas. Dikerjakan dan dites Claude Code. Angka d
 | Q5.8 | M6 Dapur: craft Tungku, pasang, masak, makan; panah tiap langkah (K-95, K-103) | DONE-CODE |
 | R5.8a | Craft Tungku di Meja Crafting, `DapurBuild` memakai item (K-101) | DONE-CODE |
 | R5.8b | Aksi dapur dekat Tungku, tombol dapur di dock hilang (K-102) | DONE-CODE |
-| R5.8c | Panah ke NPC atau Meja untuk M2 s3, S4, S1 s1, S3 s1 | TODO |
+| R5.8c | Panah ke NPC atau Meja untuk M2 s3, S4, S1 s1, S3 s1. Dibangun: `target` di Config/Quests (Meja Crafting, pak_amran, pak_udin, bang_jali). Panah memakai `nameOfTarget` yang sudah ada. Belum dicek di Studio | DONE-CODE |
 | R5.8d | Tempat dunia untuk langkah tanpa objek (hutan, kolam, sungai, kandang, petak, warung, sumur, bubu, Kanal Timur, Gerobak). Perlu nama objek dari Studio | TODO |
 | R5.8e | Panah untuk tombol HUD (Papan, Hias, Dapur). Keputusan owner: sorot kuning (K-164). Dibangun: cincin emas di `DecorButton` (fitur hias) dan `PapanButton` (fitur agenda) selama fitur "introduced", hilang saat ditekan. Dapur tidak ada tombol HUD (Aksi dekat Tungku, K-102), jadi tidak diberi cincin. Belum dicek di Studio | DONE-CODE |
 | R5.9 | Dock 4 tombol, Kolam pindah ke ≡ dan Aksi dekat kolam, satu slot Aksi (K-104) | DONE-CODE |

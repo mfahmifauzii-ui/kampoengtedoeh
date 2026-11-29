@@ -72,7 +72,7 @@ local list: { Quest } = {
 		steps = {
 			{ event = "mine", count = 1, reveals = "hutan" }, -- pergi ke Hutan Nambang = pukul 1 node
 			{ count = 1, items = { batu = 10, kayu = 9 } }, -- kumpulkan 10 Batu + 9 Kayu (tidak diambil di sini)
-			{ event = "craft_papan", count = 2, reveals = "craft" }, -- 2 Papan = 4 Kayu (Config/Mining resep papan)
+			{ event = "craft_papan", count = 2, reveals = "craft", target = "Meja Crafting" }, -- 2 Papan = 4 Kayu (Config/Mining resep papan). R5.8c: panah ke meja
 		},
 		reward = { koin = 50, xp = 20 },
 	},
@@ -199,7 +199,7 @@ local list: { Quest } = {
 		giver = "pak_udin",
 		unlockLevel = 1,
 		steps = {
-			{ event = "buy_seed", count = 2 },
+			{ event = "buy_seed", count = 2, target = "pak_udin" }, -- R5.8c: panah ke Pak Udin (bibit)
 			{ event = "plant_bayam", count = 2 },
 		},
 		reward = { koin = 50 },
@@ -220,7 +220,7 @@ local list: { Quest } = {
 		giver = "bang_jali",
 		unlockLevel = 3,
 		steps = {
-			{ event = "sell_bang_jali", count = 1, reveals = "jual_bang_jali" },
+			{ event = "sell_bang_jali", count = 1, reveals = "jual_bang_jali", target = "bang_jali" }, -- R5.8c: panah ke Bang Jali
 		},
 		reward = {},
 	},
@@ -230,7 +230,7 @@ local list: { Quest } = {
 		giver = "pak_amran",
 		unlockLevel = 3,
 		steps = {
-			{ event = "talk_pak_amran", count = 1 },
+			{ event = "talk_pak_amran", count = 1, target = "pak_amran" }, -- R5.8c: panah ke NPC
 		},
 		reward = {},
 	},
