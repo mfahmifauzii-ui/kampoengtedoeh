@@ -458,6 +458,7 @@ local function onPlant(player: Player, uid: any, cropId: any)
 	end
 	sync(player, tile)
 	AnalyticsHooks.Step(player, "first_plant")
+	AnalyticsHooks.Event(player, "Plant", crop.id)
 	-- Stage 7 quest reports: Misi Utama counts Kangkung only, the Daily counts any planting.
 	QuestService.Report(player, "plant")
 	QuestService.Report(player, `plant_{crop.id}`) -- Quest S1 Bibit Kedua: "plant_bayam" (Config/Quests s1_bibit)
@@ -470,6 +471,7 @@ local function onWater(player: Player, uid: any)
 	local _, tile = getValidTile(player, uid)
 	if tile and waterTile(tile, os.time()) then
 		sync(player, tile)
+		AnalyticsHooks.Event(player, "Water")
 		QuestService.Report(player, "water") -- MQ2 Siram Pertama (Bab 14.2)
 	end
 end
@@ -654,6 +656,7 @@ function FarmService.HarvestFor(owner: Player, data: Types.PlayerData, tile: Typ
 	end
 	ProgressionService.AddXp(owner, crop.xp, `harvest:{crop.id}`)
 	AnalyticsHooks.Step(owner, "first_harvest")
+	AnalyticsHooks.Event(owner, "Harvest", quality or "biasa")
 	if crop.varian then
 		BookService.RecordVarian(owner, crop.id) -- Album Varian: id polos (Bab 11/13.1)
 	else

@@ -12,6 +12,7 @@ local TimeKeys = require(ReplicatedStorage.Shared.Modules.TimeKeys)
 local Types = require(ReplicatedStorage.Shared.Types)
 local DataService = require(script.Parent.DataService)
 local InventoryService = require(script.Parent.InventoryService)
+local AnalyticsHooks = require(script.Parent.AnalyticsHooks)
 local ProgressionService = require(script.Parent.ProgressionService)
 
 local PlaytimeService = {}
@@ -78,6 +79,7 @@ local function onClaim(player: Player, index: any)
 	data.playtime.claimed = index
 	ProgressionService.Grant(player, chest.reward, `playtime:{data.playtime.day}:{index}`)
 	Net.Fire("Notify", player, "chest.opened", { n = index })
+	AnalyticsHooks.Event(player, "Playtime", tostring(index))
 end
 
 function PlaytimeService.Init()

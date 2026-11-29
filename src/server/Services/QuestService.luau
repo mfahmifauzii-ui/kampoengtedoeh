@@ -24,6 +24,7 @@ local ProgressionService = require(script.Parent.ProgressionService)
 local RanchService = require(script.Parent.RanchService)
 local SuratService = require(script.Parent.SuratService)
 local TutorialService = require(script.Parent.TutorialService)
+local AnalyticsHooks = require(script.Parent.AnalyticsHooks)
 
 local QuestService = {}
 
@@ -134,6 +135,7 @@ local function finishQuest(player: Player, data: Types.PlayerData, quest: Quests
 		data.pond.kakekUnlocked = true
 	end
 	Net.Fire("Notify", player, "quest.done", { title = `quest.{quest.id}.title` })
+	AnalyticsHooks.Event(player, "Quest", quest.id)
 end
 
 -- K-93: a Main or Side quest with a real NPC giver waits for its turn-in (siap diserahkan) until the player talks to the
@@ -263,6 +265,7 @@ local function reportSlots(player: Player, slots: { any }, pool: { any }, label:
 				slot.claimed = true
 				ProgressionService.Grant(player, def.reward, `{label}:{def.id}`)
 				Net.Fire("Notify", player, "quest.done", { title = `{label}.{def.id}.title` })
+				AnalyticsHooks.Event(player, "Quest", `{label}.{def.id}`)
 			end
 		end
 	end

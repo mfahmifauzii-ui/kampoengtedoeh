@@ -15,6 +15,7 @@ local BookService = require(script.Parent.BookService)
 local DataService = require(script.Parent.DataService)
 local EconomyService = require(script.Parent.EconomyService)
 local InventoryService = require(script.Parent.InventoryService)
+local AnalyticsHooks = require(script.Parent.AnalyticsHooks)
 
 local AlbumService = {}
 
@@ -69,7 +70,11 @@ end
 
 -- Delegasi klaim milestone/kategori ke BookService (pemilik data Album).
 function AlbumService.Claim(player: Player, key: string): boolean
-	return BookService.Claim(player, key)
+	local ok = BookService.Claim(player, key)
+	if ok then
+		AnalyticsHooks.Event(player, "Album", key)
+	end
+	return ok
 end
 
 function AlbumService.Start()

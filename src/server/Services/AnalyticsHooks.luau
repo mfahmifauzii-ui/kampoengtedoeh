@@ -43,6 +43,15 @@ function AnalyticsHooks.Step(player: Player, name: string)
 	pcall(AnalyticsService.LogOnboardingFunnelStepEvent, AnalyticsService, player, index, name)
 end
 
+-- Custom events (GDD 25). Field is optional (CustomField01). Skipped in Studio like economy events.
+function AnalyticsHooks.Event(player: Player, name: string, field: string?)
+	if RunService:IsStudio() then
+		return
+	end
+	local fields = if field then { [Enum.AnalyticsCustomFieldKeys.CustomField01.Name] = field } else nil
+	pcall(AnalyticsService.LogCustomEvent, AnalyticsService, player, name, 1, fields)
+end
+
 local function onEconomyChanged(player: Player, currency: string, delta: number, reason: string)
 	local prefix = reason:match("^(%a+)") or reason
 	if prefix == "dev" or RunService:IsStudio() then

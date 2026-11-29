@@ -24,6 +24,7 @@ local PlotService = require(script.Parent.PlotService)
 local ProgressionService = require(script.Parent.ProgressionService)
 local QuestService = require(script.Parent.QuestService)
 local BookService = require(script.Parent.BookService)
+local AnalyticsHooks = require(script.Parent.AnalyticsHooks)
 
 local RATE = { rate = 4, burst = 8 }
 local QUALITY_RANK = { biasa = 1, bagus = 2, prima = 3 }
@@ -471,6 +472,7 @@ local function onCook(player: Player, slot: any, recipeId: any)
 	data.dapur.slots[slot :: number] = { recipe = recipe.id, startedAt = now, endsAt = now + dur, quality = quality, base = base }
 	InventoryService.Sync(player)
 	Net.Fire("Notify", player, "dapur.cooking", { item = `olahan.{recipe.id}` })
+	AnalyticsHooks.Event(player, "Cook", recipe.id)
 end
 
 local function onCollect(player: Player, slot: any)
@@ -507,6 +509,7 @@ local function onCollect(player: Player, slot: any)
 	end
 	InventoryService.Sync(player)
 	Net.Fire("Notify", player, "dapur.done", { n = count, item = if recipe.id == "pakan_jagung" then "item.pakan_jagung" else `olahan.{recipe.id}` })
+	AnalyticsHooks.Event(player, "Collect", recipe.id)
 end
 
 -- Makan 1 Olahan = 1 buff aktif (ganti lama, tidak stack). Dijual ATAU dimakan, tidak dua-duanya.
@@ -554,6 +557,7 @@ local function onEat(player: Player, itemId: any)
 	publishBuff(player, buffId, dur, endsAt)
 	InventoryService.Sync(player)
 	Net.Fire("Notify", player, "dapur.buff", { buff = `buff.{buffId}` })
+	AnalyticsHooks.Event(player, "Feed", tostring(itemId))
 	QuestService.Report(player, "eat") -- Quest M6 langkah 3: Makan 1 olahan
 end
 

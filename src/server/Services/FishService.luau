@@ -448,6 +448,7 @@ end
 
 local function beginCast(player: Player, session: Session, data: Types.PlayerData)
 	player:SetAttribute("Fishing", "Casting")
+	AnalyticsHooks.Event(player, "Cast")
 	-- Pancing tutorial Kak Fajar (T1b, langkah mancing) = salinan lokal di klien: server tidak membuat visual (B-5).
 	if not FishingTutorial.isActive(data.guide) then
 		startVisuals(player, session.spot)
@@ -498,6 +499,7 @@ local function scheduleBite(player: Player, session: Session, biteDelay: number)
 	task.delay(biteDelay, function()
 		if sessions[player] == session then
 			player:SetAttribute("Fishing", "Bite")
+			AnalyticsHooks.Event(player, "Bite")
 			local record = visuals[player]
 			if record then
 				record.model:SetAttribute("BiteAt", Workspace:GetServerTimeNow()) -- BobberVisuals dips the bobber from this
@@ -775,6 +777,7 @@ local function onReel(player: Player, score: any)
 		ProgressionService.AddXp(player, fish.xp or 0, `catch:{fish.id}`)
 		BookService.RecordFish(player, fish.id, size)
 		AnalyticsHooks.Step(player, "first_catch")
+		AnalyticsHooks.Event(player, "Fish", `{fish.rarity}-{size}`)
 		QuestService.Report(player, "catch")
 		if fish.rarity == "L" then
 			QuestService.Report(player, "catch_legenda") -- MQ11 Legenda Pertama (Bab 14.2)

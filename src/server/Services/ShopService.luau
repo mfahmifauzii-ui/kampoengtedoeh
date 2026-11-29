@@ -27,6 +27,7 @@ local InventoryService = require(script.Parent.InventoryService)
 local NpcService = require(script.Parent.NpcService)
 local TutorialService = require(script.Parent.TutorialService)
 local UpgradeService = require(script.Parent.UpgradeService)
+local AnalyticsHooks = require(script.Parent.AnalyticsHooks)
 
 local RATE = { rate = 4, burst = 8 }
 
@@ -161,6 +162,7 @@ local function onSell(player: Player, npcId: any, target: any, amount: any)
 		end
 		EconomyService.Add(player, "koin", total, if target == "all" then "sell:all" else `sell:{target}`)
 		Net.Fire("Notify", player, "sell.sold", { n = total }) -- (AnalyticsHooks logs first_sell from the Koin gain)
+		AnalyticsHooks.Event(player, "WarungSale", tostring(npcId))
 		-- Quest S3 Tetangga di Depan: "sell_bang_jali". Bang Jali punya beberapa lapak (bang_jali_1..N), id-nya dibuang angkanya.
 		QuestService.Report(player, "sell_" .. string.gsub(npc.id, "_%d+$", ""))
 		InventoryService.Sync(player)
