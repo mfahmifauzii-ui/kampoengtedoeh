@@ -189,7 +189,8 @@ export type PlayerData = {
 		count: number, -- Kerja Bakti berhadiah hari ini
 	},
 	discountUntil: number, -- os.time akhir Diskon Warga (0 = tidak aktif)
-	buff: ActiveBuff,
+	buff: ActiveBuff, -- buff Olahan (1 aktif)
+	buffSaung: ActiveBuff, -- Istirahat Sejenak (Saung), slot sendiri (K-163)
 	mining: {
 		nodes: { [string]: MiningNodeState },
 	},

@@ -1095,7 +1095,7 @@ return {
 	["tamu.missing"] = "Barang pesanan belum lengkap",
 	["tamu.done"] = "Pesanan selesai! +{n} Koin +{bunga} Bunga",
 	["blueprint.received"] = "Blueprint diterima: {name}",
-	["blueprint.button"] = "Blueprint",
+	["blueprint.button"] = "Cetak",
 	["blueprint.title"] = "Blueprint",
 	["blueprint.slot"] = "Slot {n}",
 	["blueprint.slot_empty"] = "Kosong",

@@ -6,7 +6,7 @@ local Economy = require(script.Parent.Economy)
 local Types = require(script.Parent.Parent.Types)
 
 local template: Types.PlayerData = {
-	version = 77, -- R2.6: blueprints (old saves get { slots = {}, extra = 0 })
+	version = 78, -- K-163: buffSaung (old saves get { id = nil, endsAt = 0 }); R2.6 blueprints = 77
 	-- C1 (K-55): fishing.equippedBait (old saves get "")
 	-- B-3: pond.list[].stock (no migration: an old entry without stock is read as empty)
 	features = {}, -- Q-2: diisi QuestService.syncFeatures (no migration; old saves get {} then quest progress fills it)
@@ -94,6 +94,7 @@ local template: Types.PlayerData = {
 	discountUntil = 0, -- os.time akhir Diskon Warga (P2-6); 0 = tidak aktif
 
 	buff = { id = nil, endsAt = 0 }, -- 1 buff aktif (makan olahan; timer real-time)
+	buffSaung = { id = nil, endsAt = 0 }, -- Istirahat Sejenak (K-163): slot sendiri, efek beda dari Olahan
 
 	mining = {
 		nodes = {}, -- [nodeId] = { hits, readyAt }: sisa pukulan + waktu respawn per-player (Config/Mining)

@@ -149,12 +149,10 @@ function BundelService.AddSaungPrompt(model: Model, owner: Player)
 		end
 		local now = os.time()
 		local endsAt = now + Buffs.ISTIRAHAT.durSeconds
-		data.buff = { id = Buffs.ISTIRAHAT.id, endsAt = endsAt }
-		for _, def in Buffs.SLOTS do
-			local on = def.id == Buffs.ISTIRAHAT.id
-			owner:SetAttribute(`Buff_{def.id}_End`, if on then endsAt else now)
-			owner:SetAttribute(`Buff_{def.id}_Dur`, if on then Buffs.ISTIRAHAT.durSeconds else 0)
-		end
+		-- Slot sendiri (K-163): tidak mengganti buff Olahan di data.buff.
+		data.buffSaung = { id = Buffs.ISTIRAHAT.id, endsAt = endsAt }
+		owner:SetAttribute(`Buff_{Buffs.ISTIRAHAT.id}_End`, endsAt)
+		owner:SetAttribute(`Buff_{Buffs.ISTIRAHAT.id}_Dur`, Buffs.ISTIRAHAT.durSeconds)
 		Net.Fire("Notify", owner, "dapur.buff", { buff = `buff.{Buffs.ISTIRAHAT.id}` })
 	end)
 	prompt.Parent = part

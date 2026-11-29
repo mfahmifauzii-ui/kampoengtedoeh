@@ -517,6 +517,9 @@ end
 local function publishBuff(player: Player, buffId: string?, dur: number, endsAt: number)
 	local now = Workspace:GetServerTimeNow()
 	for _, def in Buffs.SLOTS do
+		if def.id == Buffs.ISTIRAHAT.id then
+			continue -- buff Saung punya slot sendiri (K-163), tidak diganti Olahan
+		end
 		if buffId and def.id == buffId then
 			player:SetAttribute(`Buff_{def.id}_End`, endsAt)
 			player:SetAttribute(`Buff_{def.id}_Dur`, dur)

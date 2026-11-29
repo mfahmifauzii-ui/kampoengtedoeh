@@ -98,7 +98,7 @@ function ProgressionService.AddXp(player: Player, amount: number, _reason: strin
 		return
 	end
 	-- Buff Istirahat Sejenak (Saung Kakek): +5% XP selama aktif (GDD 14.6).
-	local mult = if Buffs.active(data.buff, Buffs.ISTIRAHAT.id, os.time()) then Buffs.ISTIRAHAT.xpMult else 1
+	local mult = if Buffs.active(data.buffSaung, Buffs.ISTIRAHAT.id, os.time()) then Buffs.ISTIRAHAT.xpMult else 1
 	data.xp += math.floor(amount * mult)
 
 	while data.level < Progression.MAX_LEVEL and data.xp >= Progression.xpToNext(data.level) do
