@@ -27,11 +27,11 @@ Sesi baru mulai dari sini. Update bagian ini setiap selesai tugas.
 - Kait uji Studio `TestHookService` / `TestHookController` (K-127), hanya di Studio.
 
 **Berikutnya (urut)**
-1. R0.5 tetap TODO sampai tes tap GUI bisa dipakai. (R0.1 sudah DONE.)
-2. Cek Claude Code di Studio untuk tugas DONE-CODE yang belum dicek (lihat `dev/QA_Claude_Code.md`).
-3. R5.8c, R5.8d, R5.8e (panah quest dan tempat dunia; R5.8d perlu nama objek dari Studio).
-4. Fase 2 yang belum ada: R2.6 … R2.12.
-5. Fase 3 GUI (R3.1 dulu, karena R3.2–R3.6 bergantung padanya).
+1. Kode, tanpa Studio: R2.6 Blueprint (lalu R10.6 filter teks), R2.11 Settings, R2.7 sisa (pilih 8 ikan, % Album), RP1.D2, RP1.E2, RP2.G, R5.8c dan R5.8d. R5.8e menunggu keputusan owner (sorot atau teks).
+2. Cek Studio (butuh sesi Studio): R0.5, cek DONE-CODE (lihat `dev/QA_Claude_Code.md`), RP2.V, R5.1. Sebelum itu, device simulator harus stabil dulu.
+3. Fase 3 GUI (R3.1 dulu, karena R3.2–R3.6 bergantung padanya). Ini GUI yang dikunci owner, jadi butuh verifikasi Studio di tiap langkah.
+4. Butuh aset atau naskah owner: Fase 4 (R4.x), R5.2–R5.5, Fase 6 (VFX), Fase 7 (audio), Fase 8 (naskah, Surat #2–#30). Claude tidak bisa menyelesaikan ini sendiri.
+5. Setelah rilis atau sengaja ditunda: Fase 9 (balancing data), Fase 10 (audit remote, data, DEV), Fase 11–12. GR-3 (ganti poll `GuideController` dengan event) perlu desain dulu, karena timer kebun tidak punya event.
 
 **Bug dan celah yang diketahui**
 - **Known error (2026-11-28):** `ContentId rbxassetid://203785492 failed: Asset type does not match requested type` muncul 6× per Play. Id tidak ada di repo, Workspace, ReplicatedStorage, atau script (Edit dan Server). Sumber belum ketemu (kemungkinan konten bawaan Roblox atau aset yang dibuat di Client saat runtime). Tidak memblokir gameplay yang sudah dicek. Tandai, lanjut.
