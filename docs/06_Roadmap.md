@@ -120,7 +120,7 @@ Sesi baru mulai dari sini. Update bagian ini setiap selesai tugas.
 | R2.6 | Blueprint: simpan 3 slot, kirim ke pemain, kode di panel (GDD 8.7, K-39) | | TODO |
 | R2.7 | Akuarium (8 ikan) dan Bingkai Album (GDD 8.6) | | TODO |
 | R2.8 | Buff Saung (+5% XP 10 menit) dan cek 5 Bundel (GDD 14.6). Duduk = ProximityPrompt 5 dtk (K-160). Kolam Kakek lewat M3, bukan Bundel | | DONE-CODE |
-| R2.9 | Event selesai → Peti, Pesanan Tamu per event (K-19) | | TODO |
+| R2.9 | Event selesai → Peti, Pesanan Tamu per event (K-19). Peti 1× per event per tahun lewat `data.rewards.titlePeti["event:<id>:<tahun>"]` | | DONE-CODE |
 | R2.10 | Analytics lewat `AnalyticsService` (GDD 25). Sudah: Plant, Water, Harvest, Cast, Bite, Fish, Cook, Collect, Feed, WarungSale, Quest, Album, Playtime (`AnalyticsHooks.Event`, dilewati di Studio). Belum: Login, Surat, Bantu, KerjaBakti, GerobakKaget, PasarMalam, FeatureOpen, quest Agenda | ★ | DONE-CODE |
 | R2.11 | Settings lengkap: Mode Bantu, Efek rendah, Kurangi gerak, volume, Haptic, Notif Gerobak (GDD 2.3) | ★ | TODO |
 | R2.12 | Tabel Bunga dan sumber Peti sesuai K-31 (K-161). Bundel 10 Bunga, M9 tanpa 5 Bunga | | DONE-CODE |

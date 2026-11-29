@@ -17,6 +17,7 @@ local Map = require(ReplicatedStorage.Shared.Config.Map)
 local Net = require(ReplicatedStorage.Shared.Modules.Net)
 local TutorialService = require(script.Parent.TutorialService)
 local Ranch = require(ReplicatedStorage.Shared.Config.Ranch)
+local Events = require(ReplicatedStorage.Shared.Config.Events)
 local Repeat = require(ReplicatedStorage.Shared.Config.Repeat)
 local TimeKeys = require(ReplicatedStorage.Shared.Modules.TimeKeys)
 local Types = require(ReplicatedStorage.Shared.Types)
@@ -702,6 +703,14 @@ local function onTamuDeliver(player: Player)
 	ProgressionService.AddXp(player, 100, "tamu:order") -- XP flat 100 (USULAN: v7.3 tak memberi angka)
 	EconomyService.Add(player, "koin", koin, "tamu:order")
 	EconomyService.Add(player, "bunga", Repeat.TAMU.BUNGA, "tamu:order")
+	-- K-19: event selesai (Pesanan Tamu-nya disetor) = 1 Peti, sekali per event per tahun.
+	local eventCfg = Events.byId[data.tamu.event]
+	local petiKey = `event:{data.tamu.event}:{if eventCfg then eventCfg.from:sub(1, 4) else "?"}`
+	if data.rewards.titlePeti[petiKey] ~= true then
+		data.rewards.titlePeti[petiKey] = true
+		data.rewards.peti += 1
+		Net.Fire("Notify", player, "peti.new", nil)
+	end
 	-- 1 dekor event acak (USULAN pool = decor alun-alun event tsb).
 	local def = currentEvent and eventDef(currentEvent)
 	local decorId = def and def.decor[random:NextInteger(1, #def.decor)] or nil

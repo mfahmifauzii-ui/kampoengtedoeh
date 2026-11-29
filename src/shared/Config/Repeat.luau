@@ -92,7 +92,7 @@ local TAMU = {
 	QTY_MIN = 2, -- 2-5 per jenis (USULAN: v7.3 cuma bilang "3-5 barang")
 	QTY_MAX = 5,
 	KOIN_MULT = 1.5, -- hadiah Koin = 1,5x total nilai base (USULAN)
-	BUNGA = 3, -- hadiah Bunga (USULAN jumlah)
+	BUNGA = 3, -- hadiah Bunga (USULAN jumlah, GDD 13)
 }
 
 -- Id restock Gerobak saat ini (15 menit nyata). Sama di server dan client (jam dinding).
