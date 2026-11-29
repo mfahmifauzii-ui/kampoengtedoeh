@@ -2929,13 +2929,14 @@ function UiKit.listCard(parent: Instance, order: number, def: ListCardDef, onTap
 	stripe.ZIndex = 2
 	stripe.Parent = card
 	corner(stripe, 2)
+	-- The v2 list-card picture has a pale block on its left edge: the text starts after it (x 52).
 	local title = v2Text(card, "Title", def.title, UiKit.TEXT_BODY, UiKit.INK_DARK)
-	title.Position = UDim2.fromOffset(20, 6)
-	title.Size = UDim2.new(1, -28, 0, 22)
+	title.Position = UDim2.fromOffset(52, 6)
+	title.Size = UDim2.new(1, -60, 0, 22)
 	if def.sub and def.sub ~= "" then
 		local sub = v2Text(card, "Sub", def.sub, UiKit.TEXT_CAPTION, UiKit.TEXT)
-		sub.Position = UDim2.fromOffset(20, 28)
-		sub.Size = UDim2.new(1, -28, 0, 18)
+		sub.Position = UDim2.fromOffset(52, 28)
+		sub.Size = UDim2.new(1, -60, 0, 18)
 	end
 	card.Activated:Connect(function()
 		Sfx.play("ui_click", nil, 0.05)
