@@ -11,6 +11,7 @@
 Sesi baru mulai dari sini. Update bagian ini setiap selesai tugas.
 
 **Terakhir selesai**
+- R10.6 DONE-CODE (2026-11-30): nama Blueprint difilter `TextService:FilterStringAsync` di `BlueprintService.cleanName` (untuk siaran ke pemain lain). Gagal = `Blueprint <slot>`. Selene 0 error, 75 warning, rojo exit 0. Belum dicek di Studio.
 - R0.3 dan R0.4 DONE (2026-11-28). R0.3: grep `⚠ K-` di `docs/` hanya menemukan teks tugas ini sendiri. R0.4: laporan `_arsip/reports/R0.4_config_audit.md` semua item ✔ atau sudah jadi K-nn (K-43, K-44, K-48, K-52). Tidak ada perubahan kode.
 - R0.5 sebagian (2026-11-28): selene 0 error, 75 warning; rojo build exit 0. Play di Studio (Edit → Play → Stop) sampai Output, tanpa tap GUI: server dan data jalan. Ada 6× `ContentId rbxassetid://203785492 failed: Asset type does not match`. Key `npc.bang_jali` sudah ditambahkan (quest giver). Id 203785492 tidak ada di repo, Workspace, ReplicatedStorage, atau script (Edit dan Server); sumbernya belum ketemu. Lalu Play kedua: skenario `mancing`, `lv6_dapur`, `hujan_deres` lewat `Net.Send("DevCmd", ...)` dari Client. `!state` sesuai (lv 5/6, koin naik 2.000, bahan masuk, cuaca deres). Output tidak punya error selain known error. Lalu tap GUI dicoba: 844×390 landscape lewat simulator, PLAY lalu Tas terbuka (8 tab sesuai R1.7). Temuan: nama "Wader Cakul..." terpotong di kartu Tas. Portrait 390×844 belum bisa, viewport tetap landscape. R0.5 tetap TODO.
 - Lanjutan (2026-11-28, sesi 3): Play dengan device simulator aktif (844×390 atau 390×844) membuat Studio timeout di `screen_capture` dan `user_mouse_input` (diulang 3×). Viewport klien di portrait = 1×1. Setelah `StopSimulationAsync` dan Play di device default, tap dan screenshot normal: PLAY, Garap (tool aktif, toast "Tidak bisa digarap di sini" saat tidak di petak). Layar 844×390 dan portrait belum tercapai di Play. Penyebab belum ketemu: device simulator + Play.
@@ -33,7 +34,7 @@ Sesi baru mulai dari sini. Update bagian ini setiap selesai tugas.
 - Kait uji Studio `TestHookService` / `TestHookController` (K-127), hanya di Studio.
 
 **Berikutnya (urut)**
-1. Kode, tanpa Studio: R2.6 Blueprint (lalu R10.6 filter teks), R2.11 Settings, R2.7 sisa (pilih 8 ikan, % Album), RP1.D2, RP1.E2, RP2.G. R5.8c dan R5.8d sudah dibangun, tinggal cek 844×390 dan 390×844 (lihat baris R5.8d).
+1. Kode, tanpa Studio: R2.11 Settings, R2.7 sisa (pilih 8 ikan, % Album), RP1.D2, RP1.E2, RP2.G. R5.8c dan R5.8d sudah dibangun, tinggal cek 844×390 dan 390×844 (lihat baris R5.8d).
 2. Cek Studio (butuh sesi Studio): R0.5, cek DONE-CODE (lihat `dev/QA_Claude_Code.md`), RP2.V, R5.1. Sebelum itu, device simulator harus stabil dulu.
 3. Fase 3 GUI (R3.1 dulu, karena R3.2–R3.6 bergantung padanya). Ini GUI yang dikunci owner, jadi butuh verifikasi Studio di tiap langkah.
 4. Butuh aset atau naskah owner: Fase 4 (R4.x), R5.2–R5.5, Fase 6 (VFX), Fase 7 (audio), Fase 8 (naskah, Surat #2–#30). Claude tidak bisa menyelesaikan ini sendiri.
@@ -241,7 +242,7 @@ Sesi baru mulai dari sini. Update bagian ini setiap selesai tugas.
 | R10.3 | Performa HP 4 GB: 8 pemain, hujan, 2 lahan penuh 800 piece. Anggaran Asset Bible 2 | | TODO |
 | R10.4 | Developer Product Pack Bunga (K-32: 75/150/300/600 R$), `ProcessReceipt` idempoten | | TODO |
 | R10.5 | Kunci DEV ONLY: `!kakek`, `!sp`, `!cuaca`, `DevService`, `!masuk`, `DevAccess.LIVE_ENABLED = false` (K-64), `DevAccess.UserIds`, `DevSaveSuffix`, mode studioMock (K-65), fallback node | | TODO |
-| R10.6 | Teks pemain (nama Blueprint dsb.) lewat `TextService:FilterStringAsync` | | TODO |
+| R10.6 | Teks pemain (nama Blueprint dsb.) lewat `TextService:FilterStringAsync`. Sudah: nama Blueprint difilter di `BlueprintService` (untuk siaran), gagal filter = nama standar. Belum: teks pemain lain (Bingkai, Papan, dll.) dan tes filter di Studio | | DONE-CODE |
 | GR-2 | Tes otomatis minimal (lune atau Studio) untuk harga `Trade` dan `ShopService.validPack` | | TODO |
 | GR-3 | Loop polling `GuideController` (0.3 dtk) diganti event | | TODO |
 | — | `ftue_super` di save: hapus saat migrasi pertama R10.2 | | TODO |

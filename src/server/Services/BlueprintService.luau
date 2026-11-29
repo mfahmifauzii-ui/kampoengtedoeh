@@ -2,10 +2,11 @@
 -- Blueprint (GDD 8.7, R2.6, K-39): simpan desain dekor, bagikan lewat kode 6 karakter, atau kirim langsung
 -- ke pemain di server yang sama. Bukan gating: penerima tetap pakai bahan sendiri (DecorService).
 -- Kode hanya ada di memori server (hilang saat server mati). Simpan permanen menunggu DataStore (R10.2).
--- shortcut: nama dari pemain belum difilter TextService, wajib sebelum rilis (R10.6).
+-- Nama lewat TextService (R10.6). Gagal filter = nama standar, jadi nama mentah tidak pernah tersimpan.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TextService = game:GetService("TextService")
 
 local Net = require(ReplicatedStorage.Shared.Modules.Net)
 local Types = require(ReplicatedStorage.Shared.Types)
@@ -37,12 +38,20 @@ local function validSlot(data: Types.PlayerData, slot: any): number?
 	return slot
 end
 
-local function cleanName(name: any, slot: number): string
+local function cleanName(player: Player, name: any, slot: number): string
+	local fallback = `Blueprint {slot}`
 	local text = if typeof(name) == "string" then name:match("^%s*(.-)%s*$") else ""
 	if text == nil or text == "" then
-		return `Blueprint {slot}`
+		return fallback
 	end
-	return text:sub(1, MAX_NAME)
+	-- Nama dilihat pemain lain (kirim, kode), jadi pakai teks untuk siaran. Gagal filter = nama standar.
+	local ok, filtered = pcall(function()
+		return TextService:FilterStringAsync(text:sub(1, MAX_NAME), player.UserId):GetNonChatStringForBroadcastAsync()
+	end)
+	if not ok or filtered == "" then
+		return fallback
+	end
+	return filtered
 end
 
 local function copyItems(items: { Types.BlueprintItem }): { Types.BlueprintItem }
@@ -109,7 +118,7 @@ local function onSave(player: Player, slot: any, name: any)
 	if #data.decor.placed == 0 then
 		return "empty"
 	end
-	data.blueprints.slots[s] = { name = cleanName(name, s), items = snapshot(data) }
+	data.blueprints.slots[s] = { name = cleanName(player, name, s), items = snapshot(data) }
 	return "ok"
 end
 

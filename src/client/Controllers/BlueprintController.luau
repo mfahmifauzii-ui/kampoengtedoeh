@@ -1,7 +1,7 @@
 --!strict
 -- Panel Blueprint (GDD 8.7, R2.6, K-39, K-162). Tombol HUD "Blueprint" (menu slot 3) membuka panel.
 -- Semua aturan ada di BlueprintService (server). Panel hanya menampilkan hasil dan memanggil remote.
--- Nama dan kode dari pemain lain ditampilkan apa adanya (belum difilter TextService, R10.6).
+-- Nama sudah difilter TextService di server (R10.6), jadi ditampilkan apa adanya.
 --
 -- Ghost (R2.6): "Pasang" menaruh bayangan setiap dekor blueprint yang belum ada di lahan. Ketuk bayangan
 -- = kirim DecorPlace (server yang cek bahan dan sel). Bayangan hilang setelah dekor muncul di lahan.

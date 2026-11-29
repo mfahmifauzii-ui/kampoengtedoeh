@@ -187,7 +187,7 @@
 | K-167 | Game hanya landscape. `StarterGui.ScreenOrientation` = `LandscapeSensor` (sebelumnya `Sensor`). Layar uji: 844×390 dan 667×375 dan 1920×1080. Portrait tidak diuji dan tidak didukung; kode portrait di `UiKit` dibiarkan dulu, belum dihapus. Keputusan owner 2026-11-30. Setting ini ada di file place Studio, bukan di Rojo | GUI 0, GUI 05 §0, R5.8d |
 | K-166 | Meja Crafting: satu meja per pemain, dibuat otomatis di lahan pemain sendiri (bukan satu meja bersama di kampung). Tombol Craft dan panah quest mencari meja di lahan sendiri. Keputusan owner 2026-11-29. Mengubah GDD 8.2 | GDD 8.2, R4.3, R5.8c |
 | K-165 | Tombol menu Blueprint diberi label "Cetak" (label "Blueprint" terpotong). Ghost Blueprint: ketuk hanya di satu bagian dekor, cukup untuk sekarang. Keputusan owner 2026-11-29 | GUI, R2.6 |
-| K-162 | Blueprint (R2.6): 3 slot gratis, slot tambahan 30 Bunga per slot, maks 3 tambahan (USULAN harga). Kode 6 karakter disimpan di memori server, kedaluwarsa 24 jam, hilang saat server mati. Kirim langsung hanya ke pemain di server yang sama. Nama dari pemain belum difilter (wajib R10.6 sebelum rilis) | GDD 8.7, K-39 |
+| K-162 | Blueprint (R2.6): 3 slot gratis, slot tambahan 30 Bunga per slot, maks 3 tambahan (USULAN harga). Kode 6 karakter disimpan di memori server, kedaluwarsa 24 jam, hilang saat server mati. Kirim langsung hanya ke pemain di server yang sama. Nama dari pemain difilter TextService (R10.6) | GDD 8.7, K-39 |
 | K-161 | Tabel Bunga ditulis ulang jadi Rutin dan Sekali jalan, sesuai angka di kode (R2.12). Bundel: 10 Bunga per bangunan pulih (Sumur Tua, Saung, Lumbung, Empang). Quest M9 kehilangan 5 Bunga (tidak dobel). Event dan Pencapaian belum ada di kode | GDD 18.2, K-31 |
 
 ---
