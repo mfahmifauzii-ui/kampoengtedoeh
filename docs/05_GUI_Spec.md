@@ -381,6 +381,36 @@ Gaya cozy bambu di kerangka The Forge (`docs/dev/UIKit_v2_Plan.md`, gambar di `d
 - Isi: `tabRow` (tab krem, aktif terakota) di atas, lalu `split` 58/42: grid atau daftar kiri, `detailPane` kanan (gambar, judul, chip kategori, 3 `statBox`, teks, satu `cta`).
 - Tas: tap sel = detail di kanan (Drawer tidak dipakai lagi di Tas). Umpan dan joran: CTA **Pakai** (terakota) atau **Dipakai** (hijau, nonaktif). Barang lain: Jumlah, Harga satu, Total, dan "Dijual di pedagang desa."
 
+### 5.2 GUI v2 lanjutan (K-177, owner 2026-11-29)
+
+Semua dikerjakan dan dicek di Studio Play 844×390 (screenshot). Yang belum teruji dicatat di `06_Roadmap` (Handoff).
+
+**Aturan baru**
+- **Hanya tombol X menutup panel.** Ketuk area gelap tidak menutup (shell, `UiKit.panel`, kotak konfirmasi). Konfirmasi hanya lewat Batal/Setuju. Satu pengecualian: kartu aksi petak (BedMenu) tidak punya X, jadi masih tutup lewat ketuk luar.
+- **Warna 60/30/10:** krem hangat sebagai latar (60), bambu emas dan kayu coklat (30), terakota hanya untuk tab aktif atau satu aksi utama (10), hijau hanya untuk klaim/selesai. Tint hangat per jenis: `PAPER_TINT` (shell, kartu), `HUD_TINT` (kartu pemain, chip, tombol bulat, tracker). Tombol nav bawah tetap seperti semula (jangan diubah).
+- **Teks:** hanya judul yang tebal; deskripsi pakai `UiKit.FONT_REGULAR`. Judul kartu tanpa baris kedua dipusatkan vertikal; judul shell mulai 38 px dari daun.
+- **Sejajar bar Roblox:** `UiKit.alignTop` memusatkan chip Koin/Bunga dan tombol ≡ di tengah inset atas Roblox (inset / 2 / `KT_Scale`); toast ikut lewat `HUD.CURRENCY_TOP`.
+- **Animasi:** `UiKit.fade` (fade grup, ingat transparansi asli, pulihkan paksa di akhir). Menu ≡: kisi meluncur 40 px + fade, ikon berputar. Tracker quest: fade lalu melipat ke chevron (judul dan latar ikut hilang, hanya chevron tersisa), buka = fade masuk.
+
+**Papan per fitur (bukan satu kulit untuk semua)**
+- Rotan: Toko Robux. Gulungan: Quest, Pohon Skill. Festival: Hadiah, Acara (untaian bendera ber-tile `BUNTING`, bukan bagian papan). Air: kotak reel Pancing. Toko NPC memakai kertas biasa (rotan menabrak baris putih).
+- `UiKit.board(parent, skin, scale)` + `UiKit.inset` memasang papan di belakang daftar; `UiKit.v2Panel(..., board)` menerimanya. Papan di lapisan paling bawah (ZIndex 0).
+
+**Komponen dan layar yang berubah**
+- Tab: `UiKit.textTabs` (teks + garis bawah) dan `UiKit.pennantTabs` (bendera, tab Acara). Sudut CTA/tab diperlebar slice-nya supaya tidak terpotong.
+- Kartu: `listCard`, `UiKit.row`, `tradeRow`, `storeRow` memakai kartu hangat dengan stripe warna yang menutup balok pucat gambar. `rewardDay` memakai skin `DAY_CARD`; pill status 16 px dengan ikon (gembok = belum, jam pasir = hitung mundur, keranjang = dibuka). Musim memakai kartu hari yang sama (hari tanpa hadiah = kartu diam).
+- Pesanan: daftar kartu pendek + detail penuh (bahan, hadiah, Kirim/Ganti), sama dengan tab Quest lain.
+- Toko NPC: tombol **Tambah** (bibit, ikan, umpan, pasokan) masuk keranjang; footer menampilkan ikon keranjang, jumlah, total, **Kosongkan**, **Bayar** (satu konfirmasi, lalu `ShopBuy` per baris). Rod, alat, upgrade tetap beli langsung.
+- Pancing: ikon Tarik (`REEL_ICON`), gelembung gigitan (`BITE_BUBBLE`), kotak reel di papan air.
+- Dialog T1: kotak bambu polos (`DIALOG_BOX`) + papan nama kayu terpisah (`NAME_PLATE`), sudut dibulatkan 12 px, jarak nama–teks lebih lega.
+- Pohon Skill: di atas gulungan, node = tombol bulat bambu (krem = bisa dibeli, terakota = maks, pudar = terkunci).
+- Switch dan slider v2 (`UiKit.switch`, `UiKit.slider`); Pengaturan di layar judul memakai shell v2.
+- Ikon baru (`UiAssets.ICONS`): peti, jam_pasir, gembok, pin, olahan, bahan, umpan, papan, cetak, centang (+ bingkisan, alat, keranjang_ok belum dipasang). Papan dan Cetak bergambar di menu ≡; Peti di kartu Peti Main; lencana centang di entri "Selesai".
+
+**Belum:** meter pancing vertikal (logika gerak masih horizontal), kartu produk/panel keranjang/stepper bergambar, papan pilihan dialog, tab folder, ikon bingkisan/alat (menunggu tempat), kotak reel dan gelembung gigitan saat memancing sungguhan.
+
+Prompt gambar dan catatan publikasi: `docs/dev/GUI_Prompts_Layout.md`, `GUI_Prompts_Icons.md`, `GUI_HUD_Publications.md`.
+
 ---
 
 ## 6. Layout per Fitur
@@ -514,7 +544,7 @@ Pancing, Tarik, Pasang (bubu), Ambil (bubu), dan Panen Semua memakai **satu komp
 | `filterChips` |
 | `actionButton(iconKey, onPress)` |
 | `attachTip` (tekan lama / hover) |
-| v2 (K-175): `shell`, `setNavAction`, `tabRow`, `split`, `scroll`, `itemCell`, `detailPane`, `statBox`, `cta`; token `PAPER`, `PAPER_DEEP`, `TERRA`, `LEAF`, `SKY`, `PLUM`. Gambar di `UiAssets.V2`. Belum dibuat (menunggu layarnya di U4): `listCard`, `progressBar`, `slider`, `segmented`, `cycler`, `settingRow`, `categoryCard`, `rewardDay` |
+| v2 (K-175): `shell`, `setNavAction`, `tabRow`, `split`, `scroll`, `itemCell`, `detailPane`, `statBox`, `cta`; token `PAPER`, `PAPER_DEEP`, `TERRA`, `LEAF`, `SKY`, `PLUM`. Gambar di `UiAssets.V2`. Ditambah di U4: `listCard`, `rewardDay`, `storeRow`, `tradeRow`, `row`, `switch`, `slider`, `textTabs`, `pennantTabs`, `board`, `inset`, `v2Panel`, `fade`, `alignTop`, `FONT_REGULAR`. Belum dibuat: `progressBar`, `segmented`, `cycler`, `settingRow`, `categoryCard` |
 
 ---
 
