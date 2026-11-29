@@ -3398,7 +3398,7 @@ function UiKit.rewardDay(parent: Instance, order: number, def: DayDef): Frame
 	title.Size = UDim2.new(1, 0, 0, 28)
 	title.TextXAlignment = Enum.TextXAlignment.Center
 	local top = 31
-	local icon = if def.icon then UiKit.icon(card, def.icon, if def.icon == "peti" then 44 else 30) else nil
+	local icon = if def.icon then UiKit.icon(card, def.icon, if def.icon == "peti" then 38 else 30) else nil
 	if icon then
 		icon.AnchorPoint = Vector2.new(0.5, 0)
 		icon.Position = UDim2.new(0.5, 0, 0, top)
