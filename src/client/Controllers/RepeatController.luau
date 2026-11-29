@@ -326,9 +326,12 @@ local function setupCart()
 		reportGerobakView()
 	end)
 	cartButton = aksi
-	AksiSlot.register("gerobak", 7, cartProbe, function(visible: boolean)
+	AksiSlot.register("gerobak", 7, cartProbe, function(visible: boolean, slot: number?)
 		if cartButton then
 			cartButton.Visible = visible
+			if visible then
+				UiKit.placeAksi(cartButton, slot)
+			end
 		end
 	end)
 end

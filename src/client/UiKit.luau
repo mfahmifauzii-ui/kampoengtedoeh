@@ -1547,10 +1547,27 @@ UiKit.HUD = {
 -- GUI 0 (LOCKED, owner 2026-11-24): the slot's CENTRE sits at 0,80 / 0,67 of the screen (the old Pancing spot).
 UiKit.AKSI = { SIZE = 84, X = 0.8, Y = 0.67 }
 
-function UiKit.placeAksi(button: GuiObject)
+-- ML-style arc (owner 2026-11-28): up to 3 Aksi buttons. Slot 1 is the primary (closest, or the tracked quest's object):
+-- full size at the original spot. Slots 2 and 3 are smaller and fan up-left toward the middle of the screen, away from the
+-- Jump button (bottom right) and the dock. With one target in range the layout is identical to before.
+-- dx/dy are pixels added to the slot's scale position, so they scale with the HUD's KT_Scale like everything else.
+-- The arc (owner 2026-11-28): slot 1 is the primary at the old AksiButton spot, in the middle of the diagonal.
+-- Slot 2 sits up and to the right of it, slot 3 sits down and to the left, so 3 -> 1 -> 2 reads as one diagonal
+-- line running up-right. Sizes shrink as they fan out; slot 3 stays clear of the dock and the Jump button.
+UiKit.AKSI_SLOTS = {
+	{ size = 84, dx = 0, dy = 0 },      -- slot 1: primary, exactly where the old AksiButton sat
+	{ size = 64, dx = 55, dy = -75 },   -- slot 2: up and to the right
+	{ size = 64, dx = -55, dy = 75 },   -- slot 3: down and to the left
+}
+
+function UiKit.placeAksi(button: GuiObject, slot: number?)
+	local index = math.clamp(slot or 1, 1, #UiKit.AKSI_SLOTS)
+	local def = UiKit.AKSI_SLOTS[index]
 	button.AnchorPoint = Vector2.new(0.5, 0.5)
-	button.Position = UDim2.fromScale(UiKit.AKSI.X, UiKit.AKSI.Y)
-	button.Size = UDim2.fromOffset(UiKit.AKSI.SIZE, UiKit.AKSI.SIZE)
+	button.Position = UDim2.new(UiKit.AKSI.X, def.dx, UiKit.AKSI.Y, def.dy)
+	button.Size = UDim2.fromOffset(def.size, def.size)
+	-- The primary sits on top; the fan-behind buttons never steal its taps.
+	button.ZIndex = if index == 1 then 5 else 4
 end
 
 -- The distance from the screen bottom to the bottom edge of the context strip. Landscape: above the dock row (one dock button

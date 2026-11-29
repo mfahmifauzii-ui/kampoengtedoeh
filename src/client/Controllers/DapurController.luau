@@ -262,9 +262,12 @@ local function kitchenProbe(): (number?, string?)
 	return nil, nil
 end
 
-AksiSlot.register("dapur", 6, kitchenProbe, function(visible: boolean)
+AksiSlot.register("dapur", 6, kitchenProbe, function(visible: boolean, slot: number?)
 	if aksi then
 		aksi.Visible = visible
+		if visible then
+			UiKit.placeAksi(aksi, slot)
+		end
 	end
 end)
 

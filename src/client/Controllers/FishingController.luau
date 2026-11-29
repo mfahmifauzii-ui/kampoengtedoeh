@@ -630,9 +630,12 @@ local function pancingProbe(): (number?, string?)
 	return distance, nil
 end
 
-AksiSlot.register("pancing", 1, pancingProbe, function(visible: boolean)
+AksiSlot.register("pancing", 1, pancingProbe, function(visible: boolean, slot: number?)
 	if aksiButton then
 		aksiButton.Visible = visible
+		if visible then
+			UiKit.placeAksi(aksiButton, slot)
+		end
 	end
 end)
 

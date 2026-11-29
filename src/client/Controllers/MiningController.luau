@@ -250,8 +250,11 @@ local function buildUi()
 	aksi.Visible = false
 	aksi.Activated:Connect(tapPukul)
 	aksiButton = aksi
-	AksiSlot.register("pukul", 2, pukulProbe, function(visible: boolean)
+	AksiSlot.register("pukul", 2, pukulProbe, function(visible: boolean, slot: number?)
 		aksi.Visible = visible
+		if visible then
+			UiKit.placeAksi(aksi, slot)
+		end
 	end)
 
 	local craft = UiKit.button(gui, "CraftButton", Locale.t("mine.craft"), UiKit.BUTTON_MUTED)

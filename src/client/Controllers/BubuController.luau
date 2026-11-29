@@ -109,9 +109,12 @@ local function bubuProbe(): (number?, string?)
 	return if text then distance else nil, nil
 end
 
-AksiSlot.register("bubu", 3, bubuProbe, function(visible: boolean)
+AksiSlot.register("bubu", 3, bubuProbe, function(visible: boolean, slot: number?)
 	if button then
 		button.Visible = visible
+		if visible then
+			UiKit.placeAksi(button, slot)
+		end
 	end
 end)
 

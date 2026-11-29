@@ -183,9 +183,12 @@ local function pondProbe(): (number?, string?)
 	return distance, "Kolam"
 end
 
-AksiSlot.register("kolam", 5, pondProbe, function(visible: boolean)
+AksiSlot.register("kolam", 5, pondProbe, function(visible: boolean, slot: number?)
 	if breedButton then
 		breedButton.Visible = visible
+		if visible then
+			UiKit.placeAksi(breedButton, slot)
+		end
 	end
 end)
 

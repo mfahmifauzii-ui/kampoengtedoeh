@@ -139,9 +139,12 @@ local function kelolaProbe(): (number?, string?)
 	return ownKandangNear(), "Kandang"
 end
 
-AksiSlot.register("kelola", 4, kelolaProbe, function(visible: boolean)
+AksiSlot.register("kelola", 4, kelolaProbe, function(visible: boolean, slot: number?)
 	if kelolaButton then
 		kelolaButton.Visible = visible
+		if visible then
+			UiKit.placeAksi(kelolaButton, slot)
+		end
 	end
 end)
 
