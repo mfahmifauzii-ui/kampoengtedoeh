@@ -76,10 +76,10 @@ local function buildPlaceholder(): ScreenGui
 	barLayout.SortOrder = Enum.SortOrder.LayoutOrder
 	barLayout.Parent = bar
 
-	local koin = UiKit.chip(bar, "KoinLabel", "koin", 104, STRIP_HEIGHT)
+	local koin = UiKit.chip(bar, "KoinLabel", "koin", 150, STRIP_HEIGHT)
 	local koinChip = koin.Parent :: Frame
 	koinChip.LayoutOrder = 1
-	local bunga = UiKit.chip(bar, "BungaLabel", "bunga", 92, STRIP_HEIGHT)
+	local bunga = UiKit.chip(bar, "BungaLabel", "bunga", 120, STRIP_HEIGHT)
 	local bungaChip = bunga.Parent :: Frame
 	bungaChip.LayoutOrder = 2
 

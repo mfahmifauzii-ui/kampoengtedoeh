@@ -1757,19 +1757,11 @@ function UiKit.chip(parent: Instance, name: string, iconKey: string?, width: num
 
 	local hasIcon = iconKey ~= nil and UiKit.iconId(iconKey) ~= ""
 	if hasIcon then
-		local tile = Instance.new("Frame") -- round paper-deep tile behind the icon
-		tile.Name = "IconTile"
-		tile.BackgroundColor3 = UiKit.PAPER_DEEP
-		tile.BorderSizePixel = 0
-		tile.Position = UDim2.fromOffset(4, 4)
-		tile.Size = UDim2.fromOffset(chipHeight - 8, chipHeight - 8)
-		tile.ZIndex = 2
-		tile.Parent = chip
-		corner(tile, UiKit.R_ROUND)
-		local icon = UiKit.icon(tile, iconKey :: string, chipHeight - 16)
+		-- No tile behind the icon: the coin / flower sit straight on the plank.
+		local icon = UiKit.icon(chip, iconKey :: string, chipHeight - 12)
 		if icon then
-			icon.AnchorPoint = Vector2.new(0.5, 0.5)
-			icon.Position = UDim2.fromScale(0.5, 0.5)
+			icon.AnchorPoint = Vector2.new(0, 0.5)
+			icon.Position = UDim2.new(0, 14, 0.5, 0)
 			icon.ZIndex = 3
 		end
 	end
