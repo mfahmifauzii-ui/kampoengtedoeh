@@ -660,15 +660,16 @@ end
 function UiKit.row(list: ScrollingFrame, order: number, text: string, subText: string?, buttonText: string?, enabled: boolean?, onClick: (() -> ())?, extraText: string?, onExtra: (() -> ())?, accent: Color3?): Frame
 	local row = Instance.new("Frame")
 	row.LayoutOrder = order
-	row.BackgroundColor3 = if order % 2 == 0 then UiKit.ROW_ALT else UiKit.ROW
+	row.BackgroundColor3 = UiKit.ROW
+	row.BorderSizePixel = 0
 	row.Size = UDim2.new(1, 0, 0, UiKit.ROW_HEIGHT)
 	row.Parent = list
-	corner(row, 10)
-	stroke(row, Color3.fromRGB(222, 200, 154), 1.5)
+	corner(row, UiKit.R_MD)
+	stroke(row, Color3.fromRGB(222, 200, 154), 2)
 	UiKit.accentStripe(row, accent or UiKit.BAMBOO)
 
 	local hasButton = buttonText ~= nil
-	local textInset = (if hasButton then 100 else 24) + (if extraText then 80 else 0)
+	local textInset = (if hasButton then 108 else 24) + (if extraText then 84 else 0)
 	local label = Instance.new("TextLabel")
 	label.BackgroundTransparency = 1
 	label.Position = UDim2.fromOffset(16, if subText then 7 else 0)
@@ -696,26 +697,13 @@ function UiKit.row(list: ScrollingFrame, order: number, text: string, subText: s
 
 	if buttonText then
 		local isEnabled = enabled ~= false
-		local button = UiKit.button(row, "Action", buttonText, if isEnabled then UiKit.BUTTON else UiKit.BUTTON_MUTED)
+		-- v2 pill: green while it can be tapped, faded cream when it cannot (readable, just quiet).
+		local action = UiKit.cta(row, "Action", buttonText, if isEnabled then "green" else "cream")
+		local button = action.button
 		button.AnchorPoint = Vector2.new(1, 0.5)
 		button.Position = UDim2.new(1, -8, 0.5, 0)
-		button.Size = UDim2.fromOffset(82, 36)
-		button.TextSize = 15
-		button.AutoButtonColor = isEnabled and BUTTON.image == ""
-		-- Bug 8: a disabled button keeps dark ink on the tan (it used to be faded to 45 %, unreadable). Disabled = not tappable,
-		-- not invisible.
-		button.TextColor3 = if isEnabled then UiKit.CREAM else UiKit.TEXT
-		button.TextTransparency = 0
-		if not isEnabled then
-			local plank = button:FindFirstChild("Skin")
-			if plank and plank:IsA("ImageLabel") then
-				plank.ImageTransparency = 0.45 -- inactive: the plank fades into the card instead of going dark
-			end
-			local shade = button:FindFirstChildOfClass("UIGradient")
-			if shade then
-				shade:Destroy() -- inactive: flat, not raised
-			end
-		end
+		button.Size = UDim2.fromOffset(88, 36)
+		action.setEnabled(isEnabled)
 		if onClick then
 			button.Activated:Connect(function()
 				if isEnabled then
@@ -725,11 +713,11 @@ function UiKit.row(list: ScrollingFrame, order: number, text: string, subText: s
 		end
 	end
 	if extraText then
-		local extra = UiKit.button(row, "Extra", extraText, UiKit.BUTTON)
+		local other = UiKit.cta(row, "Extra", extraText, "terra")
+		local extra = other.button
 		extra.AnchorPoint = Vector2.new(1, 0.5)
-		extra.Position = UDim2.new(1, -96, 0.5, 0)
-		extra.Size = UDim2.fromOffset(70, 36)
-		extra.TextSize = 15
+		extra.Position = UDim2.new(1, -104, 0.5, 0)
+		extra.Size = UDim2.fromOffset(76, 36)
 		if onExtra then
 			extra.Activated:Connect(onExtra)
 		end
