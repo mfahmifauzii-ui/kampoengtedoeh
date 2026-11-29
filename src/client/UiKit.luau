@@ -3031,6 +3031,77 @@ function UiKit.rewardDay(parent: Instance, order: number, def: DayDef): Frame
 	return card
 end
 
+export type StoreRowDef = {
+	title: string,
+	sub: string?,
+	price: string?, -- "R$ 49"; empty or nil = no price chip (already owned)
+	buttonText: string,
+	enabled: boolean?,
+	icon: string?, -- UiKit.ICONS key
+	onClick: (() -> ())?,
+}
+
+-- One product row of the v2 store: icon tile, title + description, price and a Beli button. Flat code-drawn card.
+function UiKit.storeRow(parent: Instance, order: number, def: StoreRowDef): Frame
+	local card = Instance.new("Frame")
+	card.Name = `Product_{def.title}`
+	card.LayoutOrder = order
+	card.Size = UDim2.new(1, -4, 0, 72)
+	card.BackgroundColor3 = UiKit.ROW
+	card.BorderSizePixel = 0
+	card.Parent = parent
+	corner(card, UiKit.R_MD)
+	stroke(card, Color3.fromRGB(222, 200, 154), 2)
+	local tile = Instance.new("Frame")
+	tile.Name = "Tile"
+	tile.AnchorPoint = Vector2.new(0, 0.5)
+	tile.Position = UDim2.new(0, 10, 0.5, 0)
+	tile.Size = UDim2.fromOffset(52, 52)
+	tile.BackgroundColor3 = UiKit.PAPER_DEEP
+	tile.BorderSizePixel = 0
+	tile.Parent = card
+	corner(tile, UiKit.R_MD)
+	local icon = if def.icon then UiKit.icon(tile, def.icon, 38) else nil
+	if icon then
+		icon.AnchorPoint = Vector2.new(0.5, 0.5)
+		icon.Position = UDim2.fromScale(0.5, 0.5)
+	end
+	local right = 8 + 96 + 8 + 78
+	local title = v2Text(card, "Title", def.title, UiKit.TEXT_BODY, UiKit.INK_DARK)
+	title.Position = UDim2.fromOffset(72, 8)
+	title.Size = UDim2.new(1, -72 - right, 0, 22)
+	if def.sub and def.sub ~= "" then
+		local sub = v2Text(card, "Sub", def.sub, UiKit.TEXT_CAPTION, UiKit.TEXT)
+		sub.Position = UDim2.fromOffset(72, 30)
+		sub.Size = UDim2.new(1, -72 - right, 0, 34)
+		sub.TextWrapped = true
+		sub.TextTruncate = Enum.TextTruncate.AtEnd
+		sub.TextYAlignment = Enum.TextYAlignment.Top
+	end
+	local enabled = def.enabled ~= false
+	local action = UiKit.cta(card, "Action", def.buttonText, if enabled then "green" else "cream")
+	action.button.AnchorPoint = Vector2.new(1, 0.5)
+	action.button.Position = UDim2.new(1, -8, 0.5, 0)
+	action.button.Size = UDim2.fromOffset(96, 36)
+	action.setEnabled(enabled)
+	if def.price and def.price ~= "" then
+		local price = v2Text(card, "Price", def.price, UiKit.TEXT_BODY, UiKit.BAMBOO_DARK)
+		price.AnchorPoint = Vector2.new(1, 0.5)
+		price.Position = UDim2.new(1, -8 - 96 - 8, 0.5, 0)
+		price.Size = UDim2.fromOffset(78, 24)
+		price.TextXAlignment = Enum.TextXAlignment.Right
+	end
+	local onClick = def.onClick
+	if onClick then
+		action.button.Activated:Connect(function()
+			if enabled then
+				onClick()
+			end
+		end)
+	end
+	return card
+end
+
 export type ListCardDef = { title: string, sub: string?, selected: boolean?, accent: Color3? }
 
 -- One row of a v2 list: cream card, coloured stripe on the left (terracotta when selected), title and a small sub line.
