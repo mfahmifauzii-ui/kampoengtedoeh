@@ -387,36 +387,20 @@ settingsButton.Size = UDim2.fromOffset(58, 58)
 settingsButton.Parent = playGroup
 UiKit.plate(settingsButton, 58, "atur") -- the same round wooden plate + gear as the HUD's Atur
 
--- Pengaturan popup (UiKit.panel) ------------------------------------------------------------------------------------------
+-- Pengaturan popup (v2 shell) ------------------------------------------------------------------------------------------
 
-local panel = UiKit.panel("KTSettings", Locale.t("menu.settings_title"), function() end)
-panel.gui.DisplayOrder = UiKit.LAYER.MENU_PANEL
-local panelFrame = panel.gui:FindFirstChild("Panel") :: Frame
+local setPanel: (open: boolean) -> ()
+-- GUI v2 (K-175): the same shell as the in-game screens; no bottom nav (the player is not in the village yet).
+local shell = UiKit.shell("KTSettings", Locale.t("menu.settings_title"), nil, function()
+	setPanel(false)
+end)
+shell.gui.DisplayOrder = UiKit.LAYER.MENU_PANEL
+local panel = { gui = shell.gui, list = UiKit.scroll(shell.body, "List") }
 
+-- One row card (v2 list card: the label on the left, the controls on its right).
 local function rowCard(order: number, labelText: string, height: number): Frame
-	local card = Instance.new("Frame")
-	card.Name = `Row{order}`
-	card.LayoutOrder = order
-	card.Size = UDim2.new(1, 0, 0, height)
-	card.BackgroundColor3 = if order % 2 == 0 then UiKit.ROW_ALT else UiKit.ROW
-	card.Parent = panel.list
-	local round = Instance.new("UICorner")
-	round.CornerRadius = UDim.new(0, 10)
-	round.Parent = card
-	local line = Instance.new("UIStroke")
-	line.Color = Color3.fromRGB(222, 200, 154)
-	line.Thickness = 1.5
-	line.Parent = card
-	local label = Instance.new("TextLabel")
-	label.BackgroundTransparency = 1
-	label.Position = UDim2.fromOffset(16, if height > 60 then 6 else 0)
-	label.Size = UDim2.new(0.4, 0, 0, if height > 60 then 26 else height)
-	label.TextXAlignment = Enum.TextXAlignment.Left
-	label.Font = UiKit.FONT
-	label.TextSize = 15
-	label.TextColor3 = UiKit.TEXT
-	label.Text = labelText
-	label.Parent = card
+	local card = UiKit.listCard(panel.list, order, { title = labelText }, function() end)
+	card.Size = UDim2.new(1, -4, 0, height)
 	return card
 end
 
@@ -545,108 +529,26 @@ local function renderSettings()
 
 	-- Kualitas Gambar: three tabs (the lit plank is the chosen one).
 	local quality = if typeof(settings.quality) == "number" then settings.quality else 2
-	local card = rowCard(3, Locale.t("menu.quality"), 94)
-	local names: { [string]: string } =
-		{ ["1"] = Locale.t("menu.quality.1"), ["2"] = Locale.t("menu.quality.2"), ["3"] = Locale.t("menu.quality.3") }
-	local tabs: any = nil
-	-- The chosen one must be unmistakable: a tick and a bright plank (no outline); the others stay fully readable (not
-	-- dimmed like a disabled button), on a plain tan plank.
-	-- One place decides a plank's tint: the chosen tab is white (lit gold), every other tab is the same tan.
-	local chosenQuality = ""
-	local function paintPlank(plank: Instance, on: boolean)
-		if plank:IsA("ImageLabel") then
-			plank.ImageColor3 = Color3.new(1, 1, 1) -- the darkening is the "Dim" veil, not the tint
-			plank.ImageTransparency = 0
-		end
-	end
-	local function paintTabs(selected: string)
-		chosenQuality = selected
-		for id, button in tabs.buttons do
-			local on = id == selected
-			button.Text = if on then `✓ {names[id]}` else names[id]
-			-- Full state set every time, identical for every unselected tab: the chosen one is the lit plank, the others share one tan plank.
-			button.BackgroundColor3 = if on then UiKit.BUTTON else UiKit.BUTTON_MUTED
-			button.AutoButtonColor = false -- no press darkening: the tab keeps its plank on tap
-			button.TextTransparency = 0
-			local shade = button:FindFirstChildOfClass("UIGradient")
-			if shade then
-				shade.Enabled = true
-			end
-			local plank = button:FindFirstChild("Skin")
-			if plank then
-				paintPlank(plank, on)
-			end
-			-- A dark veil of our own over every tab that is not chosen. It does not depend on the plank's tint (which UiKit
-			-- rewrites on its own schedule), so exactly one tab is lit at any time.
-			local dim = button:FindFirstChild("Dim")
-			if not dim then
-				local veil = Instance.new("Frame")
-				veil.Name = "Dim"
-				veil.Size = UDim2.fromScale(1, 1)
-				veil.BackgroundColor3 = Color3.fromRGB(70, 42, 18)
-				veil.BackgroundTransparency = 0.42
-				veil.BorderSizePixel = 0
-				veil.Active = false
-				veil.ZIndex = 1
-				local veilRound = Instance.new("UICorner")
-				veilRound.CornerRadius = UDim.new(0, 10)
-				veilRound.Parent = veil
-				veil.Parent = button
-				dim = veil
-			end
-			if dim and dim:IsA("Frame") then
-				dim.Visible = not on
-			end
-		end
-	end
-	tabs = UiKit.tabs(
-		card,
-		{
-			{ id = "1", text = names["1"] },
-			{ id = "2", text = names["2"] },
-			{ id = "3", text = names["3"] },
-		},
-		tostring(quality),
-		function(id: string)
-			local level = tonumber(id) or 2
-			applyQuality(level)
-			Net.Send("SettingsSet", "quality", level)
-			paintTabs(id)
-		end
-	)
-	tabs.frame.Position = UDim2.fromOffset(14, 38)
-	tabs.frame.Size = UDim2.new(1, -28, 0, 44)
-	paintTabs(tostring(quality))
-	-- UiKit re-tints a plank whenever its button's background changes; win that race by repainting right after.
-	for id, button in tabs.buttons do
-		button:GetPropertyChangedSignal("BackgroundColor3"):Connect(function()
-			local plank = button:FindFirstChild("Skin")
-			if plank then
-				paintPlank(plank, id == chosenQuality)
-			end
-		end)
-	end
-
-	local body = 58 * 4 + 94 + 5 * 2
-	panelFrame.Size = UDim2.new(0.88, 0, 0, 40 + body + 36) -- room under the last card for the frame's rattan corners
-	panel.list.Size = UDim2.new(1, -52, 0, body)
-	panel.list.ScrollBarThickness = 0
+	local card = rowCard(5, Locale.t("menu.quality"), 94) -- after the four sound rows
+	local tabs = UiKit.tabRow(card, {
+		{ id = "1", text = Locale.t("menu.quality.1") },
+		{ id = "2", text = Locale.t("menu.quality.2") },
+		{ id = "3", text = Locale.t("menu.quality.3") },
+	}, tostring(quality), function(id: string)
+		local level = tonumber(id) or 2
+		applyQuality(level)
+		Net.Send("SettingsSet", "quality", level)
+	end)
+	tabs.frame.Position = UDim2.fromOffset(14, 40)
+	tabs.frame.Size = UDim2.new(1, -28, 0, UiKit.TOUCH)
 end
 
-local function setPanel(open: boolean)
+function setPanel(open: boolean)
 	if open then
 		renderSettings()
 	end
 	panel.gui.Enabled = open
 end
-local closeButton = panelFrame:FindFirstChild("Close") :: GuiButton
-closeButton.Activated:Connect(function()
-	setPanel(false)
-end)
-local backdrop = panel.gui:FindFirstChild("Backdrop") :: GuiButton
-backdrop.Activated:Connect(function()
-	setPanel(false)
-end)
 settingsButton.Activated:Connect(function()
 	setPanel(not panel.gui.Enabled)
 end)

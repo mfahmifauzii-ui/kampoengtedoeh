@@ -1769,8 +1769,8 @@ function UiKit.chip(parent: Instance, name: string, iconKey: string?, width: num
 	local label = Instance.new("TextLabel")
 	label.Name = name
 	label.BackgroundTransparency = 1
-	label.Position = UDim2.fromOffset(if hasIcon then chipHeight + 2 else 16, 0)
-	label.Size = UDim2.new(1, if hasIcon then -(chipHeight + 14) else -32, 1, 0)
+	label.Position = UDim2.fromOffset(if hasIcon then chipHeight + 10 else 16, 0) -- a gap between the icon and the number
+	label.Size = UDim2.new(1, if hasIcon then -(chipHeight + 22) else -32, 1, 0)
 	label.ZIndex = 2
 	label.TextXAlignment = Enum.TextXAlignment.Left
 	label.TextColor3 = UiKit.INK_DARK
@@ -2054,6 +2054,65 @@ local function menuItemsOf(hud: Instance): Frame
 	itemsLayout.FillDirection = Enum.FillDirection.Horizontal
 	itemsLayout.FillDirectionMaxCells = 5
 	itemsLayout.Parent = items
+
+	-- A short last row hugs the right edge (like the toggle): blank cells are put in front of that row's first item. Items keep
+	-- their own order (BaseOrder = the LayoutOrder they were made with); this pass renumbers visible ones and the blanks.
+	local seq = 0
+	local relayoutQueued = false
+	local function relayout()
+		relayoutQueued = false
+		local shown: { GuiObject } = {}
+		for _, child in items:GetChildren() do
+			if child:IsA("GuiButton") and child.Visible then
+				table.insert(shown, child)
+			elseif child.Name == "Blank" then
+				child:Destroy()
+			end
+		end
+		table.sort(shown, function(a, b)
+			local ao, bo = a:GetAttribute("BaseOrder") :: number, b:GetAttribute("BaseOrder") :: number
+			if ao ~= bo then
+				return ao < bo
+			end
+			return (a:GetAttribute("Seq") :: number) < (b:GetAttribute("Seq") :: number)
+		end)
+		local columns = itemsLayout.FillDirectionMaxCells
+		local count = #shown
+		local blanks = (columns - count % columns) % columns
+		local lastRowStart = count - (count % columns) + 1
+		local order = 0
+		for index, item in shown do
+			if index == lastRowStart and blanks > 0 then
+				for _ = 1, blanks do
+					order += 1
+					local blank = Instance.new("Frame")
+					blank.Name = "Blank"
+					blank.BackgroundTransparency = 1
+					blank.LayoutOrder = order
+					blank.Parent = items
+				end
+			end
+			order += 1
+			item.LayoutOrder = order
+		end
+	end
+	items.ChildAdded:Connect(function(child)
+		if child:IsA("GuiButton") then
+			seq += 1
+			child:SetAttribute("BaseOrder", child.LayoutOrder)
+			child:SetAttribute("Seq", seq)
+			child:GetPropertyChangedSignal("Visible"):Connect(function()
+				if not relayoutQueued then
+					relayoutQueued = true
+					task.defer(relayout)
+				end
+			end)
+		end
+		if not relayoutQueued and child.Name ~= "Blank" then
+			relayoutQueued = true
+			task.defer(relayout)
+		end
+	end)
 
 	local function placeItems()
 		-- Landscape only (K-167): top, left of the toggle, clear of the Aksi slot (84 px, 200 px from the bottom)
