@@ -108,4 +108,51 @@ function FeatureClient.StartPrompts()
 	PromptGate.Released:Connect(applyAllPrompts)
 end
 
+-- K-164 (R5.8e): tombol HUD diberi cincin emas selama fiturnya "introduced" (langkah quest yang memintanya aktif).
+-- Cincin hilang saat tombol ditekan (sesi ini) atau saat fitur "open". Sorot, bukan teks.
+local ringTapped: { [string]: boolean } = {}
+
+function FeatureClient.IsIntroducing(id: string): boolean
+	local snapshot = State.current
+	local features = if snapshot then (snapshot :: any).features else nil
+	return typeof(features) == "table" and features[id] == "introduced"
+end
+
+function FeatureClient.RingHud(name: string, id: string)
+	task.spawn(function()
+		local hud = Players.LocalPlayer:WaitForChild("PlayerGui"):WaitForChild("HUD", 30)
+		if not hud then
+			return
+		end
+		local function apply()
+			local button = hud:FindFirstChild(name, true)
+			if not button or not button:IsA("GuiButton") then
+				return
+			end
+			local ring = button:FindFirstChild("IntroRing")
+			local want = FeatureClient.IsIntroducing(id) and not ringTapped[name]
+			if want and not ring then
+				local stroke = Instance.new("UIStroke")
+				stroke.Name = "IntroRing"
+				stroke.Color = Color3.fromRGB(255, 226, 120)
+				stroke.Thickness = 3
+				stroke.Parent = button
+				button.Activated:Connect(function()
+					ringTapped[name] = true
+					apply()
+				end)
+			elseif not want and ring then
+				ring:Destroy()
+			end
+		end
+		apply()
+		State.Changed:Connect(apply)
+		hud.DescendantAdded:Connect(function(descendant)
+			if descendant.Name == name then
+				task.defer(apply)
+			end
+		end)
+	end)
+end
+
 return FeatureClient

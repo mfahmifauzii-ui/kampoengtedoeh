@@ -550,6 +550,7 @@ end
 
 function DecorController.Start()
 	FeatureClient.GateHud("DecorButton", "hias") -- Q-2: hidden until the hias feature is open
+	FeatureClient.RingHud("DecorButton", "hias") -- K-164: cincin emas selama langkah M4 aktif
 	task.spawn(hookDecorButton)
 	State.Changed:Connect(function()
 		if active then

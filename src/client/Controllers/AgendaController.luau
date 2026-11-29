@@ -83,6 +83,7 @@ function AgendaController.Start()
 		local item = UiKit.menuItem(hud, "PapanButton", Locale.t("agenda.button"), 10)
 		if item then
 			FeatureClient.GateHud("PapanButton", "agenda")
+			FeatureClient.RingHud("PapanButton", "agenda") -- K-164: cincin emas selama fitur Papan diperkenalkan
 			item.Activated:Connect(openPanel)
 		end
 	end)

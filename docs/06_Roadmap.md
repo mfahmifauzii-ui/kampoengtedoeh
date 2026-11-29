@@ -305,7 +305,7 @@ Setiap butir owner dipecah jadi tugas. Dikerjakan dan dites Claude Code. Angka d
 | R5.8b | Aksi dapur dekat Tungku, tombol dapur di dock hilang (K-102) | DONE-CODE |
 | R5.8c | Panah ke NPC atau Meja untuk M2 s3, S4, S1 s1, S3 s1 | TODO |
 | R5.8d | Tempat dunia untuk langkah tanpa objek (hutan, kolam, sungai, kandang, petak, warung, sumur, bubu, Kanal Timur, Gerobak). Perlu nama objek dari Studio | TODO |
-| R5.8e | Panah untuk tombol HUD (Papan, Hias, Dapur). Keputusan: sorot atau teks | TODO |
+| R5.8e | Panah untuk tombol HUD (Papan, Hias, Dapur). Keputusan owner: sorot kuning (K-164). Dibangun: cincin emas di `DecorButton` (fitur hias) dan `PapanButton` (fitur agenda) selama fitur "introduced", hilang saat ditekan. Dapur tidak ada tombol HUD (Aksi dekat Tungku, K-102), jadi tidak diberi cincin. Belum dicek di Studio | DONE-CODE |
 | R5.9 | Dock 4 tombol, Kolam pindah ke ≡ dan Aksi dekat kolam, satu slot Aksi (K-104) | DONE-CODE |
 
 ### Batch owner 2026-11-23 sampai 2026-11-25
