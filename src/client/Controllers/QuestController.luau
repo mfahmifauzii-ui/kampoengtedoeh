@@ -170,6 +170,12 @@ local function firstChildPosition(folder: Instance?): Vector3?
 			return at
 		end
 	end
+	-- Kandang dan Warung disimpan di folder di dalam folder (Kandang_ayam, Stall): ambil bagian pertama di dalamnya.
+	for _, d in folder:GetDescendants() do
+		if d:IsA("BasePart") then
+			return d.Position
+		end
+	end
 	return nil
 end
 
