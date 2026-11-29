@@ -20,7 +20,7 @@
 | Tracker quest | pojok kiri atas ≈ 20, 105 (kotak merah di atas kartu Kebun, 27% tinggi layar), lebar 200 | Maks 3 baris. **Tidak lagi di atas kartu pemain** (owner 2026-11-25, K-140) |
 | Kartu pemain | 10, 298, 190 × 82 | Kiri bawah, foto · Lv · XP · chip buff |
 | Dock | y 340, 5 tombol 44 × 44, jarak 8, tengah (x 296–548) | Garap · Hias · Kolam · Tas · Quest. Kolam hanya saat fitur kolam terbuka; Quest hanya yang sudah terbuka |
-| Tombol Aksi (satu slot) | 645, 231, 60 × 60 (pusat ≈ 0,80 / 0,67 layar) | Posisi lingkaran lama Pancing. Pancing, Tarik, Bubu, Pukul, Kelola, Kolam, Masak, Lihat Gerobak bergantian di sini |
+| Tombol Aksi (hingga 3, K-159) | 645, 231, 60 × 60 (pusat ≈ 0,80 / 0,67 layar) untuk slot 1 | Posisi lingkaran lama Pancing. Slot 1 = objek terdekat atau quest yang dilacak. Slot 2 dan 3 melengkung ke kanan atas dan kiri bawah (4.9) |
 | Jump (Roblox) | 742, 296, 76 × 76 | Sistem |
 | Toast | tengah, mulai y 42 | Sementara |
 | Panel mancing | 292, 246, 260 × 86 | Hanya saat memancing; di atas dock, tidak menutup Aksi |
@@ -111,7 +111,7 @@ Tombol HUD lain tetap: dock 58, Tombol Aksi 84. Jarak antar target ≥ 6 px. (Ge
 | Zona | Isi | Catatan |
 |------|-----|---------|
 | Bawah tengah (dock) | **5 tombol**: Garap, Hias, Kolam, Tas, Quest (GUI 0) | Maks 5. Landscape: baris. Portrait: kolom kanan (`DOCK_PORTRAIT_TOP` 184) |
-| Kanan bawah (slot Aksi) | **1 tombol Aksi** (84 px, K-116) | Satu objek yang tampil (4.7) |
+| Kanan bawah (slot Aksi) | **hingga 3 tombol Aksi** (slot 1 84 px, slot 2 dan 3 64 px, K-159) | Tiga objek terdekat yang tampil (4.7) |
 | Kanan atas | **1 tombol ≡** + **8 ubin** dalam satu kisi: Papan Hari Ini, Skill, Hadiah, Acara, Toko, Atur, Warga, Buku (Kolam pindah ke dock, GUI 0) | Kisi, bukan kolom (K-125). Tanpa bilah gulir (owner 2026-11-24), tetap bisa digeser. Titik merah di ≡ dan di ubin bila ada yang baru |
 | Kiri (info pasif) | Kartu pemain, tracker quest, umpan XP (4.11), chip buff | Tidak ada tombol di sini |
 | Atas tengah | Koin, Bunga | Tetap |
@@ -123,7 +123,7 @@ Tombol HUD lain tetap: dock 58, Tombol Aksi 84. Jarak antar target ≥ 6 px. (Ge
 | Hitungan | Sebelum (kode lama) | Sesudah (K-125) |
 |----------|---------------------|-----------------|
 | Tombol dock | 4 | 4 |
-| Tombol Aksi | 1 slot (7 objek bergantian) | 1 |
+| Tombol Aksi | 1 slot (7 objek bergantian) | 1 (K-125), hingga 3 (K-159) |
 | Tombol ≡ | 1 | 1 |
 | Ubin di ≡ | 9, satu kolom | 9, satu kisi 5 x 2 (landscape) |
 | Tinggi ≡ terbuka (landscape, 370 px layar; dihitung, bukan diukur) | 10 tombol × 58 px = melewati layar | 2 baris, ujung bawah ≈ 107 px dari atas (diukur) |
@@ -138,12 +138,12 @@ Tombol HUD lain tetap: dock 58, Tombol Aksi 84. Jarak antar target ≥ 6 px. (Ge
 **Catatan ukuran:** HUD memakai `UIScale` 0.75 (`KT_Scale`). Ubin 50 px di kode tampil 37,5 px di layar; masih di atas `UiKit.TOUCH` (32 px). Angka dalam dokumen ini adalah ukuran di layar, kecuali disebut lain.
 
 
-### 4.7 Slot Aksi: satu tombol, prioritas (K-104)
+### 4.7 Slot Aksi: hingga 3 tombol, prioritas (K-104, K-159)
 
-Satu slot Aksi di kanan bawah. Tiap objek yang bisa dipakai punya tombol Aksi sendiri (posisinya tetap), tetapi **hanya satu yang tampil**. Aturan (`src/client/AksiSlot.luau`):
+Hingga tiga tombol Aksi di kanan bawah (K-159). Tiap objek yang bisa dipakai punya tombol Aksi sendiri, dan **maks 3 yang tampil**. Aturan (`src/client/AksiSlot.luau`):
 
-1. Objek dalam jangkauan masing-masing mendaftar dengan jarak. Yang **terdekat** menang.
-2. Jarak sama (selisih ≤ 1,5 studs): menang objek yang dipakai **quest yang dilacak** (langkah aktifnya menunjuk objek itu, mis. Tungku di M6).
+1. Objek dalam jangkauan masing-masing mendaftar dengan jarak. Yang **terdekat** jadi slot 1, dua berikutnya jadi slot 2 dan 3.
+2. Jarak sama (selisih ≤ 1,5 studs): menang objek yang dipakai **quest yang dilacak** (langkah aktifnya menunjuk objek itu, mis. Tungku di M6). Objek quest yang dilacak selalu jadi slot 1.
 3. Masih sama: prioritas tetap, angka kecil menang:
 
 | Prioritas | Aksi | Objek | Tombol muncul saat |
@@ -179,11 +179,12 @@ Cek (dihitung dari angka di kode):
 | Portrait 390×844 | Tracker 8–208 px, tinggi maks 200 px dan 25% layar (211 px): tidak menimpa kolom kanan (dock kolom mulai 184 px dari atas, di x 320–378) |
 | Landscape HP (contoh 844×390) | Kartu di y 292–384; tracker di y 187–284 (tinggi maks 97 px = 25% layar); bar atas 0–36: tidak tumpang tindih |
 
-### 4.9 Slot Aksi: satu tempat (K-116, owner 2026-11-24)
+### 4.9 Slot Aksi: satu tempat, hingga tiga (K-116, K-159, owner 2026-11-28)
 
-Semua tombol Aksi (Pancing, Tarik, Bubu, Pukul, Kelola, Kolam, Masak / Pasang Tungku) dipasang di **satu** tempat lewat
-`UiKit.placeAksi`: 84×84 px, kanan bawah, 24 px dari kanan dan 200 px dari bawah (di atas tombol Jump; tempat Pukul dan Masak
-sudah dipakai). `AksiSlot` hanya menampilkan pemenangnya, jadi pemenang muncul persis di tempat yang tadi.
+Semua tombol Aksi (Pancing, Tarik, Bubu, Pukul, Kelola, Kolam, Masak / Pasang Tungku) dipasang lewat `UiKit.placeAksi(button, slot)`.
+Slot 1 di tempat lama (`UiKit.AKSI`, pusat 0,80 / 0,67), 84 px. Slot 2 dan 3 64 px, bergeser dari slot 1 lewat `UiKit.AKSI_SLOTS`
+(slot 2: 55 px kanan dan 75 px atas; slot 3: 55 px kiri dan 75 px bawah). Pola ini membentuk garis diagonal 3 → 1 → 2.
+`AksiSlot` mengirim slot ke tiap tombol; tombol di luar tiga teratas disembunyikan.
 
 Cek tumpang tindih (dihitung dari angka di kode):
 

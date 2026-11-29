@@ -30,3 +30,13 @@ Roblox farming game in Luau, built with Rojo. Owner plays it and gives feedback;
 - Ignore `kmpgtdh/` (not ours; do not stage or delete it).
 - Obsidian per-machine files in `docs/.obsidian/` stay ignored; only `app.json` is tracked.
 - Owner decisions are logged in `docs/02_Keputusan.md` (K-nn). Add a K-nn there, not in code comments. Change GDD, Quest, or GUI rules (including GUI section 0) only when the owner asks.
+
+## Agent skills
+
+### Issue tracker
+
+GitHub Issues via `gh`, repo `mfahmifauzii-ui/kampoengtedoeh`. See `docs/agents/issue-tracker.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
