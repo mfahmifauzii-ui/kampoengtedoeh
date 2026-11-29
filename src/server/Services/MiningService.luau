@@ -293,7 +293,67 @@ function MiningService.Init()
 	end
 end
 
+-- Placeholder Meja Crafting (R4.3): kalau tabel belum dipasang di Studio, buat meja kecil di dekat Pak Amran.
+-- Dibuat sekali per server dan hanya kalau tidak ada Workspace object bernama Mining.CRAFT_TABLE. Ganti dengan model asli nanti.
+local function ensureCraftTable()
+	if Workspace:FindFirstChild(Mining.CRAFT_TABLE, true) then
+		return
+	end
+	task.spawn(function()
+		local npc: Model? = nil
+		for _ = 1, 120 do
+			local npcs = Workspace:FindFirstChild("Npcs")
+			if npcs then
+				for _, child in npcs:GetChildren() do
+					local base = string.match(child.Name, "^(.-)_%d+$") or child.Name
+					if child:IsA("Model") and base == "pak_amran" then
+						npc = child
+					end
+				end
+			end
+			if npc then
+				break
+			end
+			task.wait(0.5)
+		end
+		local root = npc and npc:FindFirstChild("HumanoidRootPart")
+		if not npc or not root or not root:IsA("BasePart") then
+			return
+		end
+		local params = RaycastParams.new()
+		params.FilterType = Enum.RaycastFilterType.Exclude
+		params.FilterDescendantsInstances = { npc }
+		local spot = root.Position + root.CFrame.LookVector * 6
+		local hit = Workspace:Raycast(spot + Vector3.new(0, 30, 0), Vector3.new(0, -60, 0), params)
+		local ground = if hit then hit.Position.Y else root.Position.Y - 3
+
+		local model = Instance.new("Model")
+		model.Name = Mining.CRAFT_TABLE
+		local top = Instance.new("Part")
+		top.Name = "Top"
+		top.Size = Vector3.new(5, 0.6, 2.6)
+		top.Anchored = true
+		top.Color = Color3.fromRGB(130, 96, 66)
+		top.Material = Enum.Material.Wood
+		top.CFrame = CFrame.new(spot.X, ground + 2.2, spot.Z) * CFrame.Angles(0, root.Orientation.Y * math.pi / 180, 0)
+		top.Parent = model
+		for _, dx in { -2, 2 } do
+			local leg = Instance.new("Part")
+			leg.Name = "Leg"
+			leg.Size = Vector3.new(0.4, 2.2, 0.4)
+			leg.Anchored = true
+			leg.Color = Color3.fromRGB(96, 70, 50)
+			leg.Material = Enum.Material.Wood
+			leg.CFrame = top.CFrame * CFrame.new(dx, -1.4, 0)
+			leg.Parent = model
+		end
+		model.PrimaryPart = top
+		model.Parent = Workspace
+	end)
+end
+
 function MiningService.Start()
+	ensureCraftTable()
 	DataService.Loaded:Connect(pushState)
 	Players.PlayerRemoving:Connect(function(player: Player)
 		lastHit[player] = nil
