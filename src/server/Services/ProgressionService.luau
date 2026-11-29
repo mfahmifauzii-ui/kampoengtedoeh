@@ -4,6 +4,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Buffs = require(ReplicatedStorage.Shared.Config.Buffs)
 local Crops = require(ReplicatedStorage.Shared.Config.Crops)
 local Decor = require(ReplicatedStorage.Shared.Config.Decor)
 local Fishing = require(ReplicatedStorage.Shared.Config.Fishing)
@@ -96,7 +97,9 @@ function ProgressionService.AddXp(player: Player, amount: number, _reason: strin
 	if not data or typeof(amount) ~= "number" or amount <= 0 or data.level >= Progression.MAX_LEVEL then
 		return
 	end
-	data.xp += math.floor(amount)
+	-- Buff Istirahat Sejenak (Saung Kakek): +5% XP selama aktif (GDD 14.6).
+	local mult = if Buffs.active(data.buff, Buffs.ISTIRAHAT.id, os.time()) then Buffs.ISTIRAHAT.xpMult else 1
+	data.xp += math.floor(amount * mult)
 
 	while data.level < Progression.MAX_LEVEL and data.xp >= Progression.xpToNext(data.level) do
 		data.xp -= Progression.xpToNext(data.level)

@@ -18,6 +18,7 @@ local QuestService = require(script.Parent.QuestService)
 local InventoryService = require(script.Parent.InventoryService)
 local PlotService = require(script.Parent.PlotService)
 local BookService = require(script.Parent.BookService)
+local BundelService = require(script.Parent.BundelService)
 local EventService = require(script.Parent.EventService)
 
 local RATE = { rate = 6, burst = 10 }
@@ -66,6 +67,9 @@ local function spawnModel(player: Player, plot: Model, entry: Types.DecorEntry)
 	model:SetAttribute("ItemId", entry.id)
 	model:SetAttribute("Owner", player.UserId)
 	setEntryAttributes(model, entry)
+	if entry.id == "saung_kakek" then
+		BundelService.AddSaungPrompt(model, player)
+	end
 	model:PivotTo(pivotFor(plot, item, entry))
 	model.Parent = getFolder(plot)
 end

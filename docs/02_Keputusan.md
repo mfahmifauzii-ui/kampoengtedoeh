@@ -179,7 +179,10 @@
 | K-155 | Buff Tani menaikkan batas sementara selama buff aktif: Bagus maks 40%, Prima maks 15%. Di luar buff batas Bagus 30%, Prima 10% | GDD 5.4, 9.4 |
 | K-156 | Alat Siram = Gembor Seng (2.000 + 10 Kayu, siram 2 petak, lini Gembor di 17.5). 1 tingkat, memberi Prima +2,5%. Dengan Mata Kualitas Lv 5 dan dasar 5%, Prima mencapai 10%. Alat ini satu-satunya sumber Prima di atas 7,5% selain Buff Tani | GDD 5.4, 17.5 |
 | K-158 | Skill tree dicek ulang: 15 skill, 5 cabang, harga 1.000–5.000 per level tetap (K-12). Tidak ada skill yang diubah atau ditambah. Mata Kualitas dan Rasa Prima tetap. Tangan Hijau dan Bibit Hemat tetap meski tanaman maks 1 jam. Tetangga Baik tetap disembunyikan (K-76) | GDD 4.5 |
+| K-159 | Slot Aksi hingga 3 tombol (owner 2026-11-28, gaya ML): slot 1 = objek terdekat atau quest yang dilacak (84 px, posisi lama), slot 2 dan 3 = 64 px, melengkung ke kanan atas dan kiri bawah. Menggantikan "satu slot" di K-104 dan K-116 | GUI 0, 4.7, 4.9 |
 | K-157 | Orang-orangan Sawah tetap: Bagus +3% dalam radius 5 petak. Kode belum punya bonus ini, menunggu izin edit kode | GDD 5.4, 8.4 |
+| K-160 | Saung Kakek: duduk = ProximityPrompt "Duduk" dengan tahan 5 dtk, di saung yang dipasang pemiliknya. Buff Istirahat Sejenak (+5% XP, 10 menit) hanya untuk pemilik. Pengunjung boleh duduk tanpa buff. Buff memakai slot buff yang sama (1 aktif, ganti yang lama). Default Claude, belum ditinjau owner | GDD 14.6, 9.4 |
+| K-161 | Tabel Bunga ditulis ulang jadi Rutin dan Sekali jalan, sesuai angka di kode (R2.12). Bundel: 10 Bunga per bangunan pulih (Sumur Tua, Saung, Lumbung, Empang). Quest M9 kehilangan 5 Bunga (tidak dobel). Event dan Pencapaian belum ada di kode | GDD 18.2, K-31 |
 
 ---
 

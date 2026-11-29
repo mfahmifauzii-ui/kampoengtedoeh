@@ -30,7 +30,12 @@ local SLOTS = {
 	{ id = "tukang", icon = "garap", nameKey = "buff.tukang", descKey = "buff.tukang.desc", food = { "keripik_singkong", "gulai_telur" } },
 	-- Nebang Pohon: Jendela Critical +25% lebih lebar + +1 Kayu saat Critical. Hanya untuk Pohon (Kayu).
 	{ id = "tebang", icon = "panen", nameKey = "buff.tebang", descKey = "buff.tebang.desc", food = { "kopi_tubruk", "kopi_susu_gula_aren", "telur_asin" } },
+	-- Saung Kakek (Bab 14.6): duduk 5 dtk -> +5% XP. Tidak dari Olahan; BundelService memberinya.
+	{ id = "istirahat", icon = "garap", nameKey = "buff.istirahat", descKey = "buff.istirahat.desc", food = {} },
 } :: { Buff }
+
+-- Buff Istirahat Sejenak (GDD 14.6): +5% XP selama 10 menit, lewat data.buff yang sama (1 buff aktif).
+local ISTIRAHAT = { id = "istirahat", xpMult = 1.05, durSeconds = 600 }
 
 -- Durasi dari Kualitas Olahan (Bab 9.4).
 local DURATION_SECONDS = {
@@ -46,6 +51,7 @@ end
 
 return {
 	SLOTS = SLOTS,
+	ISTIRAHAT = ISTIRAHAT,
 	DURATION_SECONDS = DURATION_SECONDS,
 	active = active,
 }

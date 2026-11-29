@@ -83,6 +83,8 @@ return {
 	["buff.tukang.desc"] = "Jendela Critical +25% lebih lebar, +1 bahan saat Critical",
 	["buff.tebang"] = "Buff Tebang",
 	["buff.tebang.desc"] = "Jendela Critical +25% lebih lebar, +1 Kayu saat Critical",
+	["buff.istirahat"] = "Istirahat Sejenak",
+	["buff.istirahat.desc"] = "XP +5% selama 10 menit",
 	["buff.inactive"] = "tidak aktif",
 	["land.bought"] = "Lahan bertambah! ({n}/{max} blok tambahan)",
 	["land.invalid"] = "Pilih hutan yang menempel ke lahanmu",

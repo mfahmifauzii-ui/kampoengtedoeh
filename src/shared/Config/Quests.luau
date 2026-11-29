@@ -163,7 +163,7 @@ local list: { Quest } = {
 		steps = {
 			{ event = "bundel_sumur_tua", count = 1, reveals = "bundel" }, -- Bundel Sumur Tua (Config/Bundel)
 		},
-		reward = { koin = 300, bunga = 5 },
+		reward = { koin = 300 }, -- K-31: 5 Bunga diganti 10 Bunga dari Bundel (Config/Bundel)
 	},
 
 	-- ===== Main Quest milestone cerita (Bab 4.4) =====

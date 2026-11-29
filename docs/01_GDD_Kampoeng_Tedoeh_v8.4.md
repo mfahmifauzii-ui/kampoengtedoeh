@@ -1050,16 +1050,26 @@ Bunga = kenyamanan & gaya. Tidak ada Robux → Koin. Premium Roblox tidak member
 
 ### 18.2 Sumber Bunga F2P — ✔ K-31 (tabel dipisah: Rutin per bulan vs Sekali jalan; ditulis ulang di R2.12)
 
-| Sumber | Bunga/bulan (catatan lama) |
-|--------|----------------------------|
-| Login Mingguan | 40 (10/minggu) |
-| Pencapaian | 40 |
-| Album | 30 |
-| Season F2P | 30 |
-| Event | 30 |
-| Bundel Kakek | 10 |
-| Peti Bunga | 60 |
-| Total | ~240 |
+**Rutin per bulan** (dihitung dari kode, R2.12):
+
+| Sumber | Bunga | Catatan |
+|--------|-------|---------|
+| Login Mingguan | 10 per minggu (≈ 40/bulan) | Config/Rewards LOGIN |
+| Season F2P | 30 per season (≈ 30/bulan) | Config/Rewards SEASON.F2P |
+| Peti hari 30 Season F2P | 1 peti = 25 Bunga | RewardsService, sekali per season |
+| Event | belum ada di kode | lihat Bab 19 |
+
+**Sekali jalan** (tidak berulang):
+
+| Sumber | Bunga | Catatan |
+|--------|-------|---------|
+| Title | 1 peti = 25 per title | sekali per title; Kebun Favorit (like) tanpa peti (K-28) |
+| Milestone Album | 1 peti = 25 per p25/p50/p75/p100 | sekali per milestone |
+| Bundel Kakek | 10 per bangunan pulih | K-31; menggantikan 5 Bunga di M9. Kolam Kakek lewat quest M3 |
+| Quest | sesuai reward tiap quest | Config/Quests |
+| Pencapaian | belum di kode | — |
+
+Total rutin ≈ 70 Bunga/bulan, belum termasuk Event. Angka lama "~240" tidak dipakai lagi (K-31).
 
 ### 18.3 Alat Bunga (QoL)
 

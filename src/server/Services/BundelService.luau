@@ -7,6 +7,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Buffs = require(ReplicatedStorage.Shared.Config.Buffs)
 local Bundel = require(ReplicatedStorage.Shared.Config.Bundel)
 local FishConfig = require(ReplicatedStorage.Shared.Config.Fish)
 local Items = require(ReplicatedStorage.Shared.Modules.Items)
@@ -127,6 +128,36 @@ local function onGive(player: Player, bundelId: any, itemId: any, count: any)
 		QuestService.Report(player, `bundel_{def.id}`) -- Quest M9: "bundel_sumur_tua"
 	end
 	InventoryService.Sync(player)
+end
+
+-- Saung Kakek (GDD 14.6): duduk 5 dtk (HoldDuration) -> buff Istirahat Sejenak. Dipasang DecorService saat saung dipasang.
+-- Hanya pemilik yang dapat buff (pengunjung boleh duduk, tanpa buff). Ganti buff lama (1 buff aktif, Bab 9.4).
+function BundelService.AddSaungPrompt(model: Model, owner: Player)
+	local part = model.PrimaryPart or model:FindFirstChildWhichIsA("BasePart", true)
+	if not part then
+		return
+	end
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.ActionText = "Duduk"
+	prompt.ObjectText = "Saung Kakek"
+	prompt.HoldDuration = 5
+	prompt.MaxActivationDistance = 10
+	prompt.Triggered:Connect(function(who: Player)
+		local data = DataService.Get(owner)
+		if who ~= owner or not data then
+			return
+		end
+		local now = os.time()
+		local endsAt = now + Buffs.ISTIRAHAT.durSeconds
+		data.buff = { id = Buffs.ISTIRAHAT.id, endsAt = endsAt }
+		for _, def in Buffs.SLOTS do
+			local on = def.id == Buffs.ISTIRAHAT.id
+			owner:SetAttribute(`Buff_{def.id}_End`, if on then endsAt else now)
+			owner:SetAttribute(`Buff_{def.id}_Dur`, if on then Buffs.ISTIRAHAT.durSeconds else 0)
+		end
+		Net.Fire("Notify", owner, "dapur.buff", { buff = `buff.{Buffs.ISTIRAHAT.id}` })
+	end)
+	prompt.Parent = part
 end
 
 function BundelService.Init()

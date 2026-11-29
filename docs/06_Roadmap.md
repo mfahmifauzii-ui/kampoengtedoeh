@@ -14,6 +14,7 @@ Sesi baru mulai dari sini. Update bagian ini setiap selesai tugas.
 - R0.3 dan R0.4 DONE (2026-11-28). R0.3: grep `⚠ K-` di `docs/` hanya menemukan teks tugas ini sendiri. R0.4: laporan `_arsip/reports/R0.4_config_audit.md` semua item ✔ atau sudah jadi K-nn (K-43, K-44, K-48, K-52). Tidak ada perubahan kode.
 - R0.5 sebagian (2026-11-28): selene 0 error, 75 warning; rojo build exit 0. Play di Studio (Edit → Play → Stop) sampai Output, tanpa tap GUI: server dan data jalan. Ada 6× `ContentId rbxassetid://203785492 failed: Asset type does not match`. Key `npc.bang_jali` sudah ditambahkan (quest giver). Id 203785492 tidak ada di repo, Workspace, ReplicatedStorage, atau script (Edit dan Server); sumbernya belum ketemu. Lalu Play kedua: skenario `mancing`, `lv6_dapur`, `hujan_deres` lewat `Net.Send("DevCmd", ...)` dari Client. `!state` sesuai (lv 5/6, koin naik 2.000, bahan masuk, cuaca deres). Output tidak punya error selain known error. Lalu tap GUI dicoba: 844×390 landscape lewat simulator, PLAY lalu Tas terbuka (8 tab sesuai R1.7). Temuan: nama "Wader Cakul..." terpotong di kartu Tas. Portrait 390×844 belum bisa, viewport tetap landscape. R0.5 tetap TODO.
 - Lanjutan (2026-11-28, sesi 3): Play dengan device simulator aktif (844×390 atau 390×844) membuat Studio timeout di `screen_capture` dan `user_mouse_input` (diulang 3×). Viewport klien di portrait = 1×1. Setelah `StopSimulationAsync` dan Play di device default, tap dan screenshot normal: PLAY, Garap (tool aktif, toast "Tidak bisa digarap di sini" saat tidak di petak). Layar 844×390 dan portrait belum tercapai di Play. Penyebab belum ketemu: device simulator + Play.
+- R2.8 dan R2.12 DONE-CODE (2026-11-29). R2.12: Bundel 10 Bunga (4 bundel), M9 reward tanpa 5 Bunga, GDD 18.2 ditulis ulang (K-161). R2.8: Saung punya ProximityPrompt "Duduk" 5 dtk, buff Istirahat Sejenak +5% XP 10 menit lewat slot buff yang sama (K-160). Selene 0 error, 75 warning, rojo exit 0. Belum dicek di Studio: prompt di Saung, buff tampil di HUD, XP naik.
 - R2.10 DONE-CODE (2026-11-29): 13 event GDD 25 lewat `AnalyticsHooks.Event`. Selene 0 error, 75 warning, rojo exit 0. Event tidak terkirim di Studio (sengaja, seperti economy). Belum dicek di Studio atau di Creator Dashboard.
 - R0.1 DONE (2026-11-29): set aktif 00–06 (07–09 ada di `_arsip/`). Rujukan "09 T0" di `05_GUI_Spec` baris 232 diganti ke R0.5. Tidak ada perubahan kode.
 - Slot Aksi jadi hingga 3 tombol (K-159): `AksiSlot.pickAll`, `UiKit.AKSI_SLOTS`, `placeAksi(button, slot)`. DONE-CODE, belum dicek di Studio. Risiko: comparator `table.sort` memakai toleransi TIE_STUDS yang tidak transitif, bisa memicu error "invalid order function" saat dua objek berjarak hampir sama.
@@ -118,11 +119,11 @@ Sesi baru mulai dari sini. Update bagian ini setiap selesai tugas.
 | R2.5 | `Config/Features.BANTU_ENABLED = false`, Kebun Warga dibatalkan (K-73) | ★ | DONE-CODE |
 | R2.6 | Blueprint: simpan 3 slot, kirim ke pemain, kode di panel (GDD 8.7, K-39) | | TODO |
 | R2.7 | Akuarium (8 ikan) dan Bingkai Album (GDD 8.6) | | TODO |
-| R2.8 | Buff Saung (+5% XP 10 menit) dan cek 5 Bundel (GDD 14.6) | | TODO |
+| R2.8 | Buff Saung (+5% XP 10 menit) dan cek 5 Bundel (GDD 14.6). Duduk = ProximityPrompt 5 dtk (K-160). Kolam Kakek lewat M3, bukan Bundel | | DONE-CODE |
 | R2.9 | Event selesai → Peti, Pesanan Tamu per event (K-19) | | TODO |
 | R2.10 | Analytics lewat `AnalyticsService` (GDD 25). Sudah: Plant, Water, Harvest, Cast, Bite, Fish, Cook, Collect, Feed, WarungSale, Quest, Album, Playtime (`AnalyticsHooks.Event`, dilewati di Studio). Belum: Login, Surat, Bantu, KerjaBakti, GerobakKaget, PasarMalam, FeatureOpen, quest Agenda | ★ | DONE-CODE |
 | R2.11 | Settings lengkap: Mode Bantu, Efek rendah, Kurangi gerak, volume, Haptic, Notif Gerobak (GDD 2.3) | ★ | TODO |
-| R2.12 | Tabel Bunga dan sumber Peti sesuai K-31 | | TODO |
+| R2.12 | Tabel Bunga dan sumber Peti sesuai K-31 (K-161). Bundel 10 Bunga, M9 tanpa 5 Bunga | | DONE-CODE |
 | R2.G1 | Tombol Warga hanya tampil saat 2+ pemain selama Bantu mati (K-75) | | DONE-CODE |
 | R2.G2 | Tetangga Baik disembunyikan selama Bantu mati (K-76) | | DONE-CODE |
 | R2.G3 | Teks surat 6/13/20/29 memakai teks alt selama Bantu mati (K-77) | | DONE-CODE |

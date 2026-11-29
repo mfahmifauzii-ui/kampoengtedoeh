@@ -29,6 +29,7 @@ local list: { Bundel } = {
 			{ need = "olahan:any", count = 2 },
 		},
 		rewardKoin = 0,
+		rewardBunga = 10, -- K-31
 		rewardDecor = "sumur_tua", -- siram 1 petak otomatis per hari (hook BundelService)
 	},
 	{
@@ -41,7 +42,8 @@ local list: { Bundel } = {
 			{ need = "olahan:any", count = 3 },
 		},
 		rewardKoin = 0,
-		rewardDecor = "saung_kakek", -- duduk 5 dtk -> buff +5% XP 10 mnt BELUM ADA sistem duduk (parsial, P2-9)
+		rewardBunga = 10, -- K-31
+		rewardDecor = "saung_kakek", -- duduk 5 dtk -> buff Istirahat Sejenak (BundelService.AddSaungPrompt, R2.8)
 	},
 	{
 		id = "lumbung",
@@ -53,6 +55,7 @@ local list: { Bundel } = {
 			{ need = "prima:any", count = 1 },
 		},
 		rewardKoin = 0,
+		rewardBunga = 10, -- K-31
 		rewardDecor = "lumbung", -- penyimpanan visual
 	},
 	{
@@ -66,6 +69,7 @@ local list: { Bundel } = {
 			{ need = "jumbo:any", count = 1 },
 		},
 		rewardKoin = 0,
+		rewardBunga = 10, -- K-31
 		rewardFreePond = true,
 	},
 	-- Kolam Kakek dipindah ke Quest M3 "Kolam Kakek" (Quest v0.3 Bab 4.1; Config/Quests m3_kolam_kakek).
