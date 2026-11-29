@@ -61,7 +61,7 @@ local function buildPlaceholder(): ScreenGui
 	gui.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
 
 	-- TOP CENTER: Koin + Bunga, side by side.
-	local STRIP_HEIGHT = 42
+	local STRIP_HEIGHT = 46
 	local bar = Instance.new("Frame")
 	bar.Name = "CurrencyBar"
 	bar.BackgroundTransparency = 1
@@ -92,7 +92,7 @@ local function buildPlaceholder(): ScreenGui
 	local ring = Instance.new("ImageLabel") -- bamboo ring behind the photo
 	ring.Name = "PhotoRing"
 	ring.BackgroundTransparency = 1
-	ring.Image = UiAssets.PLATE.image
+	ring.Image = UiAssets.V2.HUD_ROUND.image
 	ring.ScaleType = Enum.ScaleType.Fit
 	ring.Size = UDim2.fromOffset(46, 46)
 	ring.Position = UDim2.fromOffset(22, 23)

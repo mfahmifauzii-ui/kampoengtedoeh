@@ -42,6 +42,7 @@ local KOLAM_QUEST = "kolam_pertama" -- hidden for the whole of T1b (v7.4 Bab 16.
 local KB_QUEST = "side_kerjabakti" -- Kerja Bakti: shown only while the event runs (Workspace KBActive)
 
 local tracker: Frame
+local trackerBack: Frame? = nil -- the ONE paper background; a sibling, because a picture inside `tracker` would join its list layout
 local trackerHeader: Frame? = nil -- v2 header above the rows (title + chevron)
 local trackerTitle: TextLabel? = nil
 local trackerCollapsed = false -- the chevron hides the rows; the header stays
@@ -670,21 +671,17 @@ local function addRow(order: number, name: string, title: string, step: string, 
 	local row = Instance.new("Frame")
 	row.Name = name
 	row.LayoutOrder = order
+	row.BackgroundTransparency = 1
 	row.Size = UDim2.new(1, 0, 0, 0)
 	row.AutomaticSize = Enum.AutomaticSize.Y
 	row.Parent = tracker
-	UiKit.v2Backing(row, UiKit.R_SM, UiAssets.V2.HUD_QUEST_CARD)
-	-- The text sits in an inner frame with the padding (a UIPadding on the row itself would also shrink the card picture).
+	-- The rows share ONE background (the tracker itself); each row is only its text.
 	local body = Instance.new("Frame")
 	body.Name = "Body"
 	body.BackgroundTransparency = 1
 	body.Size = UDim2.new(1, 0, 0, 0)
 	body.AutomaticSize = Enum.AutomaticSize.Y
 	body.Parent = row
-	local inset = Instance.new("UIPadding") -- the card's left strip is ~15 px; text starts after it
-	inset.PaddingLeft, inset.PaddingRight = UDim.new(0, 18), UDim.new(0, 8)
-	inset.PaddingTop, inset.PaddingBottom = UDim.new(0, 5), UDim.new(0, 5)
-	inset.Parent = body
 
 	-- Title and step are placed by hand (no UIListLayout in the row): the tap is in the row too, and a list would stack it
 	-- under the text, making every row about 60 px tall (the tracker overflowed and hid the rows).
@@ -813,16 +810,20 @@ local function fitTracker()
 	local scaler = if screenGui then screenGui:FindFirstChild("KT_Scale") else nil
 	local scale = if scaler and scaler:IsA("UIScale") and scaler.Scale > 0 then scaler.Scale else 1
 	local content = tracker:FindFirstChildOfClass("UIListLayout")
-	local height = if content then content.AbsoluteContentSize.Y / scale + 8 else 0
+	local height = if content then content.AbsoluteContentSize.Y / scale + 14 else 0
 	local camera = Workspace.CurrentCamera
 	local viewport = if camera then camera.ViewportSize.Y / scale else MAX_HEIGHT_PX / MAX_HEIGHT_SCREEN
 	local limit = math.min(MAX_HEIGHT_PX, MAX_HEIGHT_SCREEN * viewport)
 	tracker.AnchorPoint = Vector2.new(0, 0)
-	tracker.Position = UDim2.new(TRACKER_LEFT, 0, TRACKER_TOP_SHARE, HEADER_H + 4)
+	tracker.Position = UDim2.new(TRACKER_LEFT, 0, TRACKER_TOP_SHARE, HEADER_H - 2)
 	if trackerHeader then
 		trackerHeader.Position = UDim2.fromScale(TRACKER_LEFT, TRACKER_TOP_SHARE)
 	end
 	tracker.Size = UDim2.fromOffset(UiKit.HUD.TRACKER_W, math.max(0, math.min(limit, height)))
+	if trackerBack then
+		trackerBack.Position = tracker.Position
+		trackerBack.Size = tracker.Size
+	end
 end
 
 -- Ground trail (owner 2026-11-24): tracking draws chevrons on the ground, one every PATH_STEP studs, from the player along the
@@ -1162,6 +1163,9 @@ function refresh()
 	local snap = snapshot()
 	if not tutorialDone(snap) then
 		tracker.Visible = false
+		if trackerBack then
+			trackerBack.Visible = false
+		end
 		if trackerHeader then
 			trackerHeader.Visible = false
 		end
@@ -1201,19 +1205,20 @@ function refresh()
 		end
 	end
 	local hasRows = false
-	local rowCount = 0
 	for _, child in tracker:GetChildren() do
 		if child:IsA("Frame") then
 			hasRows = true
-			rowCount += 1
 		end
 	end
 	tracker.Visible = hasRows and not trackerCollapsed
+	if trackerBack then
+		trackerBack.Visible = tracker.Visible
+	end
 	if trackerHeader then
 		trackerHeader.Visible = hasRows
 	end
 	if trackerTitle then
-		trackerTitle.Text = `{Locale.t("ui.quest")}  {rowCount}`
+		trackerTitle.Text = Locale.t("ui.quest")
 	end
 	chooseArrow(snap)
 	AksiSlot.setTracked(trackedTargetNames(snap))
@@ -1251,18 +1256,24 @@ function QuestController.Init()
 	tracker.AutomaticSize = Enum.AutomaticSize.None
 	tracker.ClipsDescendants = true
 	tracker.BackgroundColor3 = UiKit.BG
-	tracker.BackgroundTransparency = 1 -- no panel: the text reads on its own (cream with a dark outline)
+	tracker.BackgroundTransparency = 1 -- the paper is TrackerBack, behind
 	tracker.Visible = false
 	tracker.Parent = gui
-	Instance.new("UICorner").Parent = tracker
+	local back = Instance.new("Frame")
+	back.Name = "TrackerBack"
+	back.Visible = false
+	back.ZIndex = 0
+	back.Parent = gui
+	UiKit.v2Backing(back, UiKit.R_SM, UiAssets.V2.HUD_QUEST_CARD) -- ONE paper background behind all rows
+	trackerBack = back
 
 	-- A zero-size frame at the ScreenGui's (0, 0): its AbsolutePosition is the origin fitTracker measures from.
 
 	local padding = Instance.new("UIPadding")
-	padding.PaddingTop = UDim.new(0, 4)
-	padding.PaddingBottom = UDim.new(0, 4)
-	padding.PaddingLeft = UDim.new(0, 0)
-	padding.PaddingRight = UDim.new(0, 0)
+	padding.PaddingTop = UDim.new(0, 7)
+	padding.PaddingBottom = UDim.new(0, 7)
+	padding.PaddingLeft = UDim.new(0, 18) -- the card picture's left strip is ~15 px; text starts after it
+	padding.PaddingRight = UDim.new(0, 10)
 	padding.Parent = tracker
 
 	local layout = Instance.new("UIListLayout")
