@@ -257,7 +257,7 @@ local function buildLikeUi()
 end
 
 function SocialController.Init()
-	panel = UiKit.panel("SocialPanel", Locale.t("ui.social"), function()
+	panel = UiKit.v2Panel("SocialPanel", Locale.t("ui.social"), function()
 		panel.gui.Enabled = false
 	end)
 	buildLikeUi()

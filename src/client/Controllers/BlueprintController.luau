@@ -306,7 +306,7 @@ local function open()
 end
 
 function BlueprintController.Init()
-	panel = UiKit.panel("BlueprintPanel", Locale.t("blueprint.title"), function()
+	panel = UiKit.v2Panel("BlueprintPanel", Locale.t("blueprint.title"), function()
 		if panel then
 			panel.gui.Enabled = false
 		end

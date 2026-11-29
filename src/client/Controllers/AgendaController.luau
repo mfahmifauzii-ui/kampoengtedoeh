@@ -66,7 +66,7 @@ local function openPanel()
 end
 
 function AgendaController.Init()
-	panel = UiKit.panel("PapanPanel", Locale.t("agenda.title"), function()
+	panel = UiKit.v2Panel("PapanPanel", Locale.t("agenda.title"), function()
 		if panel then
 			panel.gui.Enabled = false
 		end

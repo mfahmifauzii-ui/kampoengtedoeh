@@ -2844,6 +2844,25 @@ function UiKit.scroll(parent: Instance, name: string): ScrollingFrame
 	return list
 end
 
+-- Drop-in for UiKit.panel on the v2 shell (no bottom nav): the same {gui, title, list, footer, footerLabel} table, so a screen
+-- moves to the v2 look by changing one call. The footer line sits at the bottom of the shell body.
+function UiKit.v2Panel(name: string, titleText: string, onClose: () -> ()): Panel
+	local sh = UiKit.shell(name, titleText, nil, onClose)
+	local footer = Instance.new("Frame")
+	footer.Name = "Footer"
+	footer.BackgroundTransparency = 1
+	footer.AnchorPoint = Vector2.new(0, 1)
+	footer.Position = UDim2.fromScale(0, 1)
+	footer.Size = UDim2.new(1, 0, 0, 24)
+	footer.Parent = sh.body
+	local footerLabel = v2Text(footer, "Info", "", UiKit.TEXT_SMALL, UiKit.BAMBOO_DARK)
+	footerLabel.Size = UDim2.fromScale(1, 1)
+	footerLabel.TextWrapped = true
+	local list = UiKit.scroll(sh.body, "List")
+	list.Size = UDim2.new(1, 0, 1, -28)
+	return { gui = sh.gui, title = sh.title, list = list, footer = footer, footerLabel = footerLabel }
+end
+
 export type ItemCellDef = {
 	name: string,
 	badge: string?, -- "×3" bottom-right

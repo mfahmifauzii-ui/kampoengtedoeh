@@ -307,7 +307,7 @@ function PondController.Init()
 		end
 	end)
 
-	panel = UiKit.panel("PondPanel", Locale.t("pond.breed_title"), function()
+	panel = UiKit.v2Panel("PondPanel", Locale.t("pond.breed_title"), function()
 		if panel then
 			panel.gui.Enabled = false
 		end
@@ -315,7 +315,7 @@ function PondController.Init()
 end
 
 function PondController.Start()
-	kolamPanel = UiKit.panel("KolamPanel", Locale.t("pond.sheet_title"), function()
+	kolamPanel = UiKit.v2Panel("KolamPanel", Locale.t("pond.sheet_title"), function()
 		if kolamPanel then
 			kolamPanel.gui.Enabled = false
 		end

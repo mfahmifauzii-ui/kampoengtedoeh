@@ -397,7 +397,7 @@ end
 
 function MiningController.Init()
 	buildUi()
-	panel = UiKit.panel("MineCraft", Locale.t("mine.craft_title"), function()
+	panel = UiKit.v2Panel("MineCraft", Locale.t("mine.craft_title"), function()
 		if panel then
 			panel.gui.Enabled = false
 		end

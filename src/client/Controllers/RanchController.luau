@@ -167,7 +167,7 @@ function RanchController.Init()
 	end)
 	kelolaButton = kelola
 
-	panel = UiKit.panel("RanchPanel", Locale.t("ranch.title"), function()
+	panel = UiKit.v2Panel("RanchPanel", Locale.t("ranch.title"), function()
 		if panel then
 			panel.gui.Enabled = false
 		end

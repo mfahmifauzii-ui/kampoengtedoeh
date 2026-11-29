@@ -405,7 +405,7 @@ local function updateDot()
 end
 
 function RepeatController.Init()
-	panel = UiKit.panel("RepeatPanel", Locale.t("ui.acara"), function()
+	panel = UiKit.v2Panel("RepeatPanel", Locale.t("ui.acara"), function()
 		panel.gui.Enabled = false
 	end)
 end

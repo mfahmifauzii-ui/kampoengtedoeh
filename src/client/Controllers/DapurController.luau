@@ -272,7 +272,7 @@ AksiSlot.register("dapur", 6, kitchenProbe, function(visible: boolean, slot: num
 end)
 
 function DapurController.Init()
-	panel = UiKit.panel("DapurPanel", `{Locale.t("dapur.title")} + {Locale.t("warung.title")}`, function()
+	panel = UiKit.v2Panel("DapurPanel", `{Locale.t("dapur.title")} + {Locale.t("warung.title")}`, function()
 		if panel then
 			panel.gui.Enabled = false
 		end
