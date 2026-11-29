@@ -1313,24 +1313,38 @@ function UiKit.tradeRow(list: ScrollingFrame, order: number, def: TradeRow): Fra
 	local row = Instance.new("Frame")
 	row.Name = "TradeRow"
 	row.LayoutOrder = order
-	row.BackgroundColor3 = if order % 2 == 0 then UiKit.ROW_ALT else UiKit.ROW
-	row.Size = UDim2.new(1, 0, 0, 58)
+	row.BackgroundColor3 = UiKit.ROW
+	row.Size = UDim2.new(1, 0, 0, 62)
 	row.Parent = list
-	corner(row, 10)
-	stroke(row, Color3.fromRGB(222, 200, 154), 1.5)
-	UiKit.accentStripe(row, def.accent or UiKit.BAMBOO)
+	-- The same warm card as the list cards: paper picture, bamboo edge, and a colour stripe that covers the picture's pale block.
+	corner(row, UiKit.R_MD)
+	local rowEdge = stroke(row, Color3.fromRGB(222, 200, 154), 2)
+	attachSkin(row, UiAssets.V2.LIST_CARD, function()
+		row.BackgroundTransparency = 1
+		rowEdge.Enabled = false
+	end)
+	local rowStripe = Instance.new("Frame")
+	rowStripe.Name = "Stripe"
+	rowStripe.BackgroundColor3 = def.accent or UiKit.BAMBOO
+	rowStripe.BorderSizePixel = 0
+	rowStripe.Position = UDim2.fromOffset(6, 5)
+	rowStripe.Size = UDim2.new(0, 11, 1, -10)
+	rowStripe.ZIndex = 2
+	rowStripe.Parent = row
+	corner(rowStripe, 5)
 
-	local thumb = UiKit.thumb(row, 44, def.thumbKey, def.placeholderIcon)
+	local thumb = UiKit.thumb(row, 46, def.thumbKey, def.placeholderIcon)
 	thumb.AnchorPoint = Vector2.new(0, 0.5)
-	thumb.Position = UDim2.new(0, 16, 0.5, 0)
+	thumb.Position = UDim2.new(0, 28, 0.5, 0)
+	thumb.ZIndex = 2
 
 	-- Columns, right to left: action button | price chip | stepper. Name + detail take the rest.
 	local RIGHT = 8 + 76 + 6 + 74 + 6 + (if def.pickQty and def.maxQty > 1 then 92 + 6 else 0)
 	local label = Instance.new("TextLabel")
 	label.Name = "Name"
 	label.BackgroundTransparency = 1
-	label.Position = UDim2.fromOffset(68, 8)
-	label.Size = UDim2.new(1, -68 - RIGHT, 0, 20)
+	label.Position = UDim2.fromOffset(86, 9)
+	label.Size = UDim2.new(1, -86 - RIGHT, 0, 20)
 	label.TextXAlignment = Enum.TextXAlignment.Left
 	label.TextYAlignment = Enum.TextYAlignment.Top
 	label.TextColor3 = UiKit.TEXT
@@ -1338,16 +1352,17 @@ function UiKit.tradeRow(list: ScrollingFrame, order: number, def: TradeRow): Fra
 	label.TextSize = 15
 	label.TextTruncate = Enum.TextTruncate.AtEnd
 	label.Text = def.name
+	label.ZIndex = 2
 	label.Parent = row
 	if def.sub then
 		local sub = label:Clone()
 		sub.Name = "Sub"
-		sub.Position = UDim2.fromOffset(68, 30)
-		sub.Size = UDim2.new(1, -68 - RIGHT, 0, 22)
-		sub.Font = UiKit.FONT_BODY
-		sub.TextSize = 11
+		sub.Position = UDim2.fromOffset(86, 32)
+		sub.Size = UDim2.new(1, -86 - RIGHT, 0, 22)
+		sub.Font = UiKit.FONT_REGULAR
+		sub.TextSize = 12
 		sub.TextWrapped = true
-		sub.TextColor3 = Color3.fromRGB(128, 100, 66)
+		sub.TextColor3 = Color3.fromRGB(110, 82, 50)
 		sub.Text = def.sub
 		sub.Parent = row
 	end

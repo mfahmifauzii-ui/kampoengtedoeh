@@ -702,7 +702,6 @@ function ShopController.Init()
 	boardHolder.Name = "BoardHolder"
 	boardHolder.BackgroundTransparency = 1
 	boardHolder.Parent = body
-	UiKit.board(boardHolder, UiAssets.V2.PANEL_RATTAN, 0.2)
 	panel.list.Parent = body
 	panel.list.ZIndex = 2
 
