@@ -14,7 +14,8 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent / "assets" / "gui" / "v2"
-FIT = {"close_x", "slider_knob"}  # drawn whole (ScaleType Fit), no slice
+EXTRA_FIXED = {"hud_xp_track": [60, 40, 60, 40], "hud_quest_header": [130, 55, 50, 55]}  # fully rounded bar: only the end caps stretch-proof
+FIT = {"close_x", "slider_knob", "hud_round", "hud_round_active", "hud_badge_dot"}  # drawn whole (ScaleType Fit), no slice
 MARGIN = 4
 TOL = 28
 # Pieces whose decoration sits past the measured border (it would stretch across the centre), checked in Studio:
@@ -81,7 +82,7 @@ def main():
             s = [a + b for a, b in zip(insets(im), EXTRA.get(f.stem, (0, 0, 0, 0)))]
             # self-check: the center must keep at least 2 px each way, or the slice is wrong
             assert s[0] + s[2] < im.width - 2 and s[1] + s[3] < im.height - 2, (f.stem, s, im.size)
-            entry["slice"] = s
+            entry["slice"] = EXTRA_FIXED.get(f.stem, s)
         result[f.stem] = entry
         print(f.stem, entry)
     (out / "slices.json").write_text(json.dumps(result, indent=1))

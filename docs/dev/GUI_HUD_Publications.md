@@ -1,0 +1,16 @@
+# Publikasi aset HUD v2 (2026-11-29)
+
+Gambar dari owner (Meta AI), dibersihkan dan diukur oleh `tools/gui_v2_prepare.py`, sumber di `assets/gui/v2/raw/hud_*.png`, hasil di `assets/gui/v2/ready/` (`slices.json`). Dipublish lewat ForgeGUI `artifact_publish` (tipe Image) ke akun Roblox owner. Setelah status `published`, ambil `asset_id` lewat `publication_status` dan isi `UiAssets.V2`.
+
+| Aset | publication_id | Slice (kiri, atas, kanan, bawah) |
+|---|---|---|
+| hud_player_card | 92490c71-d13d-4405-94db-165b52a73e5f | 107 × 4 |
+| hud_chip (chip Koin/Bunga + toast) | 35d3c220-5922-415d-b2e8-b029d02de7af | 134 × 4 |
+| hud_round (tombol bulat) | 6563401e-5dc0-43eb-94ae-f3310c511f3d | tanpa slice, Fit |
+| hud_round_active | 7a3c2b87-9b7f-460e-bd4c-a5230c59276f | tanpa slice, Fit |
+| hud_xp_track | 138384a0-6709-4283-8d01-376ee369669f | 60, 40, 60, 40 |
+| hud_badge_dot | 476cecdd-a8fc-45b2-b65b-63ff7be46970 | tanpa slice, Fit |
+| hud_quest_card (strip kiri) | 07485725-36dc-428d-948b-1dc7a56eaa60 | 125 × 4 |
+| hud_quest_header (ujung kiri bambu) | b26b07c4-4788-4dd2-b49b-997b162ff0fa | 130, 55, 50, 55 |
+
+Belum dibuat: panel menu hamburger (nomor 5, owner lewati).
