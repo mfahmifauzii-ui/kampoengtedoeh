@@ -8,7 +8,8 @@
 --   button.png 1024 x 307  golden bamboo plank button with rattan ends       (9-slice: BUTTON.slice; tinted in code)
 --   icon_<name>.png 256 x 256 transparent icons
 
-export type Skin = { image: string, slice: Rect, sliceScale: number }
+export type Skin = { image: string, slice: Rect, sliceScale: number, tint: Color3? } -- tint multiplies the picture (warms the near-white paper)
+local PAPER_TINT = Color3.fromRGB(250, 237, 214)
 export type Picture = { image: string, aspect: number } -- a plain picture (not 9-sliced), aspect = width / height
 
 return {
@@ -98,30 +99,30 @@ return {
 	-- sliceScale = on-screen border px / source inset px. Neutral pieces (ITEM_CELL, LIST_CARD stripe, STAT_BOX stripe)
 	-- are meant to be tinted by ImageColor3.
 	V2 = {
-		SHELL = { image = "rbxassetid://110269788014059", slice = Rect.new(130, 146, 894, 456), sliceScale = 0.3 } :: Skin, -- 1024 x 586, header band in the top row (44 px on screen)
-		DETAIL = { image = "rbxassetid://123396829549795", slice = Rect.new(111, 151, 640, 913), sliceScale = 0.16 } :: Skin, -- 751 x 1024
-		CTA_TERRA = { image = "rbxassetid://117422105007644", slice = Rect.new(66, 66, 958, 209), sliceScale = 0.18 } :: Skin, -- 1024 x 275, main action
-		CTA_GREEN = { image = "rbxassetid://110727524141880", slice = Rect.new(59, 59, 965, 236), sliceScale = 0.2 } :: Skin, -- 1024 x 295, claim / done
-		CTA_CREAM = { image = "rbxassetid://112413573017641", slice = Rect.new(74, 74, 950, 264), sliceScale = 0.16 } :: Skin, -- 1024 x 338, secondary
-		TAB = { image = "rbxassetid://135750312078977", slice = Rect.new(53, 53, 971, 223), sliceScale = 0.15 } :: Skin, -- 1024 x 276
-		TAB_ACTIVE = { image = "rbxassetid://122202778420425", slice = Rect.new(61, 61, 963, 253), sliceScale = 0.13 } :: Skin, -- 1024 x 314
+		SHELL = { image = "rbxassetid://110269788014059", slice = Rect.new(130, 146, 894, 456), sliceScale = 0.3, tint = PAPER_TINT } :: Skin, -- 1024 x 586, header band in the top row (44 px on screen)
+		DETAIL = { image = "rbxassetid://123396829549795", slice = Rect.new(111, 151, 640, 913), sliceScale = 0.16, tint = PAPER_TINT } :: Skin, -- 751 x 1024
+		CTA_TERRA = { image = "rbxassetid://117422105007644", slice = Rect.new(95, 95, 929, 180), sliceScale = 0.16 } :: Skin, -- 1024 x 275, main action
+		CTA_GREEN = { image = "rbxassetid://110727524141880", slice = Rect.new(100, 100, 924, 195), sliceScale = 0.16 } :: Skin, -- 1024 x 295, claim / done
+		CTA_CREAM = { image = "rbxassetid://112413573017641", slice = Rect.new(100, 100, 924, 238), sliceScale = 0.16, tint = PAPER_TINT } :: Skin, -- 1024 x 338, secondary
+		TAB = { image = "rbxassetid://135750312078977", slice = Rect.new(95, 95, 929, 181), sliceScale = 0.14, tint = PAPER_TINT } :: Skin, -- 1024 x 276
+		TAB_ACTIVE = { image = "rbxassetid://122202778420425", slice = Rect.new(100, 100, 924, 214), sliceScale = 0.13 } :: Skin, -- 1024 x 314
 		NAV = { image = "rbxassetid://77566758733189", slice = Rect.new(72, 72, 952, 214), sliceScale = 0.17 } :: Skin, -- 1024 x 286, bottom nav plank
-		ITEM_CELL = { image = "rbxassetid://113932115793133", slice = Rect.new(130, 130, 829, 846), sliceScale = 0.09 } :: Skin, -- 959 x 976, border tinted by rarity
-		LIST_CARD = { image = "rbxassetid://138167147600294", slice = Rect.new(53, 53, 971, 241), sliceScale = 0.19 } :: Skin, -- 1024 x 294, left stripe tinted
-		STAT_BOX = { image = "rbxassetid://90420981232815", slice = Rect.new(179, 179, 845, 217), sliceScale = 0.09 } :: Skin, -- 1024 x 396, left stripe tinted
-		DAY_CARD = { image = "rbxassetid://114589093327231", slice = Rect.new(191, 191, 547, 833), sliceScale = 0.16 } :: Skin, -- 738 x 1024, header strip on top
-		CATEGORY_CARD = { image = "rbxassetid://89319277399113", slice = Rect.new(124, 124, 828, 159), sliceScale = 0.16 } :: Skin, -- 1024 x 283
+		ITEM_CELL = { image = "rbxassetid://113932115793133", slice = Rect.new(130, 130, 829, 846), sliceScale = 0.09, tint = PAPER_TINT } :: Skin, -- 959 x 976, border tinted by rarity
+		LIST_CARD = { image = "rbxassetid://138167147600294", slice = Rect.new(100, 53, 971, 241), sliceScale = 0.19, tint = PAPER_TINT } :: Skin, -- 1024 x 294, left stripe tinted
+		STAT_BOX = { image = "rbxassetid://90420981232815", slice = Rect.new(179, 179, 845, 217), sliceScale = 0.09, tint = PAPER_TINT } :: Skin, -- 1024 x 396, left stripe tinted
+		DAY_CARD = { image = "rbxassetid://114589093327231", slice = Rect.new(191, 191, 547, 833), sliceScale = 0.16, tint = PAPER_TINT } :: Skin, -- 738 x 1024, header strip on top
+		CATEGORY_CARD = { image = "rbxassetid://89319277399113", slice = Rect.new(124, 124, 828, 159), sliceScale = 0.16, tint = PAPER_TINT } :: Skin, -- 1024 x 283
 		PROGRESS_TRACK = { image = "rbxassetid://132169960797231", slice = Rect.new(54, 54, 970, 124), sliceScale = 0.11 } :: Skin, -- 1024 x 178, fill drawn in code
 		CLOSE = { image = "rbxassetid://114846649864769", aspect = 784 / 815 } :: Picture, -- terracotta X block, drawn Fit
 		KNOB = { image = "rbxassetid://113013981160246", aspect = 594 / 614 } :: Picture, -- slider knob, drawn Fit
-		HUD_PLAYER_CARD = { image = "rbxassetid://73128105392150", slice = Rect.new(107, 107, 917, 301), sliceScale = 0.18 } :: Skin, -- 1024 x 408, player card plank
-		HUD_CHIP = { image = "rbxassetid://86700592619523", slice = Rect.new(180, 134, 844, 203), sliceScale = 0.14 } :: Skin, -- 1024 x 337, Koin/Bunga pill and toast
+		HUD_PLAYER_CARD = { image = "rbxassetid://73128105392150", slice = Rect.new(107, 107, 917, 301), sliceScale = 0.18, tint = PAPER_TINT } :: Skin, -- 1024 x 408, player card plank
+		HUD_CHIP = { image = "rbxassetid://86700592619523", slice = Rect.new(180, 134, 844, 203), sliceScale = 0.14, tint = PAPER_TINT } :: Skin, -- 1024 x 337, Koin/Bunga pill and toast
 		HUD_ROUND = { image = "rbxassetid://137183168172957", aspect = 1024 / 1010 } :: Picture, -- empty round button plate, drawn Fit
 		HUD_ROUND_ACTIVE = { image = "rbxassetid://76588961510440", aspect = 1024 / 1009 } :: Picture, -- same plate, terracotta disc (pressed / chosen)
 		HUD_XP_TRACK = { image = "rbxassetid://104135098568146", slice = Rect.new(60, 40, 964, 61), sliceScale = 0.12 } :: Skin, -- 1024 x 101, empty groove; the fill is drawn in code
 		HUD_BADGE_DOT = { image = "rbxassetid://80384564628406", aspect = 697 / 700 } :: Picture, -- red notification dot
-		HUD_QUEST_CARD = { image = "rbxassetid://77398404008113", slice = Rect.new(125, 125, 899, 309), sliceScale = 0.12 } :: Skin, -- 1024 x 434, quest row; left strip stays in the left slice
-		HUD_QUEST_HEADER = { image = "rbxassetid://112769115112418", slice = Rect.new(130, 55, 974, 123), sliceScale = 0.14 } :: Skin, -- 1024 x 178, tracker header, bamboo bundle on the left end
+		HUD_QUEST_CARD = { image = "rbxassetid://77398404008113", slice = Rect.new(125, 125, 899, 309), sliceScale = 0.12, tint = PAPER_TINT } :: Skin, -- 1024 x 434, quest row; left strip stays in the left slice
+		HUD_QUEST_HEADER = { image = "rbxassetid://112769115112418", slice = Rect.new(130, 55, 974, 123), sliceScale = 0.14, tint = PAPER_TINT } :: Skin, -- 1024 x 178, tracker header, bamboo bundle on the left end
 	},
 
 	ICONS = {

@@ -259,6 +259,9 @@ local function attachSkin(target: GuiObject, def: UiAssets.Skin, onLoaded: (() -
 	skin.Size = UDim2.fromScale(1, 1)
 	skin.ZIndex = 0
 	skin.Image = def.image
+	if def.tint then
+		skin.ImageColor3 = def.tint
+	end
 	if fit then
 		skin.ScaleType = Enum.ScaleType.Fit
 	else
@@ -3349,20 +3352,20 @@ function UiKit.listCard(parent: Instance, order: number, def: ListCardDef, onTap
 	stripe.Name = "Stripe"
 	stripe.BorderSizePixel = 0
 	stripe.BackgroundColor3 = if def.selected then UiKit.TERRA else (def.accent or UiKit.BAMBOO)
-	stripe.Position = UDim2.fromOffset(8, 8)
-	stripe.Size = UDim2.new(0, 4, 1, -16)
+	-- The v2 list-card picture has a pale block on its left edge (x 6..17 on screen): the stripe covers it in full.
+	stripe.Position = UDim2.fromOffset(6, 5)
+	stripe.Size = UDim2.new(0, 11, 1, -10)
 	stripe.ZIndex = 2
 	stripe.Parent = card
-	corner(stripe, 2)
-	-- The v2 list-card picture has a pale block on its left edge: the text starts after it (x 52).
+	corner(stripe, 5)
 	local title = v2Text(card, "Title", def.title, UiKit.TEXT_BODY, UiKit.INK_DARK)
-	title.Position = UDim2.fromOffset(52, 6)
-	title.Size = UDim2.new(1, -60, 0, 22)
+	title.Position = UDim2.fromOffset(32, 6)
+	title.Size = UDim2.new(1, -40, 0, 22)
 	if def.sub and def.sub ~= "" then
 		local sub = v2Text(card, "Sub", def.sub, UiKit.TEXT_CAPTION, UiKit.TEXT)
 		sub.Font = UiKit.FONT_REGULAR
-		sub.Position = UDim2.fromOffset(52, 28)
-		sub.Size = UDim2.new(1, -60, 0, 18)
+		sub.Position = UDim2.fromOffset(32, 28)
+		sub.Size = UDim2.new(1, -40, 0, 18)
 	end
 	card.Activated:Connect(function()
 		Sfx.play("ui_click", nil, 0.05)

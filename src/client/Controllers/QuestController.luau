@@ -1286,11 +1286,18 @@ function QuestController.Init()
 	-- v2 header: bamboo plank with the title and a chevron that folds the rows away (and back).
 	local header = Instance.new("Frame")
 	header.Name = "TrackerHeader"
+	header.BackgroundTransparency = 1
 	header.Size = UDim2.fromOffset(UiKit.HUD.TRACKER_W, HEADER_H)
 	header.Visible = false
 	header.Parent = gui
 	trackerHeader = header
-	UiKit.v2Backing(header, UiKit.R_SM, UiAssets.V2.HUD_QUEST_HEADER)
+	-- Its own frame, so folding can hide the plank and the title and leave only the chevron.
+	local headerBack = Instance.new("Frame")
+	headerBack.Name = "HeaderBack"
+	headerBack.Size = UDim2.fromScale(1, 1)
+	headerBack.ZIndex = 0
+	headerBack.Parent = header
+	UiKit.v2Backing(headerBack, UiKit.R_SM, UiAssets.V2.HUD_QUEST_HEADER)
 	local title = Instance.new("TextLabel")
 	title.Name = "Title"
 	title.BackgroundTransparency = 1
@@ -1330,6 +1337,11 @@ function QuestController.Init()
 	chevron.Activated:Connect(function()
 		trackerCollapsed = not trackerCollapsed
 		arrow.Text = if trackerCollapsed then ">" else "<"
+		headerBack.Visible = not trackerCollapsed
+		title.Visible = not trackerCollapsed
+		-- Folded: only the chevron is left, at the tracker's left edge.
+		chevron.AnchorPoint = Vector2.new(if trackerCollapsed then 0 else 1, 0.5)
+		chevron.Position = UDim2.new(if trackerCollapsed then 0 else 1, if trackerCollapsed then 0 else -8, 0.5, 0)
 		refresh()
 	end)
 
