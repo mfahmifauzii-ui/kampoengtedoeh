@@ -37,6 +37,7 @@ local ORDER = {
 	"AlbumService", -- Toko Bunga + delegasi klaim Album (P2-7)
 	"RewardsService", -- Login Mingguan, Peti Bunga, Title, Season (P2-9, Config/Rewards): after BookService (Album %)
 	"DecorService",
+	"BlueprintService", -- R2.6 (GDD 8.7): after DataService + EconomyService (kode, kirim, slot Bunga)
 	"OrderService",
 	"SocialService",
 	"SettingsService",

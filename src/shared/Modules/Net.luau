@@ -48,6 +48,13 @@ local DEFINITIONS: { [string]: RemoteKind } = {
 	DecorPlace = "Event", -- C->S (itemId: string, x: number, z: number, r: number)
 	DecorMove = "Event", -- C->S (uid: number, x: number, z: number, r: number)
 	DecorStore = "Event", -- C->S (uid: number)
+	BlueprintList = "Function", -- C->S () -> { { slot, name, n } } semua slot (BlueprintService)
+	BlueprintSave = "Function", -- C->S (slot: number, name: string) -> "ok" | "slot" | "empty"
+	BlueprintDelete = "Function", -- C->S (slot: number) -> "ok" | "slot"
+	BlueprintShare = "Function", -- C->S (slot: number) -> code: string | "slot" | "empty"
+	BlueprintImport = "Function", -- C->S (code: string) -> "ok" | "invalid" | "full" | "unknown"
+	BlueprintSend = "Function", -- C->S (slot: number, userId: number) -> "ok" | "slot" | "empty" | "noTarget" | "full"
+	BlueprintBuySlot = "Function", -- C->S () -> "ok" | "max" | "noBunga"
 
 	OrderDeliver = "Event", -- C->S (orderUid: number)
 	OrderReroll = "Event", -- C->S (orderUid: number) daily orders only

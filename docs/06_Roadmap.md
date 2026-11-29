@@ -117,7 +117,7 @@ Sesi baru mulai dari sini. Update bagian ini setiap selesai tugas.
 | R2.3 | Surat #1 dibaca, Gerobak terbuka di M1, hapus sisa starter (K-74) | ★ | DONE-CODE |
 | R2.4 | Kucing Alun-alun + Joran Hilang: ditunda ke R12.4 (K-16 b) | | TODO |
 | R2.5 | `Config/Features.BANTU_ENABLED = false`, Kebun Warga dibatalkan (K-73) | ★ | DONE-CODE |
-| R2.6 | Blueprint: simpan 3 slot, kirim ke pemain, kode di panel (GDD 8.7, K-39) | | TODO |
+| R2.6 | Blueprint: simpan 3 slot, kirim ke pemain, kode di panel (GDD 8.7, K-39, K-162). Sudah: `BlueprintService` (simpan, hapus, kode, impor, kirim, beli slot). Belum: panel (ketik kode, daftar, tombol Kirim), ghost saat pasang | | IN PROGRESS |
 | R2.7 | Akuarium (8 ikan) dan Bingkai Album (GDD 8.6). Sudah: katalog (Lv 25 / Lv 15, harga USULAN, set `pajangan`). Belum: pilih 8 ikan di Akuarium (UI + data), tampil % Album di Bingkai, model asli (R4.7) | | IN PROGRESS |
 | R2.8 | Buff Saung (+5% XP 10 menit) dan cek 5 Bundel (GDD 14.6). Duduk = ProximityPrompt 5 dtk (K-160). Kolam Kakek lewat M3, bukan Bundel | | DONE-CODE |
 | R2.9 | Event selesai → Peti, Pesanan Tamu per event (K-19). Peti 1× per event per tahun lewat `data.rewards.titlePeti["event:<id>:<tahun>"]` | | DONE-CODE |

@@ -6,7 +6,8 @@ local Economy = require(script.Parent.Economy)
 local Types = require(script.Parent.Parent.Types)
 
 local template: Types.PlayerData = {
-	version = 76, -- C1 (K-55): fishing.equippedBait (old saves get "")
+	version = 77, -- R2.6: blueprints (old saves get { slots = {}, extra = 0 })
+	-- C1 (K-55): fishing.equippedBait (old saves get "")
 	-- B-3: pond.list[].stock (no migration: an old entry without stock is read as empty)
 	features = {}, -- Q-2: diisi QuestService.syncFeatures (no migration; old saves get {} then quest progress fills it)
 
@@ -98,6 +99,7 @@ local template: Types.PlayerData = {
 		nodes = {}, -- [nodeId] = { hits, readyAt }: sisa pukulan + waktu respawn per-player (Config/Mining)
 	},
 
+	blueprints = { slots = {}, extra = 0 }, -- R2.6 (GDD 8.7): desain dekor tersimpan
 	decor = {
 		placed = {}, -- { {uid, id, x, z, r} } grid cells on the owner's plot
 		stock = {}, -- [itemId] = count owned but not placed

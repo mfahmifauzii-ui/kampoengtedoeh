@@ -1094,6 +1094,7 @@ return {
 	["tamu.deliver"] = "Antar",
 	["tamu.missing"] = "Barang pesanan belum lengkap",
 	["tamu.done"] = "Pesanan selesai! +{n} Koin +{bunga} Bunga",
+	["blueprint.received"] = "Blueprint diterima: {name}",
 	["tamu.event_now"] = "Acara: {event}",
 	["event.agustusan"] = "Agustusan",
 	["event.agustusan.desc"] = "Lomba 17-an di plaza!",

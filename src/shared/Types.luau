@@ -17,6 +17,10 @@ export type FarmTile = {
 }
 
 -- x/z = min-corner grid cell on the plot, r = rotation 0..3 (×90°)
+-- Blueprint (GDD 8.7, R2.6): desain dekor tanpa uid. Id = Config/Decor.
+export type BlueprintItem = { id: string, x: number, z: number, r: number }
+export type Blueprint = { name: string, items: { BlueprintItem } }
+
 export type DecorEntry = {
 	uid: number,
 	id: string,
@@ -193,6 +197,10 @@ export type PlayerData = {
 		placed: { DecorEntry },
 		stock: { [string]: number },
 		nextUid: number,
+	},
+	blueprints: {
+		slots: { [number]: Blueprint }, -- slot 1..3 gratis, + extra (Bunga); nil = kosong
+		extra: number,
 	},
 	orders: {
 		day: string,
