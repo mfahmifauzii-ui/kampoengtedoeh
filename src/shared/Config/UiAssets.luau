@@ -90,6 +90,29 @@ return {
 	-- dimmed placeholder icon instead. Fill an id here and every row of that item swaps its picture, nothing else to touch.
 	THUMBS = {} :: { [string]: string },
 
+	-- GUI v2 kit (K-175, docs/dev/UIKit_v2_Plan.md): ForgeGUI, trimmed by tools/gui_v2_prepare.py into
+	-- assets/gui/v2/ready (slices from ready/slices.json). Empty id = UiKit draws the flat fallback.
+	-- sliceScale = on-screen border px / source inset px. Neutral pieces (ITEM_CELL, LIST_CARD stripe, STAT_BOX stripe)
+	-- are meant to be tinted by ImageColor3.
+	V2 = {
+		SHELL = { image = "", slice = Rect.new(130, 146, 894, 456), sliceScale = 0.22 } :: Skin, -- 1024 x 586, header band in the top row
+		DETAIL = { image = "", slice = Rect.new(111, 111, 640, 913), sliceScale = 0.16 } :: Skin, -- 751 x 1024
+		CTA_TERRA = { image = "", slice = Rect.new(66, 66, 958, 209), sliceScale = 0.18 } :: Skin, -- 1024 x 275, main action
+		CTA_GREEN = { image = "", slice = Rect.new(59, 59, 965, 236), sliceScale = 0.2 } :: Skin, -- 1024 x 295, claim / done
+		CTA_CREAM = { image = "", slice = Rect.new(74, 74, 950, 264), sliceScale = 0.16 } :: Skin, -- 1024 x 338, secondary
+		TAB = { image = "", slice = Rect.new(53, 53, 971, 223), sliceScale = 0.15 } :: Skin, -- 1024 x 276
+		TAB_ACTIVE = { image = "", slice = Rect.new(61, 61, 963, 253), sliceScale = 0.13 } :: Skin, -- 1024 x 314
+		NAV = { image = "", slice = Rect.new(72, 72, 952, 214), sliceScale = 0.17 } :: Skin, -- 1024 x 286, bottom nav plank
+		ITEM_CELL = { image = "", slice = Rect.new(55, 55, 904, 921), sliceScale = 0.18 } :: Skin, -- 959 x 976, border tinted by rarity
+		LIST_CARD = { image = "", slice = Rect.new(53, 53, 971, 241), sliceScale = 0.19 } :: Skin, -- 1024 x 294, left stripe tinted
+		STAT_BOX = { image = "", slice = Rect.new(179, 179, 845, 217), sliceScale = 0.09 } :: Skin, -- 1024 x 396, left stripe tinted
+		DAY_CARD = { image = "rbxassetid://114589093327231", slice = Rect.new(191, 191, 547, 833), sliceScale = 0.16 } :: Skin, -- 738 x 1024, header strip on top
+		CATEGORY_CARD = { image = "", slice = Rect.new(124, 124, 828, 159), sliceScale = 0.16 } :: Skin, -- 1024 x 283
+		PROGRESS_TRACK = { image = "", slice = Rect.new(54, 54, 970, 124), sliceScale = 0.11 } :: Skin, -- 1024 x 178, fill drawn in code
+		CLOSE = { image = "rbxassetid://114846649864769", aspect = 784 / 815 } :: Picture, -- terracotta X block, drawn Fit
+		KNOB = { image = "", aspect = 594 / 614 } :: Picture, -- slider knob, drawn Fit
+	},
+
 	ICONS = {
 		koin = "rbxassetid://101824585231368", -- gold coin (Koin)
 		bunga = "rbxassetid://90836865320846", -- frangipani (Bunga)

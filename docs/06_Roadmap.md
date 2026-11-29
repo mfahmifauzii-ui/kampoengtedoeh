@@ -11,6 +11,7 @@
 Sesi baru mulai dari sini. Update bagian ini setiap selesai tugas.
 
 **Terakhir selesai**
+- GUI v2 U2 SEBAGIAN (2026-11-29): 16 aset ForgeGUI prio A + B di `assets/gui/v2/ready` (slice di `slices.json`), lalu kredit habis, jadi prio C (ikon, hiasan) tidak ada. Blok `UiAssets.V2` ada; id terisi baru CLOSE dan DAY_CARD. **14 publikasi Roblox masih "publishing"**; id publikasinya ada di `docs/dev/UIKit_v2_Plan.md` §6. Langkah pertama sesi berikut: cek `publication_status`, isi id, lalu U3. Selene 0 error, 75 warning, rojo exit 0. Belum dipakai di kode UI.
 - GUI v2 U0 + U1 DONE (2026-11-29): owner setuju plan `docs/dev/UIKit_v2_Plan.md` (K-175). Referensi di `docs/references/gui_v2/`. Style ForgeGUI "KT Cozy Bamboo v2" + 3 sampel (shell, CTA terakota, sel item) di `assets/gui/v2/raw/`, disetujui owner. Berikutnya U2: generate sisa aset sampai kredit habis, upload, id ke `UiAssets`.
 - R7.2 DONE-CODE (2026-11-30): grup suara ui ditambah, slider volume Suara antarmuka di Pengaturan (`uiVol`). Selene 0 error, 75 warning, rojo exit 0. Belum dicek di Studio.
 - R3.8 DONE-CODE (2026-11-30): Lempar Gelang dengan bar, zona 60/30/10, server menghitung zona dari posisi berhenti (K-174). Selene 0 error, 75 warning, rojo exit 0. Belum dicek di Studio.
