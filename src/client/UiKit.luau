@@ -1518,11 +1518,11 @@ end
 -- and the right menu column, so it never covers either. Chips stack downwards. The anchor respects the device safe area
 -- because the HUD ScreenGui uses DeviceSafeInsets.
 -- HUD layout map (GUI fix batch): the ONE place for HUD margins and zones. Pixels. Zones that touch a screen edge are
--- computed from the viewport (UiKit.hudStripBottomGap). Other HUD code reads these names; it does not repeat the numbers.
+-- fixed (UiKit.hudStripBottomGap). Other HUD code reads these names; it does not repeat the numbers.
 --   top centre   : CurrencyBar (top), then the toast anchor (TOAST_GAP below the bar)
 --   left column  : quest tracker, 200 px wide, top-left in the red box over the Kebun sign (QuestController, owner 2026-11-25)
 --   right column : menu items, MENU_W wide, MENU_TOP from the top, MARGIN from the right edge
---   bottom centre: dock row (landscape); portrait: the dock is a column on the right (DOCK_PORTRAIT_TOP)
+--   bottom centre: dock row (landscape only, K-167)
 --   context strip: ABOVE the bottom dock with a gap of one dock button (DOCK_H), STRIP_H tall, centred: fishing status, bait chip
 UiKit.HUD = {
 	MARGIN = 12, -- from the screen edge (left tracker, right column)
@@ -1534,11 +1534,7 @@ UiKit.HUD = {
 	MENU_W = 50, -- right column item size
 	DOCK_H = 58, -- dock plate (bottom row / right column)
 	DOCK_BOTTOM = 10, -- dock margin from the bottom (landscape row)
-	DOCK_PORTRAIT_TOP = 184, -- dock column top (portrait)
 	STRIP_H = 54, -- context strip height (fishing status panel, bait chip)
-	-- K-125 (GUI 4.0): the ≡ tile grid under the toggle (MENU_TOP + MENU_W + 4). Portrait: 3 columns, two rows visible,
-	-- the third by scrolling (the dock starts at DOCK_PORTRAIT_TOP 184). Landscape: 5 x 2 at the top, left of the toggle.
-	MENU_PORTRAIT_TOP = 62,
 }
 
 -- K-116 (owner 2026-11-24): the ONE Aksi slot. Every Aksi-owning control (Pancing, Tarik, Bubu, Pukul, Kelola, Kolam, Masak /
@@ -1570,13 +1566,8 @@ function UiKit.placeAksi(button: GuiObject, slot: number?)
 	button.ZIndex = if index == 1 then 5 else 4
 end
 
--- The distance from the screen bottom to the bottom edge of the context strip. Landscape: above the dock row (one dock button
--- of gap). Portrait: the dock is a column on the right, so the strip sits at the bottom edge.
-function UiKit.hudStripBottomGap(view: Vector2): number
-	local portrait = view.X < view.Y * 1.1 -- the same rule as the dock (relayoutDock)
-	if portrait then
-		return UiKit.HUD.DOCK_BOTTOM
-	end
+-- The distance from the screen bottom to the bottom edge of the context strip: above the dock row (one dock button of gap).
+function UiKit.hudStripBottomGap(): number
 	return UiKit.HUD.DOCK_BOTTOM + UiKit.HUD.DOCK_H + UiKit.HUD.DOCK_H
 end
 
@@ -1588,8 +1579,7 @@ UiKit.TOAST_RIGHT = UiKit.HUD.MENU_W + UiKit.HUD.MARGIN + UiKit.HUD.GAP -- left 
 
 -- B-2: ONE toast component for every feature (level up, unlock, reward, quest, errors, collection, fishing).
 -- Anchor: exactly centred on the screen (X scale 0.5), below the currency bar (read from the bar, not hard-coded), and never
--- wider than the room between the quest tracker and the right menu column. When that room is narrower than the tracker
--- (narrow portrait), the stack drops under the quest tracker instead, with the tracker's width.
+-- wider than the room between the quest tracker and the right menu column.
 -- Chips stack downwards, newest at the bottom, at most TOAST_MAX_VISIBLE on screen (HudController queues the rest). Each chip
 -- fades in and out (CanvasGroup GroupTransparency, TOAST_FADE).
 UiKit.TOAST_FADE = 0.25 -- seconds: fade in and out of one chip (UI motion, Lampiran D #48)
@@ -1603,15 +1593,10 @@ UiKit.TOAST_MIN_H = 40 -- px: the smallest chip (one line)
 local toastOrder = 0
 
 -- The toast width for a viewport: centred, at most TOAST_WIDTH_SHARE of the screen, and no wider than the room between the
--- quest tracker and the menu column. Too narrow for that room (narrow portrait): the tracker's width (the stack drops below
--- the tracker, see toastStack). Used by the anchor and by the chip's text measure, so both agree.
+-- quest tracker and the menu column. Used by the anchor and by the chip's text measure, so both agree.
 function UiKit.toastWidth(viewWidth: number): number
 	local half = viewWidth / 2 - math.max(UiKit.TOAST_LEFT, UiKit.TOAST_RIGHT)
-	local room = math.min(viewWidth * UiKit.TOAST_WIDTH_SHARE, 2 * half)
-	if room < UiKit.HUD.TRACKER_W then
-		return UiKit.HUD.TRACKER_W
-	end
-	return room
+	return math.min(viewWidth * UiKit.TOAST_WIDTH_SHARE, 2 * half)
 end
 
 function UiKit.toastStack(screenGui: ScreenGui): Frame
@@ -1655,20 +1640,8 @@ function UiKit.toastStack(screenGui: ScreenGui): Frame
 		end
 		-- Room between the tracker's right edge (TOAST_LEFT) and the menu column (TOAST_RIGHT), centred on the screen.
 		local width = UiKit.toastWidth(view.X)
-		if width <= UiKit.HUD.TRACKER_W then
-			-- Narrow portrait: under the quest tracker, in its column.
-			local guiParent = screenGui.Parent
-			local questUi = if guiParent then guiParent:FindFirstChild("QuestUI") else nil
-			local tracker = if questUi then questUi:FindFirstChild("Tracker") else nil
-			if tracker and tracker:IsA("GuiObject") and tracker.Visible then
-				top = math.max(top, tracker.AbsolutePosition.Y + tracker.AbsoluteSize.Y + UiKit.TOAST_GAP) -- never above the bar / bubble floor
-			end
-			stack.Position = UDim2.fromOffset(UiKit.HUD.MARGIN + UiKit.HUD.TRACKER_W / 2, top)
-			stack.Size = UDim2.fromOffset(UiKit.HUD.TRACKER_W, 0)
-		else
-			stack.Position = UDim2.new(0.5, 0, 0, top)
-			stack.Size = UDim2.fromOffset(width, 0)
-		end
+		stack.Position = UDim2.new(0.5, 0, 0, top)
+		stack.Size = UDim2.fromOffset(width, 0)
 	end)
 	stack.Destroying:Connect(function()
 		connection:Disconnect()
@@ -1839,21 +1812,12 @@ local function isCompact(): boolean
 	return UserInputService.TouchEnabled or Players.LocalPlayer:GetAttribute("CompactHud") == true
 end
 
--- Phone portrait (narrow): the dock is a column on the right edge. Landscape / tablet: a row at the bottom center.
+-- The game is landscape only (K-167): the dock is a row at the bottom centre.
 local function relayoutDock(bar: Frame, layout: UIListLayout)
-	local camera = Workspace.CurrentCamera
-	local size = if camera then camera.ViewportSize else Vector2.new(800, 400)
-	if size.X < size.Y * 1.1 then
-		bar.AnchorPoint = Vector2.new(1, 0)
-		bar.Position = UDim2.new(1, -UiKit.HUD.GAP, 0, UiKit.HUD.DOCK_PORTRAIT_TOP)
-		layout.FillDirection = Enum.FillDirection.Vertical
-		layout.HorizontalAlignment = Enum.HorizontalAlignment.Right
-	else
-		bar.AnchorPoint = Vector2.new(0.5, 1)
-		bar.Position = UDim2.new(0.5, 0, 1, -UiKit.HUD.DOCK_BOTTOM)
-		layout.FillDirection = Enum.FillDirection.Horizontal
-		layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
-	end
+	bar.AnchorPoint = Vector2.new(0.5, 1)
+	bar.Position = UDim2.new(0.5, 0, 1, -UiKit.HUD.DOCK_BOTTOM)
+	layout.FillDirection = Enum.FillDirection.Horizontal
+	layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
 end
 
 local function dockOf(hud: Instance): Frame
@@ -2046,16 +2010,14 @@ local function menuItemsOf(hud: Instance): Frame
 	attachTip(hud, toggle, false)
 
 	-- K-125 (GUI 4.0): the nine tiles are a grid (not a column) so they fit the screen. The grid is a sibling of the toggle,
-	-- placed by placeItems below: landscape 5 x 2 at the top, left of the toggle; portrait 3 x 3 under the toggle, clear of
-	-- the tracker and the dock. A UIScale keeps the 50 px tile (MENU_SIZE) and shrinks the whole grid to 40 / 36 px tiles.
-	-- A scrolling grid: landscape 5 x 2 (fully visible), portrait 3 x 2 visible with the 3rd row by scrolling (the portrait
-	-- space above the dock fits two rows). Tiles stay MENU_SIZE (50 HUD px = 37.5 px on screen with the HUD scale 0.75).
+	-- placed by placeItems below: 5 x 2 at the top, left of the toggle (landscape only, K-167). A UIScale keeps the 50 px tile
+	-- (MENU_SIZE) and shrinks the whole grid to 40 / 36 px tiles. Tiles stay MENU_SIZE (50 HUD px = 37.5 px on screen with the HUD scale 0.75).
 	local items = Instance.new("ScrollingFrame")
 	items.Name = "Items"
 	items.BackgroundTransparency = 1
 	items.BorderSizePixel = 0
 	items.AnchorPoint = Vector2.new(1, 0)
-	items.ScrollBarThickness = 0 -- owner 2026-11-24: no scrollbar on the ≡ grid (still swipes in portrait)
+	items.ScrollBarThickness = 0 -- owner 2026-11-24: no scrollbar on the ≡ grid
 	items.ScrollingDirection = Enum.ScrollingDirection.Y
 	items.AutomaticCanvasSize = Enum.AutomaticSize.Y
 	items.CanvasSize = UDim2.new()
@@ -2069,19 +2031,10 @@ local function menuItemsOf(hud: Instance): Frame
 	itemsLayout.Parent = items
 
 	local function placeItems()
-		local camera = Workspace.CurrentCamera
-		local view = if camera then camera.ViewportSize else Vector2.new(844, 390)
-		local perRow = 5
-		local width = 5 * MENU_SIZE + 4 * UiKit.HUD.GAP
-		if view.X < view.Y * 1.1 then -- portrait: under the toggle, right edge, above the dock (DOCK_PORTRAIT_TOP)
-			perRow = 3
-			width = 3 * MENU_SIZE + 2 * UiKit.HUD.GAP
-			items.Position = UDim2.new(1, -UiKit.HUD.GAP, 0, UiKit.HUD.MENU_PORTRAIT_TOP)
-		else -- landscape: top, left of the toggle, clear of the Aksi slot (84 px, 200 px from the bottom)
-			items.Position = UDim2.new(1, -(UiKit.HUD.GAP + MENU_SIZE + UiKit.HUD.GAP), 0, UiKit.HUD.MENU_TOP)
-		end
-		itemsLayout.FillDirectionMaxCells = perRow
-		items.Size = UDim2.fromOffset(width, 2 * MENU_SIZE + UiKit.HUD.GAP)
+		-- Landscape only (K-167): top, left of the toggle, clear of the Aksi slot (84 px, 200 px from the bottom)
+		items.Position = UDim2.new(1, -(UiKit.HUD.GAP + MENU_SIZE + UiKit.HUD.GAP), 0, UiKit.HUD.MENU_TOP)
+		itemsLayout.FillDirectionMaxCells = 5
+		items.Size = UDim2.fromOffset(5 * MENU_SIZE + 4 * UiKit.HUD.GAP, 2 * MENU_SIZE + UiKit.HUD.GAP)
 	end
 	onViewportChanged(placeItems)
 

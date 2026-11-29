@@ -41,7 +41,7 @@
 
 ## 2. Yang Dipertahankan
 
-Palet bambu + parchment + daun · font **FredokaOne** (satu-satunya) · skin ForgeGUI 9-slice dengan fallback flat · `UiKit.autoScale` + `DeviceSafeInsets` · dock bawah tengah 58 px (pindah ke kanan saat portrait) · tap backdrop untuk menutup · panel slide dari bawah · `T1Dialog` · `UiKit.confirm` (Batal kiri merah, Setuju kanan hijau) · `priceChip` merah saat Koin kurang · `UiKit.tabs` / `grid` / `cell` / `tradeRow` / `productCard` · panel reel mancing 260×108 · tombol Mancing bulat 84 px · banner Dimulai / Selesai (bar hitam, judul emas).
+Palet bambu + parchment + daun · font **FredokaOne** (satu-satunya) · skin ForgeGUI 9-slice dengan fallback flat · `UiKit.autoScale` + `DeviceSafeInsets` · dock bawah tengah 58 px · tap backdrop untuk menutup · panel slide dari bawah · `T1Dialog` · `UiKit.confirm` (Batal kiri merah, Setuju kanan hijau) · `priceChip` merah saat Koin kurang · `UiKit.tabs` / `grid` / `cell` / `tradeRow` / `productCard` · panel reel mancing 260×108 · tombol Mancing bulat 84 px · banner Dimulai / Selesai (bar hitam, judul emas).
 
 ---
 
@@ -110,7 +110,7 @@ Tombol HUD lain tetap: dock 58, Tombol Aksi 84. Jarak antar target ≥ 6 px. (Ge
 
 | Zona | Isi | Catatan |
 |------|-----|---------|
-| Bawah tengah (dock) | **5 tombol**: Garap, Hias, Kolam, Tas, Quest (GUI 0) | Maks 5. Landscape: baris. Portrait: kolom kanan (`DOCK_PORTRAIT_TOP` 184) |
+| Bawah tengah (dock) | **5 tombol**: Garap, Hias, Kolam, Tas, Quest (GUI 0) | Maks 5. Landscape: baris (satu-satunya layout, K-167) |
 | Kanan bawah (slot Aksi) | **hingga 3 tombol Aksi** (slot 1 84 px, slot 2 dan 3 64 px, K-159) | Tiga objek terdekat yang tampil (4.7) |
 | Kanan atas | **1 tombol ≡** + **8 ubin** dalam satu kisi: Papan Hari Ini, Skill, Hadiah, Acara, Toko, Atur, Warga, Buku (Kolam pindah ke dock, GUI 0) | Kisi, bukan kolom (K-125). Tanpa bilah gulir (owner 2026-11-24), tetap bisa digeser. Titik merah di ≡ dan di ubin bila ada yang baru |
 | Kiri (info pasif) | Kartu pemain, tracker quest, umpan XP (4.11), chip buff | Tidak ada tombol di sini |
@@ -199,7 +199,7 @@ Cek tumpang tindih (dihitung dari angka di kode):
 | Bar Roblox, mata uang, toast | Di atas: tidak tumpang tindih | Di atas: tidak tumpang tindih |
 | Bait chip dan status memancing | Di atas dock (landscape) dan di tepi bawah (portrait), tengah: tidak tumpang tindih | Sama: di tengah, tidak di kanan |
 
-### 4.1 Portrait (390×844)
+### 4.1 Portrait (390×844) — DIHAPUS (K-167), tidak didukung
 
 Dock pindah ke kolom kanan. Toast turun di bawah tracker, lebar 200 px. Kolom menu dilipat default.
 

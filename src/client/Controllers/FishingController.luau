@@ -28,15 +28,9 @@ local State = require(script.Parent.Parent.State)
 local AksiSlot = require(script.Parent.Parent.AksiSlot)
 local TweenService = game:GetService("TweenService")
 
--- The viewport (the HUD map in UiKit computes the context strip from it).
-local function currentViewport(): Vector2
-	local camera = workspace.CurrentCamera
-	return if camera then camera.ViewportSize else Vector2.new(800, 400)
-end
-
 -- The context strip (HUD map): one place for the fishing status panel and the bait chip, centred, above the bottom dock.
 local function stripPosition(): UDim2
-	return UDim2.new(0.5, 0, 1, -UiKit.hudStripBottomGap(currentViewport()))
+	return UDim2.new(0.5, 0, 1, -UiKit.hudStripBottomGap())
 end
 local FeatureClient = require(script.Parent.Parent.FeatureClient)
 
