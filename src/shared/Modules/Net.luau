@@ -60,7 +60,7 @@ local DEFINITIONS: { [string]: RemoteKind } = {
 	OrderDeliver = "Event", -- C->S (orderUid: number)
 	OrderReroll = "Event", -- C->S (orderUid: number) daily orders only
 
-	SettingsSet = "Event", -- C->S (key: "music"|"ambient"|"sfx", value: boolean) or (key: "musicVol"|"sfxVol", value: 0..1) or (key: "quality", value: 1..3)
+	SettingsSet = "Event", -- C->S (key: "music"|"ambient"|"sfx", value: boolean) or (key: "musicVol"|"sfxVol"|"ambientVol", value: 0..1), boolean keys assist|lowFx|haptic or (key: "quality", value: 1..3)
 
 	StoreBuy = "Event", -- C->S (kind: "pass"|"product", key: string) server re-checks, then prompts
 

@@ -461,7 +461,7 @@ K-73: baris Bantu tidak tampil selama `Config/Features.BANTU_ENABLED = false`. K
 | Toko NPC | Sheet List + tradeRow | Panel ukuran standar + gulir (K-38). Foto NPC di ribbon. Bahan yang kurang ditampilkan. |
 | Toko Robux | productCard + tab samping | Tab sisi 32 px, aktif = hijau + teks krem. |
 | Warga (Sosial) | Sheet List | Baris pemain + headshot; Gestur = 4 tombol ikon bulat di atas list; Visit & Like. |
-| Atur | Sheet List + switch | Tambah: Efek rendah, Kurangi gerak, volume Musik/SFX/Ambience/UI, Haptic, Notifikasi Gerobak, Bahasa. |
+| Atur | Sheet List + switch | Tambah: Efek rendah, Kurangi gerak, volume Musik/SFX/Ambience/UI, Haptic, Notifikasi Gerobak, Bahasa. Sudah (R2.11, K-168…K-170): Mode Bantu, Efek rendah, Getar gamepad di Atur; slider Suara alam di Pengaturan. Belum: volume UI (belum ada grup suara UI), Bahasa. |
 | Hias | Mode bangun | Tetap. |
 | Mancing | Panel reel | Tetap (disetujui). |
 

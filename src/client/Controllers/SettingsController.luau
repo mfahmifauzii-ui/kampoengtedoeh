@@ -97,7 +97,15 @@ local function render()
 			Net.Send("SettingsSet", "reduceMotion", value)
 		end)
 	end
-	local guide = card(#KEYS + 3, Locale.t("settings.guide"), UiKit.CAT.tool)
+	-- K-168..K-170: Mode Bantu (kotak lebih lebar, ikan lebih lambat), Efek rendah (hujan tanpa partikel), Getar gamepad.
+	for order, toggle in { { key = "assist", on = false }, { key = "lowFx", on = false }, { key = "haptic", on = true } } do
+		local cell = card(#KEYS + 2 + order, Locale.t(`settings.{toggle.key}`), UiKit.CAT.tool)
+		local current = settings[toggle.key]
+		UiKit.switch(cell, if current == nil then toggle.on else current == true, function(value)
+			Net.Send("SettingsSet", toggle.key, value)
+		end)
+	end
+	local guide = card(#KEYS + 6, Locale.t("settings.guide"), UiKit.CAT.tool)
 	local open = UiKit.button(guide, "Open", Locale.t("settings.guide_open"), UiKit.BUTTON)
 	open.AnchorPoint = Vector2.new(1, 0.5)
 	open.Position = UDim2.new(1, -8, 0.5, 0)
@@ -110,7 +118,7 @@ local function render()
 
 	-- Shrink the panel to its content (AutomaticSize behaviour for Atur only): 2 columns of cards, 58 px per row. The frame
 	-- keeps the title ribbon above and a small margin below; it never grows past the screen (UISizeConstraint in UiKit).
-	local rows = #KEYS + 3 -- 3 toggles + gerobak + kurangi gerak + panduan
+	local rows = #KEYS + 6 -- 3 toggles + gerobak + kurangi gerak + assist + lowFx + haptic + panduan
 	local body = rows * 58
 	panel.list.Size = UDim2.new(1, -52, 0, body)
 	panel.list.ScrollBarThickness = 0 -- the content fits: no scrollbar

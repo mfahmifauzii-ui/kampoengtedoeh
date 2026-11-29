@@ -41,6 +41,29 @@ local ZONE_SPEED = 0.9 -- bar widths per second, moving RIGHT (holding): owner s
 local ZONE_SPEED_LEFT = 0.55 -- moving LEFT (released): slower, owner 2026-11-22
 local FILL_GAIN = 0.28 -- progress per second inside the box (was 0.15): the catch fills faster
 local FILL_DRAIN = 0.06 -- progress lost per second outside the box (was 0.10): a short miss is forgiven
+local ASSIST_FISH_SPEED = 0.85 -- Mode Bantu (K-168): ikan 15% lebih lambat; kotak +10% dihitung server
+
+local function assistOn(): boolean
+	local snap = State.current :: any
+	return snap ~= nil and snap.settings ~= nil and snap.settings.assist == true
+end
+
+-- Getar gamepad saat tarik berhasil (K-170). Roblox tidak punya getar untuk layar sentuh.
+local function rumble()
+	local snap = State.current :: any
+	if not (snap and snap.settings and snap.settings.haptic ~= false) then
+		return
+	end
+	pcall(function()
+		local haptic = game:GetService("HapticService")
+		if haptic:IsMotorSupported(Enum.UserInputType.Gamepad1, Enum.VibrationMotor.Small) then
+			haptic:SetMotor(Enum.UserInputType.Gamepad1, Enum.VibrationMotor.Small, 0.6)
+			task.delay(0.25, function()
+				haptic:SetMotor(Enum.UserInputType.Gamepad1, Enum.VibrationMotor.Small, 0)
+			end)
+		end
+	end)
+end
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui") :: PlayerGui
@@ -337,6 +360,8 @@ local function runReel()
 	local elapsed, inZone, zoneX = 0, 0, 0.35
 	local progress = 0.3
 	local phase = math.random() * math.pi * 2
+	local fishT = 0 -- waktu gerak ikan; Mode Bantu memperlambatnya lewat fishSpeed
+	local fishSpeed = if assistOn() then ASSIST_FISH_SPEED else 1
 
 	local connection: RBXScriptConnection? = nil
 	local function finish(score: number)
@@ -347,6 +372,9 @@ local function runReel()
 		reeling = false
 		if tarikButton then
 			tarikButton.Visible = false
+		end
+		if score > 0 then
+			rumble()
 		end
 		Net.Send("FishReel", score)
 	end
@@ -364,7 +392,8 @@ local function runReel()
 			return
 		end
 		elapsed += dt
-		local fishX = 0.5 + 0.35 * math.sin(elapsed * 1.6 + phase) + 0.08 * math.sin(elapsed * 4.1)
+		fishT += dt * fishSpeed
+		local fishX = 0.5 + 0.35 * math.sin(fishT * 1.6 + phase) + 0.08 * math.sin(fishT * 4.1)
 		zoneX = math.clamp(zoneX + (if holding then ZONE_SPEED else -ZONE_SPEED_LEFT) * dt, 0, 1 - zoneW)
 		local inside = fishX >= zoneX and fishX <= zoneX + zoneW
 		if inside then

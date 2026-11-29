@@ -633,6 +633,9 @@ return {
 	["tut.stuck_suffix"] = " Ikuti cincin dan panah.",
 	["settings.guide"] = "Panduan",
 	["settings.reduceMotion"] = "Kurangi gerak", -- K-121: tanpa geser / naik / kedip (XP dan animasi UI)
+	["settings.assist"] = "Mode Bantu", -- K-168: kotak tarik +10%, ikan 15% lebih lambat, hadiah sama
+	["settings.lowFx"] = "Efek rendah", -- K-169: hujan tanpa partikel
+	["settings.haptic"] = "Getar (gamepad)", -- K-170: getar saat ikan tertangkap
 	["settings.guide_open"] = "Buka",
 	["ui.guide"] = "Panduan",
 	["tut.replay"] = "Ulang",
@@ -891,6 +894,7 @@ return {
 	["menu.settings_title"] = "Pengaturan",
 	["menu.music"] = "Musik",
 	["menu.sfx"] = "SFX",
+	["menu.ambient"] = "Suara alam",
 	["menu.quality"] = "Kualitas Gambar",
 	["menu.quality.1"] = "Rendah",
 	["menu.quality.2"] = "Sedang",

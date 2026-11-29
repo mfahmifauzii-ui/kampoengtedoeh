@@ -11,6 +11,7 @@
 Sesi baru mulai dari sini. Update bagian ini setiap selesai tugas.
 
 **Terakhir selesai**
+- R2.11 DONE-CODE (2026-11-30): Mode Bantu (kotak +10% server, ikan -15% klien), Efek rendah (hujan tanpa partikel), Getar gamepad saat tarik berhasil, slider Suara alam. Keputusan K-168…K-170. Selene 0 error, 75 warning, rojo exit 0. Belum dicek di Studio. Belum: volume UI, getar HP.
 - R10.6 DONE-CODE (2026-11-30): nama Blueprint difilter `TextService:FilterStringAsync` di `BlueprintService.cleanName` (untuk siaran ke pemain lain). Gagal = `Blueprint <slot>`. Selene 0 error, 75 warning, rojo exit 0. Belum dicek di Studio.
 - R0.3 dan R0.4 DONE (2026-11-28). R0.3: grep `⚠ K-` di `docs/` hanya menemukan teks tugas ini sendiri. R0.4: laporan `_arsip/reports/R0.4_config_audit.md` semua item ✔ atau sudah jadi K-nn (K-43, K-44, K-48, K-52). Tidak ada perubahan kode.
 - R0.5 sebagian (2026-11-28): selene 0 error, 75 warning; rojo build exit 0. Play di Studio (Edit → Play → Stop) sampai Output, tanpa tap GUI: server dan data jalan. Ada 6× `ContentId rbxassetid://203785492 failed: Asset type does not match`. Key `npc.bang_jali` sudah ditambahkan (quest giver). Id 203785492 tidak ada di repo, Workspace, ReplicatedStorage, atau script (Edit dan Server); sumbernya belum ketemu. Lalu Play kedua: skenario `mancing`, `lv6_dapur`, `hujan_deres` lewat `Net.Send("DevCmd", ...)` dari Client. `!state` sesuai (lv 5/6, koin naik 2.000, bahan masuk, cuaca deres). Output tidak punya error selain known error. Lalu tap GUI dicoba: 844×390 landscape lewat simulator, PLAY lalu Tas terbuka (8 tab sesuai R1.7). Temuan: nama "Wader Cakul..." terpotong di kartu Tas. Portrait 390×844 belum bisa, viewport tetap landscape. R0.5 tetap TODO.
@@ -34,7 +35,7 @@ Sesi baru mulai dari sini. Update bagian ini setiap selesai tugas.
 - Kait uji Studio `TestHookService` / `TestHookController` (K-127), hanya di Studio.
 
 **Berikutnya (urut)**
-1. Kode, tanpa Studio: R2.11 Settings, R2.7 sisa (pilih 8 ikan, % Album), RP1.D2, RP1.E2, RP2.G. R5.8c dan R5.8d sudah dibangun, tinggal cek 844×390 dan 390×844 (lihat baris R5.8d).
+1. Kode, tanpa Studio: R2.7 sisa (pilih 8 ikan, % Album), RP1.D2, RP1.E2, RP2.G. R5.8c dan R5.8d sudah dibangun, tinggal cek 844×390 dan 390×844 (lihat baris R5.8d).
 2. Cek Studio (butuh sesi Studio): R0.5, cek DONE-CODE (lihat `dev/QA_Claude_Code.md`), RP2.V, R5.1. Sebelum itu, device simulator harus stabil dulu.
 3. Fase 3 GUI (R3.1 dulu, karena R3.2–R3.6 bergantung padanya). Ini GUI yang dikunci owner, jadi butuh verifikasi Studio di tiap langkah.
 4. Butuh aset atau naskah owner: Fase 4 (R4.x), R5.2–R5.5, Fase 6 (VFX), Fase 7 (audio), Fase 8 (naskah, Surat #2–#30). Claude tidak bisa menyelesaikan ini sendiri.
@@ -129,7 +130,7 @@ Sesi baru mulai dari sini. Update bagian ini setiap selesai tugas.
 | R2.8 | Buff Saung (+5% XP 10 menit) dan cek 5 Bundel (GDD 14.6). Duduk = ProximityPrompt 5 dtk (K-160). Kolam Kakek lewat M3, bukan Bundel | | DONE-CODE |
 | R2.9 | Event selesai → Peti, Pesanan Tamu per event (K-19). Peti 1× per event per tahun lewat `data.rewards.titlePeti["event:<id>:<tahun>"]` | | DONE-CODE |
 | R2.10 | Analytics lewat `AnalyticsService` (GDD 25). Sudah: Plant, Water, Harvest, Cast, Bite, Fish, Cook, Collect, Feed, WarungSale, Quest, Album, Playtime (`AnalyticsHooks.Event`, dilewati di Studio). Belum: Login, Surat, Bantu, KerjaBakti, GerobakKaget, PasarMalam, FeatureOpen, quest Agenda | ★ | DONE-CODE |
-| R2.11 | Settings lengkap: Mode Bantu, Efek rendah, Kurangi gerak, volume, Haptic, Notif Gerobak (GDD 2.3) | ★ | TODO |
+| R2.11 | Settings lengkap: Mode Bantu, Efek rendah, Kurangi gerak, volume, Haptic, Notif Gerobak (GDD 2.3). Sudah (K-168…K-170): Mode Bantu, Efek rendah, Getar gamepad (Atur), slider Suara alam (Pengaturan). Kurangi gerak dan Notif Gerobak sudah ada. Belum: volume UI (grup suara UI belum ada), getar HP (tidak ada API Roblox), cek Studio | ★ | DONE-CODE |
 | R2.12 | Tabel Bunga dan sumber Peti sesuai K-31 (K-161). Bundel 10 Bunga, M9 tanpa 5 Bunga | | DONE-CODE |
 | R2.G1 | Tombol Warga hanya tampil saat 2+ pemain selama Bantu mati (K-75) | | DONE-CODE |
 | R2.G2 | Tetangga Baik disembunyikan selama Bantu mati (K-76) | | DONE-CODE |

@@ -191,7 +191,8 @@ end
 local function rainTarget(): number
 	local snapshot = State.current :: any
 	local quality = snapshot and snapshot.settings and snapshot.settings.quality
-	if quality == 1 or Workspace:GetAttribute("Raining") ~= true or covered then
+	-- Efek rendah (K-169): hujan tanpa partikel, sama seperti kualitas Rendah.
+	if quality == 1 or (snapshot and snapshot.settings and snapshot.settings.lowFx == true) or Workspace:GetAttribute("Raining") ~= true or covered then
 		return 0
 	end
 	local kind = Workspace:GetAttribute("Weather")

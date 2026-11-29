@@ -472,6 +472,9 @@ local function zoneWidthFor(data: Types.PlayerData): number
 	if Buffs.active(data.buff, "pancing", os.time()) then
 		width *= Dapur.BUFF_PANCING_BOX
 	end
+	if data.settings.assist == true then -- Mode Bantu (K-168): kotak +10%
+		width *= 1.1
+	end
 	return width * (1 + 0.02 * (data.skill.joran_kuat or 0))
 end
 
