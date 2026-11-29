@@ -103,6 +103,9 @@ local function render()
 			})
 		end
 	end
+	if order == 0 then
+		UiKit.sectionTitle(list, 1, Locale.t("store.hint_unavailable")) -- an empty tab says so
+	end
 end
 
 function StoreController.Render()
