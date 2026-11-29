@@ -897,6 +897,7 @@ return {
 	["menu.music"] = "Musik",
 	["menu.sfx"] = "SFX",
 	["menu.ambient"] = "Suara alam",
+	["menu.ui"] = "Suara antarmuka", -- R7.2
 	["menu.quality"] = "Kualitas Gambar",
 	["menu.quality.1"] = "Rendah",
 	["menu.quality.2"] = "Sedang",

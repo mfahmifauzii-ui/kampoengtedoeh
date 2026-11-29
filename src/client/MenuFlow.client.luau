@@ -528,6 +528,7 @@ local function renderSettings()
 			{ key = "music", vol = "musicVol", text = Locale.t("menu.music"), group = "music" },
 			{ key = "sfx", vol = "sfxVol", text = Locale.t("menu.sfx"), group = "sfx" },
 			{ key = "ambient", vol = "ambientVol", text = Locale.t("menu.ambient"), group = "ambient" },
+			{ key = "ui", vol = "uiVol", text = Locale.t("menu.ui"), group = "ui" },
 		}
 	do
 		local card = rowCard(order, def.text, 58)
@@ -626,7 +627,7 @@ local function renderSettings()
 		end)
 	end
 
-	local body = 58 * 3 + 94 + 5 * 2
+	local body = 58 * 4 + 94 + 5 * 2
 	panelFrame.Size = UDim2.new(0.88, 0, 0, 40 + body + 36) -- room under the last card for the frame's rattan corners
 	panel.list.Size = UDim2.new(1, -52, 0, body)
 	panel.list.ScrollBarThickness = 0

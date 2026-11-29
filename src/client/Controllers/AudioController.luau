@@ -181,6 +181,7 @@ function AudioController.Init()
 	local music = makeGroup("music")
 	local ambient = makeGroup("ambient")
 	local sfx = makeGroup("sfx")
+	makeGroup("ui") -- R7.2: grup antarmuka, belum ada suara UI yang memakainya (R7.1)
 
 	for _, soundId in Audio.AMBIENT do
 		if soundId and not ambientSounds[soundId] then

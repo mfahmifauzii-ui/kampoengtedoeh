@@ -8,7 +8,7 @@ local DataService = require(script.Parent.DataService)
 local InventoryService = require(script.Parent.InventoryService)
 
 local SWITCH_KEYS = { music = true, ambient = true, sfx = true, gerobak = true, reduceMotion = true, assist = true, lowFx = true, haptic = true } -- booleans (gerobak: toast restock P2-6; reduceMotion: Kurangi gerak, K-121; assist K-168, lowFx K-169, haptic K-170)
-local VOLUME_KEYS = { musicVol = true, sfxVol = true, ambientVol = true } -- 0..1
+local VOLUME_KEYS = { musicVol = true, sfxVol = true, ambientVol = true, uiVol = true } -- 0..1
 local QUALITY_KEY = "quality" -- 1, 2 or 3
 
 local SettingsService = {}

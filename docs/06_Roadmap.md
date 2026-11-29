@@ -11,6 +11,7 @@
 Sesi baru mulai dari sini. Update bagian ini setiap selesai tugas.
 
 **Terakhir selesai**
+- R7.2 DONE-CODE (2026-11-30): grup suara ui ditambah, slider volume Suara antarmuka di Pengaturan (`uiVol`). Selene 0 error, 75 warning, rojo exit 0. Belum dicek di Studio.
 - R3.8 DONE-CODE (2026-11-30): Lempar Gelang dengan bar, zona 60/30/10, server menghitung zona dari posisi berhenti (K-174). Selene 0 error, 75 warning, rojo exit 0. Belum dicek di Studio.
 - RP2.G DONE-CODE (2026-11-30): Gembor Emas sebagai kosmetik dari side_prima, baris di tab Alat (K-173). Selene 0 error, 75 warning, rojo exit 0. Belum dicek di Studio.
 - RP1.E2 DONE-CODE (2026-11-30): bubble Pak Kumis (saat dia pedagang malam) punya Jual 1 / Jual Semua (K-172). Selene 0 error, 75 warning, rojo exit 0. Belum dicek di Studio. Lapak fisik menunggu R4.10.
@@ -214,7 +215,7 @@ Sesi baru mulai dari sini. Update bagian ini setiap selesai tugas.
 | ID | Tugas | ★ | Status |
 |----|-------|---|--------|
 | R7.1 | Contoh suara: 5 SFX UI + 1 musik menu | ★ | TODO |
-| R7.2 | `SoundService` 4 grup, volume Settings, `Config/Audio` | ★ | TODO |
+| R7.2 | `SoundService` 4 grup, volume Settings, `Config/Audio`. Sudah: 4 grup (music, ambient, sfx, ui), slider volume untuk masing-masing di Pengaturan (`uiVol` baru). Belum: suara UI yang memakai grup ui (R7.1) | ★ | DONE-CODE |
 | R7.3 | SFX aksi: panen, siram, gigitan lewat `Shared/Sfx` dan `Config/SoundBank`. Sisa SFX UI dan Critical | ★ | DONE-CODE |
 | R7.4 | Ambience 4 fase, sungai, hutan, suara cuaca | ★ | TODO |
 | R7.5 | Musik: menu + 2 lagu fase (★), lalu sisanya | ★ | TODO |
