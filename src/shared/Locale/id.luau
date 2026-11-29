@@ -794,6 +794,7 @@ return {
 	["ui.reroll"] = "Ganti",
 	["ui.done_check"] = "Selesai ✓",
 	["order.daily"] = "Pesanan Hari Ini",
+	["order.pending"] = "Belum lengkap",
 	["order.weekly"] = "Pesanan Mingguan",
 	["order.reward"] = "+{koin} Koin · +{xp} XP",
 	["order.reward_weekly"] = "+{koin} Koin · +{xp} XP · {decor}",

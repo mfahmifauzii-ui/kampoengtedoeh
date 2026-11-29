@@ -107,7 +107,7 @@ return {
 		CTA_CREAM = { image = "rbxassetid://112413573017641", slice = Rect.new(100, 100, 924, 238), sliceScale = 0.16, tint = PAPER_TINT } :: Skin, -- 1024 x 338, secondary
 		TAB = { image = "rbxassetid://135750312078977", slice = Rect.new(95, 95, 929, 181), sliceScale = 0.14, tint = PAPER_TINT } :: Skin, -- 1024 x 276
 		TAB_ACTIVE = { image = "rbxassetid://122202778420425", slice = Rect.new(100, 100, 924, 214), sliceScale = 0.13 } :: Skin, -- 1024 x 314
-		NAV = { image = "rbxassetid://77566758733189", slice = Rect.new(72, 72, 952, 214), sliceScale = 0.17 } :: Skin, -- 1024 x 286, bottom nav plank
+		NAV = { image = "rbxassetid://77566758733189", slice = Rect.new(72, 72, 952, 214), sliceScale = 0.17, tint = Color3.fromRGB(176, 142, 100) } :: Skin, -- 1024 x 286, bottom nav plank
 		ITEM_CELL = { image = "rbxassetid://113932115793133", slice = Rect.new(130, 130, 829, 846), sliceScale = 0.09, tint = PAPER_TINT } :: Skin, -- 959 x 976, border tinted by rarity
 		LIST_CARD = { image = "rbxassetid://138167147600294", slice = Rect.new(100, 53, 971, 241), sliceScale = 0.19, tint = PAPER_TINT } :: Skin, -- 1024 x 294, left stripe tinted
 		STAT_BOX = { image = "rbxassetid://90420981232815", slice = Rect.new(179, 179, 845, 217), sliceScale = 0.09, tint = PAPER_TINT } :: Skin, -- 1024 x 396, left stripe tinted

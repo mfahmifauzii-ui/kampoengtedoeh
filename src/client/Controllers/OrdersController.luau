@@ -49,58 +49,95 @@ local function requestText(order: any, items: { [string]: number }): string
 	return table.concat(parts, ", ")
 end
 
-local function addOrderRow(list: ScrollingFrame, order: any, items: { [string]: number }, order_: number, _weekly: boolean, showReroll: boolean)
-	local name = Locale.t(`npc.{order.npc}`)
+-- The Pesanan tab uses the Quest Log's list / detail split: a short card per order, the full request and the actions in the detail.
+local function detailOf(order: any, items: { [string]: number }, weekly: boolean, showReroll: boolean): UiKit.DetailDef
+	local lines = {}
+	for _, request in order.items do
+		table.insert(lines, `{itemName(request.item)}  {math.min(haveCount(items, request.item), request.count)}/{request.count}`)
+	end
 	-- Weekly: Koin + XP saja, tanpa Bunga, tanpa dekor (Bab 14.7).
-	local reward = Locale.t("order.reward", { koin = Locale.formatNumber(order.koin), xp = order.xp })
-
-	if order.done then
-		UiKit.row(list, order_, `{name}: {requestText(order, items)}`, reward, Locale.t("ui.done_check"), false)
-		return
+	table.insert(lines, "")
+	table.insert(lines, Locale.t("order.reward", { koin = Locale.formatNumber(order.koin), xp = order.xp }))
+	local ready = not order.done and canDeliver(order, items)
+	local def: UiKit.DetailDef = {
+		title = Locale.t(`npc.{order.npc}`),
+		chip = Locale.t(if weekly then "order.weekly" else "order.daily"),
+		text = table.concat(lines, "\n"),
+		cta = {
+			text = Locale.t(if order.done then "ui.done_check" else "ui.deliver"),
+			kind = if ready then "green" else "cream",
+			enabled = ready,
+			onClick = function()
+				Net.Send("OrderDeliver", order.uid)
+			end,
+		},
+	}
+	if showReroll and not order.done then
+		def.extra = {
+			text = Locale.t("ui.reroll"),
+			kind = "cream",
+			onClick = function()
+				Net.Send("OrderReroll", order.uid)
+			end,
+		}
 	end
-	local ready = canDeliver(order, items)
-	local row = UiKit.row(list, order_, `{name}: {requestText(order, items)}`, reward, Locale.t("ui.deliver"), ready, function()
-		Net.Send("OrderDeliver", order.uid)
-	end)
-
-	if showReroll then
-		local reroll = UiKit.button(row, "Reroll", Locale.t("ui.reroll"), UiKit.BUTTON_MUTED)
-		-- "Ganti" sits left of "Kirim"; the text gives up that width (title wraps to two lines if needed).
-		reroll.AnchorPoint = Vector2.new(1, 0.5)
-		reroll.Position = UDim2.new(1, -118, 0.5, 0)
-		reroll.Size = UDim2.fromOffset(64, 34) -- the Ganti button: small (34 px tall, 44 px hitbox row), not a big key
-		reroll.Activated:Connect(function()
-			Net.Send("OrderReroll", order.uid)
-		end)
-		local label = row:FindFirstChildOfClass("TextLabel")
-		if label then
-			label.Size = UDim2.new(1, -210, 0, 44)
-		end
-	end
+	return def
 end
 
--- The order rows for the Quest Log's Pesanan tab (cleared by the caller). Numbers start at `order`.
+local function addOrderCard(list: ScrollingFrame, order: any, items: { [string]: number }, order_: number, selected: boolean, onSelect: () -> ())
+	local status = if order.done then Locale.t("ui.done_check") elseif canDeliver(order, items) then Locale.t("ui.deliver") else Locale.t("order.pending")
+	UiKit.listCard(list, order_, {
+		title = Locale.t(`npc.{order.npc}`),
+		sub = `{status} · {Locale.t("order.reward", { koin = Locale.formatNumber(order.koin), xp = order.xp })}`,
+		selected = selected,
+	}, onSelect)
+end
+
+-- The order cards for the Quest Log's Pesanan tab (cleared by the caller). Numbers start at `order`. Returns the detail of the
+-- selected order (the first one when `selectedUid` is nil or gone), or nil when there are none.
 -- Reroll: 2 Bunga per Order, max 1x per Order per hari (Bab 14.7). Tombol hanya untuk order harian yang belum di-reroll hari ini.
-function OrdersController.Fill(list: ScrollingFrame, order: number)
+function OrdersController.Fill(list: ScrollingFrame, order: number, selectedUid: string?, onSelect: (uid: string) -> ()): UiKit.DetailDef?
 	local snapshot = State.current :: any
 	if not snapshot or not snapshot.orders then
-		return
+		return nil
 	end
 	local items = snapshot.items
 	local orders = snapshot.orders
 	local rerolled = orders.rerolled or {}
 
-	UiKit.header(list, Locale.t("order.daily"), order)
-	for index, daily in orders.daily do
-		addOrderRow(list, daily, items, order + index, false, rerolled[daily.uid] ~= true)
+	local entries: { { order: any, weekly: boolean } } = {}
+	for _, daily in orders.daily do
+		table.insert(entries, { order = daily, weekly = false })
 	end
-	local last = order + #orders.daily
 	if orders.weekly and orders.weekly.uid then
-		UiKit.header(list, Locale.t("order.weekly"), last + 1)
-		addOrderRow(list, orders.weekly, items, last + 2, true, false)
+		table.insert(entries, { order = orders.weekly, weekly = true })
 	end
-	UiKit.header(list, Locale.t("order.rerolls_paid", { n = Orders.REROLL_BUNGA }), last + 3)
+	local chosen = entries[1]
+	for _, entry in entries do
+		if entry.order.uid == selectedUid then
+			chosen = entry
+		end
+	end
+	local slot = order
+	local lastWeekly: boolean? = nil
+	for _, entry in entries do
+		if entry.weekly ~= lastWeekly then
+			UiKit.sectionTitle(list, slot, Locale.t(if entry.weekly then "order.weekly" else "order.daily"))
+			slot += 1
+			lastWeekly = entry.weekly
+		end
+		addOrderCard(list, entry.order, items, slot, entry == chosen, function()
+			onSelect(entry.order.uid)
+		end)
+		slot += 1
+	end
+	UiKit.sectionTitle(list, slot, Locale.t("order.rerolls_paid", { n = Orders.REROLL_BUNGA }))
+	if not chosen then
+		return nil
+	end
+	return detailOf(chosen.order, items, chosen.weekly, not chosen.weekly and rerolled[chosen.order.uid] ~= true)
 end
+
 
 -- Goal chip -------------------------------------------------------------------------------
 

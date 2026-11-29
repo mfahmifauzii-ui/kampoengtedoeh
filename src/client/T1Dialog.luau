@@ -53,13 +53,13 @@ type Metrics = {
 
 local METRICS: { [string]: Metrics } = {
 	conversation = {
-		avatar = 40, ring = 48, nameSize = "TEXT_SMALL", nameTop = 12, nameH = 18,
-		textTop = 32, textSize = "TEXT_SMALL", widthShare = 0.6, maxWidth = 440,
+		avatar = 40, ring = 48, nameSize = "TEXT_SMALL", nameTop = 14, nameH = 18,
+		textTop = 44, textSize = "TEXT_SMALL", widthShare = 0.6, maxWidth = 440,
 		minH = 64, maxH = 96, nextW = 64, nextH = 32, choiceH = 32, bottomPad = 12,
 	},
 	instruction = {
-		avatar = 32, ring = 40, nameSize = "TEXT_CAPTION", nameTop = 8, nameH = 16,
-		textTop = 24, textSize = "TEXT_SMALL", widthShare = 0.55, maxWidth = 400,
+		avatar = 32, ring = 40, nameSize = "TEXT_CAPTION", nameTop = 10, nameH = 16,
+		textTop = 34, textSize = "TEXT_SMALL", widthShare = 0.55, maxWidth = 400,
 		minH = 48, maxH = 72, nextW = 64, nextH = 32, choiceH = 32, bottomPad = 10,
 	},
 }

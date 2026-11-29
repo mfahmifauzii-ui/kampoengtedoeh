@@ -557,8 +557,15 @@ local function renderLog()
 	local snap = snapshot()
 	local order = 1
 	if logTab == "pesanan" then
-		OrdersController.Fill(list, order)
-		showDetail(nil, Locale.t("quest.log.pick_order"))
+		local def = OrdersController.Fill(list, order, selectedRow, function(uid: string)
+			selectedRow = uid
+			renderLog()
+		end)
+		local host = logPanel.detail
+		for _, child in host:GetChildren() do
+			child:Destroy()
+		end
+		UiKit.detailPane(host, def, Locale.t("quest.log.pick_order"))
 		return
 	end
 	local sections: { LogSection }

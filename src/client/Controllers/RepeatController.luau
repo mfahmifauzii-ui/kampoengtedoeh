@@ -366,7 +366,7 @@ local function render()
 	table.insert(tabs, { id = "pasar", text = Locale.t("repeat.tab.pasar") })
 	table.insert(tabs, { id = "tamu", text = Locale.t("repeat.tab.tamu") })
 	table.insert(tabs, { id = "acara", text = Locale.t("repeat.tab.acara") })
-	local bar = UiKit.tabs(panel.list, tabs, tab, function(id)
+	local bar = UiKit.tabRow(panel.list, tabs, tab, function(id)
 		tab = id
 		render()
 	end)
