@@ -2907,6 +2907,58 @@ function UiKit.sectionTitle(parent: Instance, order: number, text: string): Text
 	return label
 end
 
+export type DayDef = {
+	title: string, -- "Hari 3" / "Peti 2"
+	body: string, -- the reward line
+	status: string, -- "Diambil", "Hari ini", "Belum", a countdown...
+	state: string, -- "claimed" | "today" | "reached" | "wait": the card's look
+	progress: number?, -- 0..1: a bar under the body (playtime chests)
+}
+
+-- One day / chest card of Hadiah (The Forge events style): picture strip on top, reward in the middle, status at the bottom.
+function UiKit.rewardDay(parent: Instance, order: number, def: DayDef): Frame
+	local card = Instance.new("Frame")
+	card.Name = "RewardDay"
+	card.LayoutOrder = order
+	card.Parent = parent
+	local flat = if def.state == "today" then UiKit.GOLD elseif def.state == "claimed" then UiKit.HEADER else UiKit.ROW
+	v2Skin(card, V2.DAY_CARD, flat, UiKit.R_MD, Color3.fromRGB(222, 200, 154))
+	local claimed = def.state == "claimed"
+	local ink = if claimed then UiKit.CREAM else UiKit.INK_DARK
+	local title = v2Text(card, "Title", def.title, UiKit.TEXT_BODY, ink)
+	title.Position = UDim2.fromOffset(6, 4)
+	title.Size = UDim2.new(1, -12, 0, 22)
+	title.TextXAlignment = Enum.TextXAlignment.Center
+	local body = v2Text(card, "Reward", def.body, UiKit.TEXT_CAPTION, UiKit.TEXT)
+	body.Position = UDim2.new(0, 8, 0.36, 0)
+	body.Size = UDim2.new(1, -16, 0.3, 0)
+	body.TextWrapped = true
+	body.TextXAlignment = Enum.TextXAlignment.Center
+	body.TextYAlignment = Enum.TextYAlignment.Top
+	if def.progress then
+		local track = Instance.new("Frame")
+		track.Name = "Progress"
+		track.BorderSizePixel = 0
+		track.BackgroundColor3 = Color3.fromRGB(230, 214, 178)
+		track.Position = UDim2.new(0, 10, 0.68, 0)
+		track.Size = UDim2.new(1, -20, 0, 8)
+		track.Parent = card
+		corner(track, 4)
+		local fill = Instance.new("Frame")
+		fill.Name = "Fill"
+		fill.BorderSizePixel = 0
+		fill.BackgroundColor3 = UiKit.HEADER
+		fill.Size = UDim2.fromScale(math.clamp(def.progress, 0, 1), 1)
+		fill.Parent = track
+		corner(fill, 4)
+	end
+	local status = v2Text(card, "Status", def.status, UiKit.TEXT_CAPTION, ink)
+	status.Position = UDim2.new(0, 6, 1, -20)
+	status.Size = UDim2.new(1, -12, 0, 18)
+	status.TextXAlignment = Enum.TextXAlignment.Center
+	return card
+end
+
 export type ListCardDef = { title: string, sub: string?, selected: boolean?, accent: Color3? }
 
 -- One row of a v2 list: cream card, coloured stripe on the left (terracotta when selected), title and a small sub line.
