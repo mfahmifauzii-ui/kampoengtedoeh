@@ -55,6 +55,7 @@ local function buy(player: Player, skillId: any): BuyResult
 		return "noKoin"
 	end
 	data.sp -= Skills.SP_PER_LEVEL
+	player:SetAttribute("SP", data.sp) -- the client chip and button read this attribute
 	data.skill[skillId] = level + 1
 	InventoryService.Sync(player)
 	Net.Fire("Notify", player, "skill.bought", { skill = `skill.{skillId}`, n = level + 1 })

@@ -295,6 +295,7 @@ local function onChatted(player: Player, message: string)
 		local data = DataService.Get(player)
 		if data then
 			data.sp += math.floor(amount)
+			player:SetAttribute("SP", data.sp)
 			InventoryService.Sync(player)
 			print(`[DevService] sp = {data.sp}`)
 		end

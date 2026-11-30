@@ -3509,6 +3509,7 @@ export type DayDef = {
 	progress: number?, -- 0..1: a bar under the body (playtime chests)
 	countdown: boolean?, -- the status is a countdown: an hourglass icon
 	icon: string?, -- UiKit.ICONS key drawn big in the middle ("koin", "bunga")
+	onTap: (() -> ())?, -- set = the whole card is the claim button (no separate Klaim button)
 }
 
 -- One day / chest card of Hadiah: coloured title band (the state), big reward icon, reward line, status pill at the bottom.
@@ -3593,6 +3594,17 @@ function UiKit.rewardDay(parent: Instance, order: number, def: DayDef): Frame
 			mini.Position = UDim2.new(0, 2, 0.5, 0)
 			mini.ZIndex = 3
 		end
+	end
+	if def.onTap then
+		local tap = Instance.new("TextButton")
+		tap.Name = "Tap"
+		tap.BackgroundTransparency = 1
+		tap.Text = ""
+		tap.AutoButtonColor = false
+		tap.Size = UDim2.fromScale(1, 1)
+		tap.ZIndex = 10
+		tap.Parent = card
+		tap.Activated:Connect(def.onTap)
 	end
 	return card
 end

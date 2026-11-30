@@ -838,6 +838,7 @@ end
 
 local function setupSpot(spot: BasePart)
 	local location = spot:GetAttribute("Location")
+	spot.Anchored = true -- a hand-placed spot left unanchored falls away from the dock and is out of cast range
 	-- Dermaga (sungai / empang): no proximity prompt. The round Mancing button (client AksiButton) casts from them.
 	-- Kolam keeps its own prompt.
 	if location == "sungai" or location == "sungai_lahan" or location == "empang" then

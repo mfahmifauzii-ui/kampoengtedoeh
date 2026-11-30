@@ -101,6 +101,7 @@ local function renderChests(order: () -> number, snapshot: any)
 			elseif index == nextIndex and played >= need then Locale.t("rewards.chest_ready")
 			elseif index == nextIndex then Locale.t("rewards.chest_countdown", { t = clock(need - played) })
 			else Locale.t("rewards.chest_later")
+		local ready = index == nextIndex and played >= need
 		UiKit.rewardDay(grid, index, {
 			title = Locale.t("rewards.chest", { n = index }),
 			body = rewardText(chest.reward),
@@ -108,22 +109,11 @@ local function renderChests(order: () -> number, snapshot: any)
 			status = status,
 			state = state,
 			countdown = index == nextIndex and played < need,
+			onTap = if ready then function()
+				Net.Send("PlaytimeClaim", index)
+			end else nil,
 		})
 	end
-
-	local next = chests[nextIndex]
-	local ready = next ~= nil and played >= next.minutes * 60
-	local text = if next == nil then Locale.t("rewards.chests_all")
-		elseif ready then Locale.t("rewards.chest_open_n", { n = nextIndex })
-		else Locale.t("rewards.chest_wait_btn", { t = clock(next.minutes * 60 - played) })
-	local open = UiKit.cta(list :: ScrollingFrame, "ChestOpen", text, "terra")
-	open.button.LayoutOrder = order()
-	open.setEnabled(ready)
-	open.button.Activated:Connect(function()
-		if ready then
-			Net.Send("PlaytimeClaim", nextIndex)
-		end
-	end)
 end
 
 -- Login Harian ---------------------------------------------------------------------------------
@@ -138,25 +128,21 @@ local function loginReady(rewards: any): number
 	return count
 end
 
--- 7 day cards (4 per row), the newest reached day highlighted, and one large Klaim button. The button claims the
--- earliest reached day that is not claimed yet (LoginClaim; the server decides).
+-- 7 day cards (4 per row). A reached day that is not claimed yet is claimed by tapping its card (LoginClaim; the server
+-- decides).
 local LOGIN_COLUMNS = 4
 local LOGIN_CELL_HEIGHT = 128
 
 local function renderLogin(order: () -> number, rewards: any)
 	local days = rewards.login.days or 0
-	local target: number? = nil
 	local grid = UiKit.grid(list :: ScrollingFrame, order(), LOGIN_COLUMNS, LOGIN_CELL_HEIGHT)
 	for index, reward in Rewards.LOGIN do
 		local claimed = rewards.login.claimed[tostring(index)] == true
 		local reached = index <= days
-		if reached and not claimed and target == nil then
-			target = index
-		end
+		local claimable = reached and not claimed
 		local state = if claimed then "claimed" elseif index == days then "today" elseif reached then "reached" else "wait"
 		local status = if claimed then Locale.t("rewards.claimed")
-			elseif state == "today" then Locale.t("rewards.login_today")
-			elseif state == "reached" then Locale.t("rewards.claim")
+			elseif claimable then Locale.t("rewards.claim")
 			else Locale.t("rewards.login_wait")
 		UiKit.rewardDay(grid, index, {
 			title = Locale.t("rewards.login_day", { n = index }),
@@ -164,21 +150,11 @@ local function renderLogin(order: () -> number, rewards: any)
 			icon = rewardIcon(reward),
 			status = status,
 			state = state,
+			onTap = if claimable then function()
+				Net.Send("LoginClaim", index)
+			end else nil,
 		})
 	end
-
-	local text = if target then Locale.t("rewards.claim_day", { n = target })
-		elseif days >= #Rewards.LOGIN then Locale.t("rewards.login_all")
-		else Locale.t("rewards.login_none")
-	local claim = UiKit.cta(list :: ScrollingFrame, "LoginClaim", text, "terra")
-	claim.button.LayoutOrder = order()
-	claim.setEnabled(target ~= nil)
-	local chosen = target
-	claim.button.Activated:Connect(function()
-		if chosen then
-			Net.Send("LoginClaim", chosen)
-		end
-	end)
 end
 
 -- Koleksi: Peti Bunga, Title ---------------------------------------------------------------------

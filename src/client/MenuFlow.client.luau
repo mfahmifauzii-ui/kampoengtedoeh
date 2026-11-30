@@ -402,8 +402,11 @@ local function rowCard(order: number, labelText: string, height: number): Frame
 	card.Name = `Row{order}`
 	card.Size = UDim2.new(1, -4, 0, height)
 	local title = card:FindFirstChild("Title")
-	if title and height <= 60 then
-		(title :: TextLabel).Position = UDim2.new(0, 52, 0.5, -11) -- single-line rows: the label shares the controls' centre line
+	if title and height > 60 then
+		-- Tall row (Kualitas Gambar): the label on its own line at the top, the tabs below it. Short rows keep the card's
+		-- default (label centred on the card's own centre line, same as the slider and switch).
+		(title :: TextLabel).Position = UDim2.fromOffset(32, 8)
+		;(title :: TextLabel).Size = UDim2.new(1, -40, 0, 24)
 	end
 	return card
 end
