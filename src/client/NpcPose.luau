@@ -19,6 +19,9 @@ local ELBOW = 14 -- degrees of elbow bend at rest
 local MANAGE_DISTANCE = 140 -- studs from the camera: farther rigs are left alone (nobody sees them)
 
 local managed: { [Model]: { joints: Joints, animators: { Animator }, offset: number } } = {}
+-- Per-rig overrides, read from the model's attributes NpcArmIn / NpcElbow (a rig with a wide belly needs less arm-in).
+local armInOf: { [Joints]: number } = setmetatable({}, { __mode = "k" }) :: any
+local elbowOf: { [Joints]: number } = setmetatable({}, { __mode = "k" }) :: any
 
 -- Stops every animation track playing on the rig (the stock idle) and aligns the joints. Returns the joints by name.
 function NpcPose.Prepare(model: Model): Joints
@@ -37,6 +40,8 @@ function NpcPose.Prepare(model: Model): Joints
 			joints[d.Name] = d
 		end
 	end
+	armInOf[joints] = tonumber(model:GetAttribute("NpcArmIn")) or ARM_IN
+	elbowOf[joints] = tonumber(model:GetAttribute("NpcElbow")) or ELBOW
 	return joints
 end
 
@@ -51,10 +56,11 @@ end
 function NpcPose.Idle(joints: Joints, t: number)
 	local breathe = math.sin(t * 1.5)
 	local sway = math.sin(t * 0.6)
-	set(joints, "RightShoulder", 2.5 * sway, 0, -ARM_IN + 1.2 * breathe)
-	set(joints, "LeftShoulder", -2.5 * sway, 0, ARM_IN - 1.2 * breathe)
-	set(joints, "RightElbow", ELBOW + 2 * breathe, 0, 0)
-	set(joints, "LeftElbow", ELBOW - 2 * breathe, 0, 0)
+	local armIn, elbow = armInOf[joints] or ARM_IN, elbowOf[joints] or ELBOW
+	set(joints, "RightShoulder", 2.5 * sway, 0, -armIn + 1.2 * breathe)
+	set(joints, "LeftShoulder", -2.5 * sway, 0, armIn - 1.2 * breathe)
+	set(joints, "RightElbow", elbow + 2 * breathe, 0, 0)
+	set(joints, "LeftElbow", elbow - 2 * breathe, 0, 0)
 	set(joints, "RightWrist", 4, 0, 0)
 	set(joints, "LeftWrist", 4, 0, 0)
 	set(joints, "Waist", 0.8 * breathe, 1.2 * sway, 0)
@@ -68,10 +74,11 @@ function NpcPose.Gait(joints: Joints, phase: number, hip: number, knee: number, 
 	set(joints, "LeftHip", -hip * s, 0, 0)
 	set(joints, "RightKnee", -knee * math.max(0, c), 0, 0) -- a knee bends backward: negative X on these rigs
 	set(joints, "LeftKnee", -knee * math.max(0, -c), 0, 0)
-	set(joints, "RightShoulder", -arm * s, 0, -ARM_IN)
-	set(joints, "LeftShoulder", arm * s, 0, ARM_IN)
-	set(joints, "RightElbow", ELBOW + 4, 0, 0)
-	set(joints, "LeftElbow", ELBOW + 4, 0, 0)
+	local armIn, elbow = armInOf[joints] or ARM_IN, elbowOf[joints] or ELBOW
+	set(joints, "RightShoulder", -arm * s, 0, -armIn)
+	set(joints, "LeftShoulder", arm * s, 0, armIn)
+	set(joints, "RightElbow", elbow + 4, 0, 0)
+	set(joints, "LeftElbow", elbow + 4, 0, 0)
 	set(joints, "Waist", 0, -2 * s, 0)
 end
 
