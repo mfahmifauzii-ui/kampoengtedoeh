@@ -12,6 +12,18 @@ Anggaran segitiga dan daftar aset: [[04_Asset_Bible]] Bab 2 dan 4.
 - **Pohon tidak punya tunggul.** Saat ditebang, pohon jatuh (animasi dari kode), lalu hilang.
 - **Batu, tanah liat, bambu, pasir punya 4 keadaan**: 100%, 75%, 50%, 25%. Di 0% node hilang. Cocok dengan 4 pukulan per node. Tiap keadaan = prompt sendiri, dibuat **setelah** gambar dasar (100%) disetujui.
 
+## Koreksi gaya (2026-11-30, dari owner setelah hasil Meta)
+
+Hasil Meta (pohon mangga, tebing tanah) **bukan** gaya Kampoeng Tedoeh: terlalu mengkilap, bulat gemuk, tekstur 3D "clay/render". Gaya yang benar diambil dari map yang berjalan di Studio (screenshot di `docs/references/style-map/`):
+
+- `pohon_map.jpg`: tajuk gumpalan daun datar (flat, lukis tangan), tiap pohon beda hijau (hijau segar, kuning-hijau, hijau toska), **batang ramping coklat gelap**, bayangan lembut. Bukan tajuk mengkilap.
+- `batu_map.jpg`: batu **sederhana dan polos**, abu kebiruan, sedikit facet, tanpa kerikil tambahan, tanpa lumut berlebihan.
+- `jembatan_map.jpg`: kayu coklat **matte** dengan tali dan tiang bambu, bentuk ringan dan lurus, bukan chunky.
+
+Aturan baru: lampirkan 3 screenshot itu sebagai gambar gaya di Meta (bukan `concept_ring_map_3q.jpg` saja), dan ganti kalimat awal: buang "chunky proportions", "soft shading", "cozy mobile farming game"; pakai `matte hand-painted flat-shaded low-poly, simple faceted forms, no glossy highlights, no render look, like a Roblox-style stylized game asset`.
+
+Pohon, batu, jembatan di map **sudah sesuai** gaya yang diinginkan. Keputusan "ganti pohon dan batu Yasu" (revisi 2) perlu ditinjau ulang oleh owner: model baru hanya perlu untuk yang belum ada di map (bambu, tanah liat, pasir, 4 keadaan node, ayam, bangunan).
+
 ## Aturan gambar
 
 - **Satu objek per gambar**, utuh di dalam bingkai, ada ruang kosong di sekeliling.
