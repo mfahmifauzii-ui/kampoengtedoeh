@@ -151,17 +151,20 @@ local function build(npc: Npcs.Npc)
 	local humanoid = model:FindFirstChildOfClass("Humanoid")
 	if humanoid then
 		humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
-		-- A gentle idle loop so the town does not look like a wax museum.
 		local animator = humanoid:FindFirstChildOfClass("Animator") or Instance.new("Animator")
 		animator.Parent = humanoid
-		local idle = Instance.new("Animation")
-		idle.AnimationId = IDLE_ANIMATION
-		local okTrack, track = pcall(function()
-			return animator:LoadAnimation(idle)
-		end)
-		if okTrack and track then
-			track.Looped = true
-			track:Play()
+		-- A gentle idle loop so the town does not look like a wax museum. Only for the fallback rig: the designed rigs get NpcPose on
+		-- the client, and the stock idle bent their knees and put one leg forward on rigs out of the pose range (Kak Fajar, Pak Amran, Bang Jali).
+		if not usedTemplate then
+			local idle = Instance.new("Animation")
+			idle.AnimationId = IDLE_ANIMATION
+			local okTrack, track = pcall(function()
+				return animator:LoadAnimation(idle)
+			end)
+			if okTrack and track then
+				track.Looped = true
+				track:Play()
+			end
 		end
 	end
 
@@ -171,12 +174,20 @@ local function build(npc: Npcs.Npc)
 	if usedTemplate and npc.stand.y == nil then
 		-- Designed rigs differ in height: stand them on whatever floor is under them (stall floor, road, grass).
 		-- An explicit stand.y is a hand-placed spot (Pak Udin behind the warung roof): the raycast would land on the roof beams.
-		local boxCFrame, boxSize = model:GetBoundingBox()
-		local bottom = boxCFrame.Position.Y - boxSize.Y / 2
+		-- Not GetBoundingBox: it can sit above the real soles (Mak Sari and Nek Ani sank 0.1-0.16 studs). Use the lowest edge of every part.
+		local bottom = math.huge
+		for _, part in model:GetDescendants() do
+			if part:IsA("BasePart") then
+				local cf, size = part.CFrame, part.Size
+				local half = (math.abs(cf.RightVector.Y) * size.X + math.abs(cf.UpVector.Y) * size.Y + math.abs(cf.LookVector.Y) * size.Z) / 2
+				bottom = math.min(bottom, cf.Position.Y - half)
+			end
+		end
+		local at = model:GetPivot().Position
 		local params = RaycastParams.new()
 		params.FilterType = Enum.RaycastFilterType.Exclude
 		params.FilterDescendantsInstances = { folder }
-		local hit = Workspace:Raycast(Vector3.new(boxCFrame.Position.X, bottom + 6, boxCFrame.Position.Z), Vector3.new(0, -40, 0), params)
+		local hit = Workspace:Raycast(Vector3.new(at.X, bottom + 6, at.Z), Vector3.new(0, -40, 0), params)
 		if hit then
 			model:PivotTo(model:GetPivot() + Vector3.new(0, hit.Position.Y - bottom, 0))
 		end

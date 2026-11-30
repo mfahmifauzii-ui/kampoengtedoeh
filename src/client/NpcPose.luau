@@ -65,6 +65,8 @@ function NpcPose.Idle(joints: Joints, t: number)
 	set(joints, "LeftWrist", 4, 0, 0)
 	set(joints, "Waist", 0.8 * breathe, 1.2 * sway, 0)
 	set(joints, "Neck", 0.6 * sway, 1.5 * sway, 0)
+	-- Legs every frame: leftovers of the stock idle (hip 24-35 deg, knee -40) stuck on some rigs (Kak Fajar, Pak Amran) and nothing reset them.
+	NpcPose.StandStraight(joints)
 end
 
 -- One frame of a walk on top of the relaxed arms: hips swing, the knee of the forward leg bends, the arms swing against the legs.
