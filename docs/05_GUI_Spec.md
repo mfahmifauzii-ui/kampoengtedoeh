@@ -419,8 +419,8 @@ Prompt gambar dan catatan publikasi: `docs/dev/GUI_Prompts_Layout.md`, `GUI_Prom
 
 Hadiah dipecah jadi empat layar, tidak ada yang dicampur. Tab Harian lama tidak ada lagi.
 
-- **Login Harian:** 7 kartu hari (4 per baris). Hari terbaru yang sudah tercapai menyala emas dengan tulisan "Hari ini"; yang sudah diambil bertanda "Diambil"; sisanya "Ambil" (sudah tercapai) atau "Belum". Satu tombol besar (`UiKit.TOUCH_CTA`, lebar penuh): "Klaim Hari n" untuk hari tercapai pertama yang belum diambil (server yang memutuskan). Tanpa yang siap: "Belum ada yang bisa diklaim", atau "Semua hari sudah diklaim" bila 7 hari habis.
-- **Peti Main:** garis waktu 5 kotak (`CHEST_COLUMNS` = 5, sama dengan Config/Progression). Tiap kotak: judul, syarat menit, hadiah, bar kemajuan, dan status: "Dibuka" (hijau), berikutnya (emas, hitung mundur "m:ss lagi"), "Siap dibuka", atau "Belum". Satu tombol besar: "Buka Peti n" bila siap, "Tunggu m:ss" bila belum, "Semua peti sudah dibuka" bila habis.
+- **Login Harian:** 7 kartu hari (4 per baris). Tanpa tombol Klaim: kartu hari yang sudah tercapai dan belum diambil bertanda "Klaim" dan **diketuk langsung** untuk mengambil (server yang memutuskan; hari mana pun yang tercapai boleh). Hari terbaru menyala emas; yang sudah diambil bertanda "Diambil"; sisanya "Belum".
+- **Peti Main:** garis waktu 5 kotak (`CHEST_COLUMNS` = 5, sama dengan Config/Progression). Tiap kotak: judul, hadiah, dan status: "Dibuka" (hijau), berikutnya (hitung mundur "m:ss lagi"), "Siap dibuka", atau "Belum". Tanpa tombol besar: peti berikutnya yang siap **diketuk langsung** untuk dibuka.
 - **Musim** dan **Koleksi:** tidak berubah (Koleksi tetap berisi Peti Bunga, Title, dan Album milestone).
 
 Jumlah peti 5 (Config dan GDD 15.2); keputusan owner: tetap 5 (K-123).
@@ -438,9 +438,11 @@ Lama, untuk referensi: tab Harian berisi kedua daftar dalam satu layar (baris pe
 - Header dahan: ikon cabang + nama + total (`Bertani 7/20`, tampilan saja).
 - Chip **SP** dan **Koin** kanan atas.
 - Tap node = Drawer Detail: nama, efek sekarang → berikutnya, biaya **1 SP + Koin** (GDD 4.5.1), prasyarat yang kurang, `Efek mulai Lv 3` untuk skill bertahap, tombol **Tingkatkan 40 px**. Alasan server (`locked / noSP / noKoin / max`) tampil di drawer. Tidak ada tombol beli di node.
-**Bar bawah (K-56):**
-- Tombol Beli selalu terlihat; panel muat tanpa scroll di 844×390.
-- Saat node ditekan muncul bar bawah tetap: nama, efek, biaya (SP + Koin), prasyarat, tombol Beli.
+**Susunan (K-56, diperbarui 2026-11-30):** chip SP dan Koin di kanan atas, **pohon mengisi seluruh tinggi yang tersisa** (tingkat di 20% / 50% / 80% tinggi area pohon, bukan jarak tetap, jadi panel yang lebih tinggi merenggangkan pohon dan tidak ada ruang kosong), dan **strip detail tetap 112 px di bawah**. Tidak ada elemen yang boleh keluar dari bingkainya (ring, badge `+`, teks).
+- Strip detail: gambar skill 64 px (ikon, K-35), nama · `Lv x/y`, efek (satu baris, `Efek mulai Lv n` untuk skill bertahap), satu baris status (merah bila kurang: SP, Koin, prasyarat; hijau bila siap), tiga `statBox` (**SP**, **Koin**, **Level**; merah bila kurang), dan `UiKit.cta` **Tingkatkan** (hijau, nonaktif bila belum bisa) di kanan.
+- Panel terbuka dengan satu skill sudah terpilih (yang pertama bisa dibeli, atau skill pertama), jadi strip tidak pernah kosong.
+- Node: ikon 24 px + level kecil, ring terakota bila terpilih, badge hijau `+` bila bisa dibeli. Garis tak menyala coklat bambu 4 px. Chip dan strip berwarna kertas hangat (`PAPER_DEEP`).
+- Pohon digeser ke samping hanya bila layar terlalu sempit untuk lima dahan; lebar kolom 112 px.
 
 ### 6.3 Dapur + Warung — Sheet Lebar, tab **Masak · Warung** (UI-5)
 

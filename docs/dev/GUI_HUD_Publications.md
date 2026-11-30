@@ -32,3 +32,28 @@ Id baru di `UiAssets.V2`: TAB_FOLDER 90630620655591 (tab tidak aktif, belum dipa
 `ready/layout_bunting.png` (satu ulangan untaian, 618x154) dan `ready/layout_panel_festival2.png` (papan tanpa bendera) sudah diunggah, tapi publikasi Roblox masih `publishing` setelah >15 menit (publication a2dc1f75..., c11cdaf7..., ulang ea7f37c8..., 867435ce...). Kode `UiKit.board` sudah menyiapkan strip bendera ber-tile; `UiAssets.V2.BUNTING` kosong, dan `PANEL_FESTIVAL` masih id lama sampai kedua publikasi `ready`.
 
 Selesai: PANEL_FESTIVAL 107457941130865, BUNTING 116678290985959 (ID dari owner, 2026-11-29); terpasang dan dicek di Studio.
+
+## Ikon skill (2026-11-30)
+
+16 gambar Meta AI (latar sudah transparan) dirapikan ke 512 px di `assets/gui/v2/icons/skill_<id>.png`, diunggah lewat ForgeGUI dan dipublish ke akun owner (connection 1df1b111...). Id Roblox masuk `UiAssets.ICONS[<id skill>]`.
+
+| Skill | publication_id |
+|---|---|
+| bibit_hemat | 4696be42-7553-4b1c-b127-be4709f72d0a |
+| firasat | 49fc8bf7-dafb-4432-8c2d-268e9d4ea5e9 |
+| ikan_besar | 9b65a6cf-af56-4223-ba8f-fa4bdd5ff7db |
+| joran_kuat | 19411ed6-5d40-41cc-87ec-8162b31c21a4 |
+| kayu_kuat | fcc9a4dc-4112-4b60-b9c7-92035aad0af6 |
+| koki_cepat | 1daba748-1d9a-48ad-9433-0bd24540b340 |
+| mata_kualitas | bb6f2723-32d5-4352-a896-13e64f02ec2d |
+| panen_raya | 8534deab-9802-4bbd-8734-49d58c93d1a4 |
+| rasa_prima | 8c32f717-8105-4d71-b33a-57d734da4d87 |
+| susu_melimpah | e4f2d0ac-4d13-4c21-969a-c1d0ef195253 |
+| tangan_hijau | e10f8fac-adfe-4180-b5e6-31cd2483c771 |
+| telur_cepat | 79274e32-3f61-4229-84a3-57650b394472 |
+| tempat_pakan_besar | 844e3a67-55cd-40e0-8c63-091da19edc1c |
+| tetangga_baik | c4339f1a-11bb-4c52-9cbf-a1411473d0ae |
+| tukang_cepat | 4771f46c-0e9b-4c34-b5d8-0bceea90ea19 |
+| umpan_hemat | 9bbf28b1-811d-4415-8da6-d8ed7bb8070e |
+
+Semua `ready` dan `approved` (2026-11-30). Id sudah di `UiAssets.ICONS` (kunci = id skill).

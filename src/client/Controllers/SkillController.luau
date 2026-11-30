@@ -27,15 +27,15 @@ local selected: string? = nil -- the skill in the drawer
 local message: string? = nil -- a Locale key shown in the drawer (server reason, or the requirement of a locked node)
 local scrollX = 0 -- where the player left the tree (kept across re-renders)
 
--- Layout (px). Node = UiKit.TOUCH_CTA (40 px, GUI doc 4.4 tier, the mockup's node size). The rest is layout only.
+-- Layout. Node = UiKit.TOUCH_CTA (40 px, GUI 6.2). The tree fills the height it is given: tiers sit at fixed FRACTIONS of
+-- the tree area, so a taller panel spreads them out and nothing is cut at the edge (ring and + badge reach past the node).
 local NODE = UiKit.TOUCH_CTA
-local TIER_GAP = 10 -- D3 (K-56): tighter tiers, so the tree and the bottom bar fit a 844x390 phone without scrolling
-local TIER_H = NODE + TIER_GAP
-local COL_W = 120
-local COL_GAP = 12
+local COL_W = 112 -- Bertani and Mancing hold two nodes side by side, so a column is never narrower than this
+local COL_GAP = 8
 local HEAD_H = 26
-local TREE_H = HEAD_H + 3 * NODE + 2 * TIER_GAP
-local BAR_H = 88 -- D3 (K-56): the fixed bottom bar, shown when a node is tapped
+local CHIPS_H = 26
+local DETAIL_H = 112 -- the fixed detail strip at the bottom (K-56: Tingkatkan always visible)
+local TIER_Y = { [1] = 0.8, [2] = 0.5, [3] = 0.2 } -- node centres as a fraction of the tree area's height
 
 -- Where each skill sits in its branch: tier 1 = Root (bottom), 2 = Cabang (middle), 3 = Capstone (top).
 -- side: "c" = centre, "a" = left of centre, "b" = right of centre (Bertani and Mancing have two Cabang nodes).
@@ -134,27 +134,32 @@ local function requirementText(missing: Skills.Missing): string
 	return Locale.t("skill.req_total", { n = missing.n })
 end
 
--- Centre x and top y of a slot inside its column (column is COL_W wide).
-local function slotCentre(slot: Slot): (number, number)
+-- Centre x of a slot inside its column (column is COL_W wide).
+local function slotX(slot: Slot): number
 	local cx = COL_W / 2
-	local x = if slot.side == "a" then cx - NODE + 10 elseif slot.side == "b" then cx + NODE - 10 else cx
-	local y = HEAD_H + (3 - slot.tier) * TIER_H
-	return x, y
+	return if slot.side == "a" then cx - NODE + 10 elseif slot.side == "b" then cx + NODE - 10 else cx
 end
 
--- An axis-aligned line (3 px). Lit = the branch has something bought, so the road shows as travelled.
-local function line(parent: Instance, x1: number, y1: number, x2: number, y2: number, lit: boolean)
+local ROAD_LIT = UiKit.HEADER
+local ROAD_UNLIT = Color3.fromRGB(176, 150, 104) -- bamboo brown, readable on the scroll
+
+-- A road piece: `x` px from the left, `y` a fraction of the tree area's height, `w` px wide, `h` a fraction tall.
+local function road(area: Frame, x: number, y: number, w: number, h: number, lit: boolean)
 	local frame = Instance.new("Frame")
 	frame.BorderSizePixel = 0
-	frame.BackgroundColor3 = if lit then UiKit.HEADER else UiKit.LOCKED
-	frame.Position = UDim2.fromOffset(math.min(x1, x2), math.min(y1, y2))
-	frame.Size = UDim2.fromOffset(math.max(3, math.abs(x2 - x1)), math.max(3, math.abs(y2 - y1)))
+	frame.BackgroundColor3 = if lit then ROAD_LIT else ROAD_UNLIT
+	frame.Position = UDim2.new(0, x, y, 0)
+	frame.Size = UDim2.new(0, w, h, 0)
 	frame.ZIndex = 1
-	frame.Parent = parent
+	frame.Parent = area
 end
 
--- Joins tier t (lower) and tier t+1 (upper) of one branch: a bar in the gap, with a line from each node.
-local function connectTiers(parent: Instance, slots: { Slot }, lower: number, levels: { [string]: number })
+local function vroad(area: Frame, x: number, y1: number, y2: number, lit: boolean)
+	road(area, x - 2, math.min(y1, y2), 4, math.abs(y2 - y1), lit)
+end
+
+-- Joins tier t (lower) and tier t+1 (upper) of one branch: a bar between them, with a line from each node.
+local function connectTiers(area: Frame, slots: { Slot }, lower: number, levels: { [string]: number })
 	local lowers, uppers = {}, {}
 	for _, slot in slots do
 		if slot.tier == lower then
@@ -166,46 +171,48 @@ local function connectTiers(parent: Instance, slots: { Slot }, lower: number, le
 	if #lowers == 0 or #uppers == 0 then
 		return
 	end
-	local lowerY = HEAD_H + (3 - lower) * TIER_H
-	local mid = lowerY - TIER_GAP / 2
+	local lowerY, upperY = TIER_Y[lower], TIER_Y[lower + 1]
+	local mid = (lowerY + upperY) / 2
 	local minX, maxX = math.huge, -math.huge
 	local lit = false
 	for _, slot in lowers do
-		local x, _ = slotCentre(slot)
+		local x = slotX(slot)
 		minX, maxX = math.min(minX, x), math.max(maxX, x)
-		line(parent, x, lowerY, x, mid, true)
+		vroad(area, x, lowerY, mid, true)
 		if (levels[slot.id] or 0) > 0 then
 			lit = true
 		end
 	end
 	for _, slot in uppers do
-		local x, y = slotCentre(slot)
+		local x = slotX(slot)
 		minX, maxX = math.min(minX, x), math.max(maxX, x)
-		line(parent, x, mid, x, y + NODE, (levels[slot.id] or 0) > 0)
+		vroad(area, x, mid, upperY, (levels[slot.id] or 0) > 0)
 	end
-	line(parent, minX, mid, maxX, mid, lit)
+	local bar = Instance.new("Frame")
+	bar.BorderSizePixel = 0
+	bar.BackgroundColor3 = if lit then ROAD_LIT else ROAD_UNLIT
+	bar.Position = UDim2.new(0, minX - 2, mid, -2)
+	bar.Size = UDim2.fromOffset(maxX - minX + 4, 4)
+	bar.ZIndex = 1
+	bar.Parent = area
 end
 
-local function buildNode(column: Frame, slot: Slot, levels: { [string]: number })
+local function buildNode(area: Frame, slot: Slot, levels: { [string]: number })
 	local def = Skills.byId[slot.id]
 	if not def then
 		return
 	end
 	local state = nodeState(def, levels)
-	local x, y = slotCentre(slot)
 	local node = Instance.new("TextButton")
 	node.Name = slot.id
-	node.Text = `{levels[slot.id] or 0}/{def.maxLevel}`
-	node.Font = UiKit.FONT
-	node.TextSize = UiKit.TEXT_CAPTION
-	node.TextColor3 = if state == "maxed" then UiKit.CREAM else UiKit.INK_DARK
+	node.Text = ""
 	node.AutoButtonColor = false
 	node.BackgroundTransparency = 1 -- the round bamboo plate picture is the node
-	node.AnchorPoint = Vector2.new(0.5, 0)
-	node.Position = UDim2.fromOffset(x, y)
+	node.AnchorPoint = Vector2.new(0.5, 0.5)
+	node.Position = UDim2.new(0, slotX(slot), TIER_Y[slot.tier], 0)
 	node.Size = UDim2.fromOffset(NODE, NODE)
 	node.ZIndex = 3
-	node.Parent = column
+	node.Parent = area
 	local plate = Instance.new("ImageLabel")
 	plate.Name = "Plate"
 	plate.BackgroundTransparency = 1
@@ -221,13 +228,59 @@ local function buildNode(column: Frame, slot: Slot, levels: { [string]: number }
 	caption.Name = "Level"
 	caption.BackgroundTransparency = 1
 	caption.Size = UDim2.fromScale(1, 1)
-	caption.Font = node.Font
-	caption.TextSize = node.TextSize
-	caption.TextColor3 = node.TextColor3
-	caption.Text = node.Text
+	caption.Font = UiKit.FONT
+	caption.TextSize = UiKit.TEXT_CAPTION
+	caption.TextColor3 = if state == "maxed" then UiKit.CREAM else UiKit.INK_DARK
+	caption.Text = `{levels[slot.id] or 0}/{def.maxLevel}`
 	caption.ZIndex = 5
 	caption.Parent = node
-	node.Text = ""
+	-- The skill's own picture (K-35) above a small level line; without a picture the "x/5" stays centred.
+	local picture = UiKit.icon(node, slot.id, 24)
+	if picture then
+		picture.AnchorPoint = Vector2.new(0.5, 0)
+		picture.Position = UDim2.new(0.5, 0, 0, 3)
+		picture.ImageTransparency = if state == "locked" then 0.5 else 0
+		picture.ZIndex = 4
+		caption.TextSize = 10
+		caption.TextYAlignment = Enum.TextYAlignment.Bottom
+		caption.Size = UDim2.new(1, 0, 1, -2)
+	end
+	if selected == slot.id then
+		-- The tapped node wears a terracotta ring: the detail strip is about this one.
+		local ring = Instance.new("Frame")
+		ring.Name = "Ring"
+		ring.BackgroundTransparency = 1
+		ring.AnchorPoint = Vector2.new(0.5, 0.5)
+		ring.Position = UDim2.fromScale(0.5, 0.5)
+		ring.Size = UDim2.new(1, 2, 1, 2)
+		ring.ZIndex = 4
+		ring.Parent = node
+		local ringCorner = Instance.new("UICorner")
+		ringCorner.CornerRadius = UDim.new(0.5, 0)
+		ringCorner.Parent = ring
+		local ringStroke = Instance.new("UIStroke")
+		ringStroke.Color = UiKit.TERRA
+		ringStroke.Thickness = 3
+		ringStroke.Parent = ring
+	end
+	if state == "buyable" then
+		-- "+" badge: this node can be raised right now (GUI 6.2).
+		local badge = Instance.new("TextLabel")
+		badge.Name = "Plus"
+		badge.AnchorPoint = Vector2.new(1, 0)
+		badge.Position = UDim2.new(1, 4, 0, -4)
+		badge.Size = UDim2.fromOffset(18, 18)
+		badge.BackgroundColor3 = UiKit.LEAF
+		badge.Font = UiKit.FONT
+		badge.TextSize = 16
+		badge.TextColor3 = UiKit.CREAM
+		badge.Text = "+"
+		badge.ZIndex = 6
+		badge.Parent = node
+		local badgeCorner = Instance.new("UICorner")
+		badgeCorner.CornerRadius = UDim.new(0.5, 0)
+		badgeCorner.Parent = badge
+	end
 	node.Activated:Connect(function()
 		selected = slot.id
 		message = nil
@@ -239,9 +292,9 @@ local function buildBranch(scroll: ScrollingFrame, index: number, cabang: string
 	local slots = LAYOUT[cabang] or {}
 	local column = Instance.new("Frame")
 	column.Name = `Branch_{cabang}`
+	column.LayoutOrder = index
 	column.BackgroundTransparency = 1
-	column.Position = UDim2.fromOffset((index - 1) * (COL_W + COL_GAP), 0)
-	column.Size = UDim2.fromOffset(COL_W, TREE_H)
+	column.Size = UDim2.new(0, COL_W, 1, 0)
 	column.Parent = scroll
 
 	-- Header: the branch name and its total levels (a display sum, not a branch level).
@@ -256,128 +309,153 @@ local function buildBranch(scroll: ScrollingFrame, index: number, cabang: string
 	local head = Instance.new("TextLabel")
 	head.Name = "Head"
 	head.BackgroundTransparency = 1
-	head.Size = UDim2.fromOffset(COL_W, HEAD_H)
+	head.Size = UDim2.new(1, 0, 0, HEAD_H)
 	head.Font = UiKit.FONT
 	head.TextSize = UiKit.TEXT_SMALL
-	head.TextColor3 = UiKit.TEXT
+	head.TextColor3 = UiKit.INK_DARK
 	head.Text = `{Locale.t(`skill.cabang.{cabang}`)} {total}/{maxTotal}`
 	head.Parent = column
 
-	-- Lines first (drawn under), then nodes.
+	-- The tree area under the header: tiers are fractions of its height. Lines first (drawn under), then nodes.
+	local area = Instance.new("Frame")
+	area.Name = "Area"
+	area.BackgroundTransparency = 1
+	area.Position = UDim2.fromOffset(0, HEAD_H)
+	area.Size = UDim2.new(1, 0, 1, -HEAD_H)
+	area.Parent = column
 	for lower = 1, 2 do
-		connectTiers(column, slots, lower, levels)
+		connectTiers(area, slots, lower, levels)
 	end
 	for _, slot in slots do
-		buildNode(column, slot, levels)
+		buildNode(area, slot, levels)
 	end
 end
 
--- D3 (K-56): the fixed bottom bar, shown when a node is tapped. Name, effect, cost (SP + Koin), prerequisites and status on the
--- left; the Tingkatkan (buy) button always on the right. It sits on the panel frame, not in the scrolling list, so the button
--- is never pushed off-screen. Without a selection the bar is gone and the list takes the space back.
-local function buildBar(levels: { [string]: number })
-	local frame = if panel then panel.body else nil
-	if not panel or not frame then
-		return
+-- Why the selected skill cannot be raised now (or that it can): text and colour for the status line.
+local function statusLine(state: string, missing: Skills.Missing?): (string, Color3)
+	if message then
+		return Locale.t(message), UiKit.RED_TEXT
+	elseif missing then
+		return requirementText(missing), UiKit.RED_TEXT
+	elseif state == "maxed" then
+		return Locale.t("skill.maxed"), UiKit.LEAF
+	elseif state == "noSP" then
+		return Locale.t("skill.need_sp"), UiKit.RED_TEXT
+	elseif state == "noKoin" then
+		return Locale.t("skill.need_koin"), UiKit.RED_TEXT
 	end
-	local old = frame:FindFirstChild("SkillBar")
-	if old then
-		old:Destroy()
-	end
+	return Locale.t("skill.prereq_ok"), UiKit.LEAF
+end
+
+-- The detail strip (K-56, GUI 6.2): the skill's picture, name and level, effect, one status line, three stat boxes
+-- (SP, Koin, Level; red when short) and the Tingkatkan button. Fixed height, always inside its frame.
+local function buildDetail(parent: Frame, levels: { [string]: number })
 	local id = selected
 	local def = if id then Skills.byId[id] else nil
 	if not id or not def then
-		panel.list.Size = UDim2.fromScale(1, 1)
 		return
 	end
-	panel.list.Size = UDim2.new(1, 0, 1, -(BAR_H + 8))
 	local lv = levels[id] or 0
 	local state, missing = nodeState(def, levels)
+	local cost = Skills.koinForLevel(lv + 1)
 
-	local bar = Instance.new("Frame")
-	bar.Name = "SkillBar"
-	bar.AnchorPoint = Vector2.new(0.5, 1)
-	bar.Position = UDim2.fromScale(0.5, 1)
-	bar.Size = UDim2.new(1, 0, 0, BAR_H)
-	bar.BackgroundColor3 = UiKit.ROW
-	bar.ZIndex = 5
-	bar.Parent = frame
-	local round = Instance.new("UICorner")
-	round.CornerRadius = UDim.new(0, UiKit.R_MD)
-	round.Parent = bar
+	local strip = Instance.new("Frame")
+	strip.Name = "SkillBar"
+	strip.AnchorPoint = Vector2.new(0, 1)
+	strip.Position = UDim2.fromScale(0, 1)
+	strip.Size = UDim2.new(1, 0, 0, DETAIL_H)
+	strip.BackgroundColor3 = UiKit.PAPER_DEEP
+	strip.ZIndex = 5
+	strip.Parent = parent
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, UiKit.R_MD)
+	corner.Parent = strip
+	local edge = Instance.new("UIStroke")
+	edge.Color = Color3.fromRGB(222, 200, 154)
+	edge.Thickness = 2
+	edge.Parent = strip
 
-	local info = Instance.new("Frame")
-	info.Name = "Info"
-	info.BackgroundTransparency = 1
-	info.Position = UDim2.fromOffset(10, 6)
-	info.Size = UDim2.new(1, -132, 1, -12)
-	info.ZIndex = 6
-	info.Parent = bar
-	local layout = Instance.new("UIListLayout")
-	layout.SortOrder = Enum.SortOrder.LayoutOrder
-	layout.Padding = UDim.new(0, 1)
-	layout.Parent = info
-
-	local function line(name: string, order: number, value: string, height: number, size: number, color: Color3?)
-		local label = Instance.new("TextLabel")
-		label.Name = name
-		label.LayoutOrder = order
-		label.BackgroundTransparency = 1
-		label.Size = UDim2.new(1, 0, 0, height)
-		label.Font = UiKit.FONT
-		label.TextSize = size
-		label.TextWrapped = true
-		label.TextTruncate = Enum.TextTruncate.AtEnd
-		label.TextXAlignment = Enum.TextXAlignment.Left
-		label.TextColor3 = color or UiKit.TEXT
-		label.Text = value
-		label.ZIndex = 6
-		label.Parent = info
+	local tile = Instance.new("Frame")
+	tile.Name = "Picture"
+	tile.BackgroundColor3 = UiKit.CREAM
+	tile.Position = UDim2.fromOffset(12, 12)
+	tile.Size = UDim2.fromOffset(64, 64)
+	tile.ZIndex = 6
+	tile.Parent = strip
+	local tileCorner = Instance.new("UICorner")
+	tileCorner.CornerRadius = UDim.new(0, UiKit.R_MD)
+	tileCorner.Parent = tile
+	local tileEdge = Instance.new("UIStroke")
+	tileEdge.Color = Color3.fromRGB(222, 200, 154)
+	tileEdge.Thickness = 1.5
+	tileEdge.Parent = tile
+	local big = UiKit.icon(tile, id, 52)
+	if big then
+		big.AnchorPoint = Vector2.new(0.5, 0.5)
+		big.Position = UDim2.fromScale(0.5, 0.5)
+		big.ZIndex = 7
 	end
 
-	line("Name", 1, `{Locale.t(`skill.{id}`)}  ·  {Locale.t("skill.level", { n = lv, max = def.maxLevel })}`, 18, UiKit.TEXT_HEADING)
-	line("Effect", 2, Locale.t(`skill.{id}.desc`), 26, UiKit.TEXT_CAPTION)
-	line("Cost", 3, Locale.t("skill.cost_sp_koin", { koin = Locale.formatNumber(Skills.koinForLevel(lv + 1)) }), 14, UiKit.TEXT_CAPTION)
-	local prereq = if missing then requirementText(missing) else Locale.t("skill.prereq_ok")
-	line("Prereq", 4, prereq, 14, UiKit.TEXT_CAPTION, if missing then UiKit.RED_TEXT else nil)
+	-- Text column between the picture and the button.
+	local textLeft, buttonW = 88, 124
+	local function label(name: string, y: number, height: number, text: string, size: number, color: Color3, regular: boolean)
+		local l = Instance.new("TextLabel")
+		l.Name = name
+		l.BackgroundTransparency = 1
+		l.Position = UDim2.fromOffset(textLeft, y)
+		l.Size = UDim2.new(1, -(textLeft + buttonW + 20), 0, height)
+		l.Font = if regular then UiKit.FONT_REGULAR else UiKit.FONT
+		l.TextSize = size
+		l.TextColor3 = color
+		l.TextXAlignment = Enum.TextXAlignment.Left
+		l.TextTruncate = Enum.TextTruncate.AtEnd
+		l.Text = text
+		l.ZIndex = 6
+		l.Parent = strip
+	end
+	label("Name", 8, 22, `{Locale.t(`skill.{id}`)}  ·  {Locale.t("skill.level", { n = lv, max = def.maxLevel })}`, UiKit.TEXT_HEADING, UiKit.INK_DARK, false)
+	local effect = Locale.t(`skill.{id}.desc`)
 	if def.breakpoint and lv < def.breakpoint then
-		line("From", 5, Locale.t("skill.effect_from", { n = def.breakpoint }), 14, UiKit.TEXT_CAPTION, UiKit.HEADER_DARK)
+		effect ..= "  ·  " .. Locale.t("skill.effect_from", { n = def.breakpoint })
+	end
+	label("Effect", 31, 16, effect, UiKit.TEXT_SMALL, UiKit.TEXT, true)
+	local statusText, statusColor = statusLine(state, missing)
+	label("Status", 48, 16, statusText, UiKit.TEXT_SMALL, statusColor, true)
+
+	local row = Instance.new("Frame")
+	row.Name = "Stats"
+	row.BackgroundTransparency = 1
+	row.Position = UDim2.fromOffset(textLeft, 68)
+	row.Size = UDim2.new(1, -(textLeft + buttonW + 20), 0, 36)
+	row.ZIndex = 6
+	row.Parent = strip
+	local rowLayout = Instance.new("UIListLayout")
+	rowLayout.FillDirection = Enum.FillDirection.Horizontal
+	rowLayout.Padding = UDim.new(0, 6)
+	rowLayout.SortOrder = Enum.SortOrder.LayoutOrder
+	rowLayout.Parent = row
+	local stats = {
+		{ Locale.t("skill.stat_sp"), tostring(Skills.SP_PER_LEVEL), if spBalance() >= Skills.SP_PER_LEVEL then UiKit.LEAF else UiKit.RED_TEXT },
+		{ Locale.t("skill.stat_koin"), Locale.formatNumber(cost), if koinBalance() >= cost then UiKit.LEAF else UiKit.RED_TEXT },
+		{ Locale.t("skill.stat_level"), `{lv}/{def.maxLevel}`, UiKit.BAMBOO },
+	}
+	for index, stat in stats do
+		local box = UiKit.statBox(row, stat[1], stat[2], stat[3])
+		box.LayoutOrder = index
+		box.Size = UDim2.new(1 / 3, -4, 1, 0)
 	end
 
-	-- Status: the last server answer, or the reason it cannot be bought now.
-	local status: string? = nil
-	if message then
-		status = Locale.t(message)
-	elseif state == "noSP" then
-		status = Locale.t("skill.need_sp")
-	elseif state == "noKoin" then
-		status = Locale.t("skill.need_koin")
-	elseif state == "maxed" then
-		status = Locale.t("skill.maxed")
-	end
-	if status then
-		line("Status", 6, status, 14, UiKit.TEXT_CAPTION, UiKit.RED_TEXT)
-	end
-
-	-- Tingkatkan: always visible on the right. Enabled only when buyable.
-	local buy = Instance.new("TextButton")
-	buy.Name = "Tingkatkan"
-	buy.AnchorPoint = Vector2.new(1, 0.5)
-	buy.Position = UDim2.new(1, -10, 0.5, 0)
-	buy.Size = UDim2.fromOffset(112, UiKit.TOUCH_CTA)
-	buy.Font = UiKit.FONT
-	buy.TextSize = UiKit.TEXT_BODY
-	buy.Text = Locale.t("skill.tingkatkan")
-	buy.TextColor3 = if state == "buyable" then UiKit.CREAM else UiKit.TEXT
-	buy.BackgroundColor3 = if state == "buyable" then UiKit.BUTTON else UiKit.BUTTON_MUTED
-	buy.AutoButtonColor = state == "buyable"
-	buy.Active = state == "buyable"
-	buy.ZIndex = 6
-	buy.Parent = bar
-	local buyCorner = Instance.new("UICorner")
-	buyCorner.CornerRadius = UDim.new(0, UiKit.R_MD)
-	buyCorner.Parent = buy
-	buy.Activated:Connect(function()
+	-- Tingkatkan: always visible on the right; enabled only when buyable.
+	local buy = UiKit.cta(strip, "Tingkatkan", Locale.t("skill.tingkatkan"), "green")
+	buy.button.AnchorPoint = Vector2.new(1, 0.5)
+	buy.button.Position = UDim2.new(1, -12, 0.5, 0)
+	buy.button.Size = UDim2.fromOffset(buttonW, UiKit.TOUCH_CTA)
+	buy.button.ZIndex = 6
+	buy.setEnabled(state == "buyable")
+	buy.button.Activated:Connect(function()
+		if state ~= "buyable" then
+			return
+		end
 		task.spawn(function()
 			local ok, result = pcall(Net.Invoke, "SkillBuy", id)
 			if ok and typeof(result) == "string" then
@@ -388,36 +466,100 @@ local function buildBar(levels: { [string]: number })
 	end)
 end
 
--- Header chips: SP and Koin (the GUI doc's chips), then the tree, then the drawer.
+local function chip(parent: Frame, order: number, text: string)
+	local label = Instance.new("TextLabel")
+	label.Name = `Chip{order}`
+	label.LayoutOrder = order
+	label.AutomaticSize = Enum.AutomaticSize.X
+	label.Size = UDim2.fromOffset(0, 24)
+	label.BackgroundColor3 = UiKit.PAPER_DEEP
+	label.Font = UiKit.FONT
+	label.TextSize = UiKit.TEXT_SMALL
+	label.TextColor3 = UiKit.HEADER_DARK
+	label.Text = text
+	label.Parent = parent
+	local labelCorner = Instance.new("UICorner")
+	labelCorner.CornerRadius = UDim.new(0, 12)
+	labelCorner.Parent = label
+	local labelEdge = Instance.new("UIStroke")
+	labelEdge.Color = Color3.fromRGB(222, 200, 154)
+	labelEdge.Thickness = 1.5
+	labelEdge.Parent = label
+	local pad = Instance.new("UIPadding")
+	pad.PaddingLeft = UDim.new(0, 10)
+	pad.PaddingRight = UDim.new(0, 10)
+	pad.Parent = label
+end
+
+-- Everything is rebuilt from the snapshot: chips on top right, the tree filling the middle, the detail strip at the bottom.
 function SkillController.Render()
 	if not panel or not panel.gui.Enabled then
 		return
 	end
-	UiKit.clear(panel.list)
+	local content: Frame = panel.content
+	for _, child in content:GetChildren() do
+		child:Destroy()
+	end
 	local levels = levelsNow()
 
-	local chips = Locale.t("skill.sp_chip", { n = spBalance() }) .. "   " .. Locale.t("skill.koin_chip", { n = Locale.formatNumber(koinBalance()) })
-	UiKit.header(panel.list, chips, 1)
+	local chipRow = Instance.new("Frame")
+	chipRow.Name = "Chips"
+	chipRow.BackgroundTransparency = 1
+	chipRow.Size = UDim2.new(1, 0, 0, CHIPS_H)
+	chipRow.Parent = content
+	local chipLayout = Instance.new("UIListLayout")
+	chipLayout.FillDirection = Enum.FillDirection.Horizontal
+	chipLayout.HorizontalAlignment = Enum.HorizontalAlignment.Right
+	chipLayout.VerticalAlignment = Enum.VerticalAlignment.Center
+	chipLayout.SortOrder = Enum.SortOrder.LayoutOrder
+	chipLayout.Padding = UDim.new(0, 8)
+	chipLayout.Parent = chipRow
+	chip(chipRow, 1, Locale.t("skill.sp_chip", { n = spBalance() }))
+	chip(chipRow, 2, Locale.t("skill.koin_chip", { n = Locale.formatNumber(koinBalance()) }))
 
+	local hasDetail = selected ~= nil and Skills.byId[selected] ~= nil
+	local bottom = if hasDetail then DETAIL_H + 8 else 0
 	local scroll = Instance.new("ScrollingFrame")
 	scroll.Name = "Tree"
-	scroll.LayoutOrder = 2
 	scroll.BackgroundTransparency = 1
 	scroll.BorderSizePixel = 0
-	scroll.Size = UDim2.new(1, 0, 0, TREE_H)
+	scroll.Position = UDim2.fromOffset(0, CHIPS_H + 2)
+	scroll.Size = UDim2.new(1, 0, 1, -(CHIPS_H + 2 + bottom))
 	scroll.ScrollingDirection = Enum.ScrollingDirection.X
-	scroll.ScrollBarThickness = 4
-	scroll.CanvasSize = UDim2.fromOffset(#Skills.CABANG_ORDER * (COL_W + COL_GAP), 0)
-	scroll.Parent = panel.list
+	scroll.ScrollBarThickness = 0 -- never taller than its frame; it only scrolls sideways on a narrow phone
+	scroll.AutomaticCanvasSize = Enum.AutomaticSize.X
+	scroll.CanvasSize = UDim2.fromScale(0, 1)
+	scroll.Parent = content
+	local treeLayout = Instance.new("UIListLayout")
+	treeLayout.FillDirection = Enum.FillDirection.Horizontal
+	treeLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center -- a wide panel centres the tree; a narrow one scrolls
+	treeLayout.SortOrder = Enum.SortOrder.LayoutOrder
+	treeLayout.Padding = UDim.new(0, COL_GAP)
+	treeLayout.Parent = scroll
 	for index, cabang in Skills.CABANG_ORDER do
 		buildBranch(scroll, index, cabang, levels)
 	end
+	-- A scale height inside a ScrollingFrame resolves against its canvas, not its window: give each column the window's
+	-- own pixel height (now and whenever it changes) so the tiers sit inside the frame.
+	local function fit()
+		local height = scroll.AbsoluteSize.Y
+		if height <= 0 then
+			return
+		end
+		for _, column in scroll:GetChildren() do
+			if column:IsA("Frame") then
+				column.Size = UDim2.fromOffset(COL_W, height)
+			end
+		end
+	end
+	scroll:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
+	fit()
 	scroll.CanvasPosition = Vector2.new(scrollX, 0)
 	scroll:GetPropertyChangedSignal("CanvasPosition"):Connect(function()
 		scrollX = scroll.CanvasPosition.X
 	end)
 
-	buildBar(levels)
+	buildDetail(content, levels)
 end
 
 local function closePanel()
@@ -440,11 +582,34 @@ local function openPanel()
 	boardHost.Size = UDim2.fromScale(1, 1)
 	boardHost.Parent = sh.body
 	UiKit.board(boardHost, UiAssets.V2.PANEL_SCROLL, 0.17) -- the scroll behind the tree
-	panel = { gui = sh.gui, body = sh.body, list = UiKit.scroll(sh.body, "List") }
-	UiKit.inset(panel.list, 36, 12, 36, 12)
+	local content = Instance.new("Frame")
+	content.Name = "Content"
+	content.BackgroundTransparency = 1
+	content.Parent = sh.body
+	UiKit.inset(content, 36, 12, 36, 12)
+	panel = { gui = sh.gui, body = sh.body, content = content }
+	if selected == nil or Skills.byId[selected] == nil then
+		-- Open with a skill already chosen, so the detail strip is never an empty gap: the first one that can be raised.
+		local levels = levelsNow()
+		selected = nil
+		for _, cabang in Skills.CABANG_ORDER do
+			for _, slot in LAYOUT[cabang] or {} do
+				local def = Skills.byId[slot.id]
+				if def and selected == nil and nodeState(def, levels) == "buyable" then
+					selected = slot.id
+				end
+			end
+		end
+		if selected == nil then
+			selected = LAYOUT[Skills.CABANG_ORDER[1]][1].id
+		end
+	end
 	sh.gui.Enabled = true
 	SkillController.Render()
 end
+
+-- Opens the panel from code (QA scripts: the menu grid cannot be tapped by the Studio tools).
+SkillController.Open = openPanel
 
 function SkillController.Start()
 	State.Changed:Connect(SkillController.Render)

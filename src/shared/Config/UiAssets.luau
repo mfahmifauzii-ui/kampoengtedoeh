@@ -180,5 +180,22 @@ return {
 		centang = "rbxassetid://102498495789081", -- round check badge (finished entries)
 		jam_pasir = "rbxassetid://76480780237348",
 		keranjang_ok = "rbxassetid://79079718353332", -- basket with a check: purchase done
+		-- Skill tree node pictures (K-35; Meta AI, ForgeGUI publish 2026-11-30). Key = skill id.
+		bibit_hemat = "rbxassetid://83771909210905",
+		firasat = "rbxassetid://76720051763836",
+		ikan_besar = "rbxassetid://130730086339778",
+		joran_kuat = "rbxassetid://95386031483567",
+		kayu_kuat = "rbxassetid://112011973353611",
+		koki_cepat = "rbxassetid://115412798252081",
+		mata_kualitas = "rbxassetid://102489170740198",
+		panen_raya = "rbxassetid://79445432258580",
+		rasa_prima = "rbxassetid://103154866471702",
+		susu_melimpah = "rbxassetid://81144119489321",
+		tangan_hijau = "rbxassetid://98039653979046",
+		telur_cepat = "rbxassetid://86164528544317",
+		tempat_pakan_besar = "rbxassetid://84237069320819",
+		tetangga_baik = "rbxassetid://102346638537211",
+		tukang_cepat = "rbxassetid://126019939135519",
+		umpan_hemat = "rbxassetid://139412065399955",
 	} :: { [string]: string },
 }
