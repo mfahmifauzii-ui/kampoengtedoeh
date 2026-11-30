@@ -71,6 +71,18 @@ Hasil Pak Udin: 9.068 segitiga (lama 50.157). Tiap unggahan membuat aset permane
 
 Yang belum dicek: animasi bicara dan melambai, dan potret dialog dengan rig baru.
 
+### Batch 2026-11-30: 11 NPC (K-178)
+
+Terpasang di `ServerStorage.NpcModels`, semuanya 15 bagian R15, 6 stud, pivot = telapak + 0,68, wajah menghadap depan, tekstur tampil (Studio Play, screenshot): `kak_fajar` 6.617, `mak_sari` 6.732, `nek_ani` 6.653, `pak_amran` 6.834, `bang_jali` 6.962, `pak_kumis` 6.704, `kang_asep` 6.728, `mpok_riah` 6.664, `bang_dodo` 6.634, `nek_esih` 6.527, `yu_tum` 6.779 segitiga. Rig lama (kak_fajar, mak_sari, nek_ani, pak_amran, bang_jali) ada di `NpcModels_Backup`. Pedagang malam baru tidak punya rig lama. Semua 11 NPC selesai. Pengunjung Warung acak dari rig yang ada (K-178).
+
+Perubahan dari jalur Pak Udin:
+- Anggaran akhir 7.000. Decimate ke **5.700** (hasil akhir 6.617 sampai 6.962, +16 sampai +22%). Skrip: `tools/npc/decimate_glb.py`.
+- **Arah wajah**: tanpa perlakuan, Auto Setup memberi rig menghadap belakang. Putar model statis **90° relatif pivotnya** (`PivotTo(GetPivot() * CFrame.Angles(0, pi/2, 0))`, bukan rotasi absolut) dan pakai `align_front_angle = true`. Berlaku untuk semua 9 model. Rotasi absolut menghasilkan rig terbalik.
+- `ScaleTo(1.2)` tidak cukup (caping/peci menambah tinggi): ukur tinggi mesh dari semua MeshPart lalu skala ke 6,0.
+- Telapak: Kak Fajar, Pak Amran, Bang Jali napak (selisih <= 0,04). Mak Sari dan Nek Ani masuk lantai 0,09 sampai 0,16 di lapak mereka; mengubah `PivotOffset` tidak mengubah posisi (`NpcService` menempatkan sendiri). Belum diselesaikan.
+- Aset Roblox permanen (grup 596525857, `npc_<id>_static`): kak_fajar 76835052637926, mak_sari 87450626567667, nek_ani 137439353896840, pak_amran 88767599964500, bang_jali 133022140831145, pak_kumis 90300336552839, kang_asep 87989978527049, mpok_riah 103164565932621, bang_dodo 109788109802576, nek_esih 115694903858351, yu_tum 91512621440178.
+- Satu rig Bang Jali dipakai 8 lahan; warna baju varian belum dibuat.
+
 ## Daftar dan urutan
 
 | Tahap | NPC | Ciri siluet (dari Asset Bible) |
