@@ -64,6 +64,7 @@ Prompt keadaan (75/50/25) memakai kalimat ini, **dengan gambar dasar dilampirkan
 | **1a Dasar node** | 4 pohon + dasar batu, bambu, tanah liat, pasir | #3 sampai #10 |
 | **1b Keadaan node** | 75/50/25 untuk batu, bambu, tanah liat, pasir (12 gambar). Menunggu 1a disetujui. | #11 sampai #22 |
 | **2 Alat dan bangunan** | Meja Crafting, alat, dapur, kolam, lapak, gerobak | sudah ada gambar kandidat, lihat bagian bawah |
+| **3 Tanaman dan ikan** | 13 tanaman (matang, tumbuh, bibit) + 20 ikan | #23 sampai #55, bagian Tahap 3 |
 
 Per aset di sisi Claude: image-to-model -> cek -> `smart_low_poly` atau remesh ke batas segitiga -> tekstur bila perlu -> GLB di `assets/models/` -> impor ke Studio -> uji. Kredit Tripo dihemat: satu percobaan per gambar.
 
@@ -118,6 +119,66 @@ Tempel kalimat "Use the attached image..." di depan, lampirkan gambar dasar. Sat
 ## Tahap 2 — alat dan bangunan (gambar kandidat sudah ada)
 
 Meja Crafting, kolam tanah, lapak Kak Fajar, gerobak, dapur, joran, gembor, sabit, kapak: gambar dari revisi 1 masih dinilai. Kalau ada yang diulang, pakai kalimat awal baru dan palet di atas (gagang dan atap jangan oranye bermotif).
+
+## Tahap 3 — tanaman dan ikan
+
+Daftar mengikuti `Config/Crops` (K-143, 12 tanaman) dan `Config/Fish` (20 ikan). Bibit Varian = recolor dari model dasar, tidak perlu gambar; hanya Semangka Kotak yang baru. Anggaran (K-180): Tripo tidak bisa di bawah 500 segitiga, jadi tanaman dan ikan maks **500** ([[04_Asset_Bible]] Bab 2).
+
+Aturan tambahan untuk tahap ini:
+- **Gaya = gaya NPC** (owner, 2026-11-30: tanaman dan ikan harus konsisten dengan NPC), bukan low-poly flat di atas. Kalimat awal diambil dari skill `roblox-npcKT`, **tanpa gambar acuan**:
+  `Stylized 3D animated-film <objek>, Pixar-like smooth clay-sculpted look with soft realistic shading, rounded organic forms, subtle surface texture, clean sharp texture, not low-poly, not blocky, not boxy, no noise or smudges.` lalu prompt objek, lalu penutup `One single <objek>, full object visible, plain pure white background, no cast shadow.`
+- Jangan tulis "Roblox-style", "blocky", "square" (Meta lalu membuat kotak). Kata "matte", "glossy-free", "flat-shaded" tidak dipakai.
+- Catatan anggaran: 500 segitiga masih ketat untuk gaya halus ini. Coba dulu; naikkan lewat K-nn bila hasil terlihat kasar.
+- **Tanaman**: gambar **matang dulu** (dasar). Tumbuh dan bibit memakai kalimat "Use the attached image..." dengan gambar matang dilampirkan. Tiap tanaman tumbuh **satu rumpun kecil di petak tanah** (boleh ada gundukan tanah di bawah, tanpa rumput liar). Tahap 4 (telat) = model matang diperbesar 1,1x di kode, tanpa gambar.
+- **Ikan**: **tampak samping, sedikit dari atas**, kepala menghadap kiri, sirip terbuka, mulut tertutup, tanpa air dan tanpa pancing. Satu ikan per gambar, panjang badan mengisi sekitar 70 persen bingkai.
+- Nama file = Id di tabel (`kangkung_matang.jpg`, `kangkung_tumbuh.jpg`, `wader_cakul.jpg`).
+
+### 3a — Tanaman (matang, lalu tumbuh dan bibit)
+
+| # | Id | Matang (prompt dasar) | Tumbuh (delta) | Bibit (delta) |
+|---|---|---|---|---|
+| 23 | `kangkung` | `A small patch of water spinach (kangkung) with a bunch of hollow light-green stems and arrow-shaped fresh green leaves, on a small mound of dark soil.` | `Same plant half grown: shorter stems, fewer and smaller leaves.` | `Same plant as a tiny sprout: two small leaves on one thin stem.` |
+| 24 | `bayam` | `A bunch of green spinach (bayam) with a rosette of broad soft leaves, reddish-pink at the stem base, on a small mound of dark soil.` | `Same plant half grown: a low rosette of about five smaller leaves.` | `Same plant as a tiny sprout: two round small leaves.` |
+| 25 | `tomat` | `A tomato plant on a short bamboo stake, green leafy stems with five ripe red round tomatoes, on a small mound of dark soil.` | `Same plant half grown: taller stem on the stake, green unripe tomatoes, no red ones.` | `Same plant as a young seedling: a short stem with four small leaves tied to a tiny stake.` |
+| 26 | `ubi_jalar` | `A sweet potato plant with heart-shaped green leaves on trailing vines, two purple-brown tubers showing out of the soil, small mound of dark soil.` | `Same plant half grown: short vines with a few heart-shaped leaves, no tubers visible.` | `Same plant as a cutting: one short vine tip with two small leaves stuck in the soil.` |
+| 27 | `sawi` | `A mustard green (sawi) with a tall upright rosette of broad ruffled yellow-green leaves with pale ribs, on a small mound of dark soil.` | `Same plant half grown: a smaller upright rosette of about six leaves.` | `Same plant as a tiny sprout: three small round leaves.` |
+| 28 | `jagung` | `A corn plant with a straight green stalk, long arching leaves and two ripe cobs wrapped in green husks with yellow silk tassels at the tip, on a small mound of dark soil.` | `Same plant half grown: half the height, long leaves, no cobs, a small green tassel at the top.` | `Same plant as a seedling: a very short stalk with three narrow leaves.` |
+| 29 | `singkong` | `A cassava plant with a woody grey-brown stalk, hand-shaped green leaves with five narrow lobes, two brown tubers showing out of the soil, on a small mound of dark soil.` | `Same plant half grown: a short stalk with leaves, no tubers visible.` | `Same plant as a cutting: a short brown stick with two small leaves.` |
+| 30 | `cabai` | `A chili pepper plant, a compact bush of green leaves with six ripe matte red chilies hanging, on a small mound of dark soil.` | `Same plant half grown: a small bush with green unripe chilies and a few tiny white flowers.` | `Same plant as a seedling: a short stem with four small leaves.` |
+| 31 | `padi` | `A small clump of rice plants (padi) with slender golden-yellow stalks bending under heavy full grain heads, a few green leaves at the base, on a shallow mound of wet dark soil.` | `Same plant half grown: green upright blades with green grain heads, no gold.` | `Same plant as young shoots: five thin green blades.` |
+| 32 | `labu_siam` | `A chayote (labu siam) vine climbing a short bamboo trellis, heart-shaped green leaves, two pale-green pear-shaped fruits hanging.` | `Same plant half grown: a shorter vine on the trellis, a few leaves, no fruit.` | `Same plant as a seedling: a short vine with two leaves next to the trellis post.` |
+| 33 | `bawang_merah` | `A group of shallot (bawang merah) plants with green hollow tubular leaves and four purple-red bulbs sitting half out of the soil, on a small mound of dark soil.` | `Same plant half grown: green tubular leaves, bulbs still hidden in the soil.` | `Same plant as tiny sprouts: three thin short green blades.` |
+| 34 | `kopi` | `A small coffee shrub with matte dark green oval leaves and clusters of red coffee cherries along the branches, short brown trunk, on a small mound of dark soil.` | `Same plant half grown: a smaller shrub with green leaves and green unripe berries.` | `Same plant as a seedling: a thin stem with two pairs of leaves.` |
+| 35 | `semangka_kotak` | `A cube-shaped watermelon (square, sharp-edged cube with soft rounded corners) with dark and light green stripes, lying on a small mound of dark soil with a short curly vine and two leaves.` | `Same plant half grown: a small green cube-shaped fruit on a vine with leaves.` | `Same plant as a seedling: a short vine with two leaves.` |
+
+### 3b — Ikan (satu prompt per ikan)
+
+Warna dan bentuk dipisah per rarity supaya kartu tangkapan mudah dibedakan: C kecil dan polos, U sedang dengan satu ciri, R besar dengan ciri jelas, L berkilau lembut (tanpa glow, tanpa emas penuh). Tanpa motif hias.
+
+| # | Id | Rarity | Prompt (setelah kalimat awal dan aturan ikan di atas) |
+|---|---|---|---|
+| 36 | `wader_cakul` | C | `A tiny slim silver minnow, pale silver body with a faint grey back, small forked tail.` |
+| 37 | `betok` | C | `A small round-bodied climbing perch, olive-brown body, a dark spot near the tail, spiny-looking fins.` |
+| 38 | `sepat` | C | `A small flat oval snakeskin gourami, golden-olive body with thin darker stripes, long thread-like pelvic fins.` |
+| 39 | `lele` | C | `A slim catfish with a flat broad head, four pairs of whisker barbels, dark grey-olive smooth body, no scales.` |
+| 40 | `mujair` | U | `A medium oval tilapia, olive-grey body with a faint blue sheen, a spiny dorsal fin running along the back.` |
+| 41 | `nila` | U | `A medium Nile tilapia, silver-grey body with faint vertical dark bars, a pinkish tail with thin dark stripes.` |
+| 42 | `tawes` | U | `A medium silver barb with a deep round body, bright silver scales, orange-tinted fins.` |
+| 43 | `gurame` | U | `A medium oval gourami, tall flat body in warm brown-grey, a small bulging forehead, long thread-like pelvic fins.` |
+| 44 | `patin` | U | `A medium striped catfish, a long smooth silver-grey body, a white belly, a small head with two short whiskers.` |
+| 45 | `gabus` | U | `A medium snakehead, a long cylindrical dark olive-brown body with a paler belly, a flat snake-like head, a long dorsal fin.` |
+| 46 | `baung` | U | `A medium naked catfish, a slim brownish-grey body with a pale belly, long whiskers, a sharp spine on the dorsal fin.` |
+| 47 | `jelawat` | R | `A large silver barb with a deep body, bright silver scales, a red-orange tail and fins, a slightly upturned mouth.` |
+| 48 | `toman` | R | `A large giant snakehead, a long heavy dark green-black body with irregular lighter patches on the flanks, a big toothy head.` |
+| 49 | `tapah` | R | `A large wallago catfish, a long flat body in grey-brown, a wide flat head and wide mouth, two long whiskers.` |
+| 50 | `sidat` | R | `A long freshwater eel, a smooth snake-like dark olive back, a pale yellow belly, a small pointed head, a continuous fin along the body.` |
+| 51 | `semah` | R | `A large mahseer with a long muscular body, big rounded gold-silver scales, a red-orange tail and fins.` |
+| 52 | `belida` | R | `A large knifefish, a flat blade-shaped silver body with a long fin along the belly, a small head with big eyes.` |
+| 53 | `gurame_raja` | L | `A very large royal gourami, a broad oval body in deep warm orange-brown with a soft pearly sheen on the scales, long flowing thread fins, a gentle bulging forehead.` |
+| 54 | `belut_emas` | L | `A long golden eel, a smooth snake-like body in soft golden-yellow with a pale cream belly, a slim elegant shape in a gentle S curve.` |
+| 55 | `ikan_dewa` | L | `A very large legendary fish, a long elegant body in deep teal with soft silver scales, wide flowing translucent fins like a veil, a small crown-like ridge on the head. No glow, no sparkles.` |
+
+Alur per ikan di sisi Claude: image-to-model -> remesh 500 segitiga -> tekstur -> GLB di `assets/models/fish/`. Animasi berenang dibuat prosedural di klien (Asset Bible 5.3), model tanpa rig.
 
 ## Dampak ke kode (belum dikerjakan, perlu K-nn dari owner)
 

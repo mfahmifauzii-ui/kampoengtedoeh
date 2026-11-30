@@ -28,8 +28,8 @@
 |------------|---------------|---------|---------|
 | NPC / avatar rig | 4.000 | 1 atlas 512 | R15. Satu atlas untuk badan + baju. |
 | Hewan | 1.500 | 256 | Ayam/Bebek ≤ 800. |
-| Tanaman per tahap | 300 (Late/pohon 800) | atlas tanaman bersama 512 | 4 tahap per tanaman. |
-| Ikan 3D | 400 | atlas ikan 512 | Dipakai di kolam & akuarium. |
+| Tanaman per tahap | 500 (K-180; pohon 800) | atlas tanaman bersama 512 | 4 tahap per tanaman. |
+| Ikan 3D | 500 (K-180) | atlas ikan 512 | Dipakai di kolam & akuarium. |
 | Bangunan fungsi | 3.000 | 512 | Kandang, Dapur, Warung, Kolam, Bundel. |
 | Piece hias | 600 (struktur ≤ 200) | atlas material 512 | Piece paling sering dipasang = paling ringan. |
 | Alat dipegang | 500 | atlas alat 256 | |
@@ -99,7 +99,7 @@ Kualitas tidak butuh model baru (VFX, Bab 6).
 
 | Aset | Jumlah | Status | ★ |
 |------|--------|--------|---|
-| Ikan 3D low-poly (kolam, akuarium, kartu tangkapan) | 20 | Cek | ★ Early (4) |
+| Ikan 3D low-poly (kolam, akuarium, kartu tangkapan). Model di `ReplicatedStorage.FishModels.<id>`, kepala ke -Z; saat tangkapan ikan melompat ke pemain (K-181). Sudah: wader_cakul (asli Tripo, 458 segitiga) | 20 | Cek | ★ Early (4) |
 | Bayangan ikan di air (decal) | 1–3 ukuran | Cek | ★ |
 | Riak spot Sungai Lahan | 1 | Ada | ★ |
 | Pelampung, tali (Beam) | 1 | Ada (B-5) | ★ |
