@@ -93,7 +93,18 @@ return {
 	-- Item pictures for the shop rows (UiKit.thumb): transparent PNGs of the crop / fish / rod models, keyed by item id
 	-- ("kangkung", "seed_kangkung", "nila@S", "bambu"...) or by crop id. Empty until the models exist: the row then shows the
 	-- dimmed placeholder icon instead. Fill an id here and every row of that item swaps its picture, nothing else to touch.
-	THUMBS = {} :: { [string]: string },
+	THUMBS = {
+		kangkung = "rbxassetid://100767153705481", -- transparent PNG of the crop bundle (assets/models/thumbs/kangkung.png)
+		["wader_cakul@S"] = "rbxassetid://84946461737450", -- wader cakul, all four sizes share one picture
+		["wader_cakul@M"] = "rbxassetid://84946461737450",
+		["wader_cakul@L"] = "rbxassetid://84946461737450",
+		["wader_cakul@Jumbo"] = "rbxassetid://84946461737450",
+		sawi = "rbxassetid://75172578876286", -- Tripo 3.0 sawi thumbnail (assets/models/thumbs/sawi.png)
+		labu_siam = "rbxassetid://126869747857553",
+		bawang_merah = "rbxassetid://125482834830457",
+		kopi = "rbxassetid://78402883210632",
+		ubi_jalar = "rbxassetid://131241507478300",
+	} :: { [string]: string },
 
 	-- GUI v2 kit (K-175, docs/dev/UIKit_v2_Plan.md): ForgeGUI, trimmed by tools/gui_v2_prepare.py into
 	-- assets/gui/v2/ready (slices from ready/slices.json). Empty id = UiKit draws the flat fallback.

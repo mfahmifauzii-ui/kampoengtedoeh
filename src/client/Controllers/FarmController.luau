@@ -21,6 +21,7 @@ local Locale = require(ReplicatedStorage.Shared.Locale)
 local Net = require(ReplicatedStorage.Shared.Modules.Net)
 local State = require(script.Parent.Parent.State)
 local UiKit = require(script.Parent.Parent.UiKit)
+local UiAssets = require(ReplicatedStorage.Shared.Config.UiAssets)
 local HudController = require(script.Parent.HudController)
 local Vfx = require(ReplicatedStorage.Shared.Vfx)
 local FarmFloat = require(script.Parent.Parent.FarmFloat)
@@ -230,6 +231,19 @@ end
 
 -- The crop model, framed, in a ViewportFrame.
 local function addThumbnail(parent: GuiObject, cropId: string, size: number?)
+	-- K-183: a crop with a thumbnail (UiAssets.THUMBS) shows the flat picture, not the 3D model.
+	local real = UiAssets.THUMBS[cropId]
+	if real and real ~= "" then
+		local image = Instance.new("ImageLabel")
+		image.Name = "Thumb"
+		image.BackgroundTransparency = 1
+		image.Size = if size then UDim2.fromOffset(size - 4, size - 4) else UDim2.new(1, -8, 0, 96)
+		image.Position = if size then UDim2.fromOffset(2, 2) else UDim2.fromOffset(4, 4)
+		image.ScaleType = Enum.ScaleType.Fit
+		image.Image = real
+		image.Parent = parent
+		return
+	end
 	local viewport = Instance.new("ViewportFrame")
 	viewport.Name = "Thumb"
 	viewport.BackgroundTransparency = 1
