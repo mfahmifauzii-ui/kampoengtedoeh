@@ -19,6 +19,7 @@ local Workspace = game:GetService("Workspace")
 local FishingTutorial = require(ReplicatedStorage.Shared.Modules.FishingTutorial)
 local Bobber = require(ReplicatedStorage.Shared.Modules.Bobber)
 local BobberVisuals = require(script.Parent.Parent.BobberVisuals)
+local FishCatchFx = require(script.Parent.Parent.FishCatchFx)
 local Locale = require(ReplicatedStorage.Shared.Locale)
 local Net = require(ReplicatedStorage.Shared.Modules.Net)
 local UiAssets = require(ReplicatedStorage.Shared.Config.UiAssets)
@@ -770,6 +771,11 @@ function FishingController.Start()
 	end)
 	Net.Listen("FishFirasat", function()
 		gildBobber()
+	end)
+	Net.Listen("FishCatch", function(fishId: any, sizeId: any, spot: any)
+		if typeof(fishId) == "string" and typeof(sizeId) == "string" and typeof(spot) == "Instance" and spot:IsA("BasePart") then
+			FishCatchFx.Play(fishId, sizeId, spot)
+		end
 	end)
 
 	-- Click-and-hold anywhere on screen also reels (desktop).

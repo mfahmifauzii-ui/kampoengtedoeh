@@ -767,6 +767,7 @@ local function onReel(player: Player, score: any)
 	if caught then
 		playAnim(player, "FishingCatch")
 		Net.Fire("Notify", player, "fish.caught", { item = `fish.{session.fishId}`, size = `size.{size}` })
+		Net.Fire("FishCatch", player, session.fishId, size, session.spot)
 		local caughtData = DataService.Get(player)
 		if caughtData then
 			caughtData.guide.fishCaught = true -- the t1b "after_catch" step only passes after a real catch

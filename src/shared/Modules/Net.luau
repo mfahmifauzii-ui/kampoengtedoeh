@@ -25,6 +25,7 @@ local DEFINITIONS: { [string]: RemoteKind } = {
 	FishCancel = "Event", -- C->S ()
 	FishCast = "Event", -- C->S () cast at the nearest fishing spot in reach (the server picks it; v6.2.3 Mancing button)
 	FishFirasat = "Event", -- S->C () pity >= 75% + dekat Kak Fajar: gelembung emas di pelampung (Bab 6.5)
+	FishCatch = "Event", -- S->C (fishId: string, sizeId: string, spot: BasePart) the catch: its 3D model flies from the bobber to the player (K-181)
 
 	StateSync = "Event", -- S->C (snapshot: items, slots, tiers, rods) — see InventoryService
 	StateRequest = "Event", -- C->S () ask for a fresh snapshot
